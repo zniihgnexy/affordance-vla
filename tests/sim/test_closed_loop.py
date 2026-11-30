@@ -102,3 +102,13 @@ def test_row_of_keeps_extras_outcome_and_phases():
     row = row_of(episode)
     assert row["task"] == 2 and row["success"] and row["steps"] == 12 and row["phases"] == [["above", 0], ["close", 7]]
     assert row["video"] is None
+
+
+def test_direction_table_names_the_axes():
+    from report.closed_loop_helpers import direction_table
+
+    rows = [{"shift_m": 0.02, "shift_deg": 0.0, "success": True, "held": True},
+            {"shift_m": 0.02, "shift_deg": 90.0, "success": False, "held": True},
+            {"shift_m": 0.04, "shift_deg": 90.0, "success": False, "held": False}]
+    assert direction_table(rows, 0.02) == [{"direction": "+x", "success": "1/1", "held": "1/1"},
+                                           {"direction": "+y", "success": "0/1", "held": "1/1"}]

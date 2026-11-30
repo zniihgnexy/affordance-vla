@@ -31,5 +31,12 @@ pytest==9.2.0
 # runs in this env, the project's only env on the Mac)
 pandas==2.2.3
 plotly==6.3.0
+# executing notebooks in this env (report builders, AFFO-34); none of them touches an existing pin
+ipykernel==7.3.0
+ipython==8.39.0
+matplotlib-inline==0.2.2
+nbclient==0.11.0
+nbconvert==7.17.2
+nbformat==5.11.1
 # lint, as on the server (envs/server/requirements_dev_server.txt)
 ruff==0.15.12
