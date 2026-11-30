@@ -135,11 +135,13 @@ class PlanOracle:
             info = stats["categories"].get(self.category)
             offset = np.array(info["offset"]) if info else np.zeros(3)
             contact = self.data.xpos[self.body] + body_rot @ offset
+            self._world, self._rotation = contact, rotation
             return PlanEvent("grasp", to_base @ (contact - position), approach, closing, np.zeros(3), np.zeros(3))
         body_rot = self.data.xmat[self.body].reshape(3, 3)
         anchor, axis = self.data.xanchor[self.joint], self.data.xaxis[self.joint]
         origin = anchor if stats["reference"] == "anchor" else self.data.xpos[self.body]
         contact = origin + body_rot @ np.array(stats["offset"])
+        self._world, self._rotation = contact, rotation
         joint_type = int(self.model.jnt_type[self.joint])
         sign = stats["sign"] if stats["sign_share"] >= 0.65 else 0.0
         kind, motion, turn = part_motion_vectors(joint_type, sign or 1.0, axis, anchor, contact, to_base)
@@ -154,6 +156,7 @@ class PlanOracle:
         event = self._event(obs)
         event = event.moved(event.contact + self.shift)
         self.contact_now = event.contact
+        self.contact_world_now = self._world + self._rotation @ self.shift  # for drawing the plan in the world frame
         return no_plan() if self.event_step is not None else plan_vector(event, self._rel(obs))
 
     # ---- what the policy did -----------------------------------------------------------------------------------
