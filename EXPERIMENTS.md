@@ -315,6 +315,10 @@ nohup bash scripts/data/fetch_robocasa365.sh --all --jobs 4 --manifest $W/logs/r
 Options: `--split pretrain|target|all`, `--source human|mg|all`, `--category atomic|composite|all`, `--max-gb N`, `--jobs N` (<= 4),
 task names. Refuses when the NAS would drop below 10 % free. Output: `$W/data/robocasa365/v1.0/<split>/<category>/<Task>/<date>[/mg/...]/lerobot`.
 
+**Downloaded in full (2026-11-30).** Started 12:29 UTC, finished about 18:51 UTC: all 383 missing bundles (439.4 GB) fetched,
+size-checked and unpacked, 0 failures; with the 62 GB already there, all 410 bundles (501 GB) are on the NAS as `lerobot/`
+folders and no `lerobot.tar` is left. NAS afterwards: 5.9 TB free of 42 TB (87 % used). Log: `$W/logs/rc365_full/fetch_20261130T122935Z.log`.
+
 **RoboCasa365 simulator on the Mac (CPU, MuJoCo window).** It runs inside the project's one Mac env `affordance-vla-sim`
 (Python 3.10, MuJoCo 3.2.3, numpy 1.24.4); nothing is installed into it: the pinned robosuite 1.5.2 (`5ce6643`) and RoboCasa
 1.0.1 (`7bfc60c`) sources, the assets and 3 small packages sit under `third_party/rc365/` and are put in front of the env with
