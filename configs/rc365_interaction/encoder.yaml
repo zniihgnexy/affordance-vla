@@ -1,0 +1,20 @@
+# Step 1 (5), AFFO-32, A2: a small point-set encoder trained with a supervised contrastive loss on pretrain events,
+# then checks 1-3 repeated on its embeddings (scripts/data/rc365_interaction_encoder.py). Paths relative to $W.
+# Uses the feature store of check.yaml (run scripts/data/rc365_interaction_check.py first); the sphere radius is the
+# one that run chose on pretrain leave-one-kitchen-out unless `radius` is set. Training sees pretrain events only.
+check: runs/rc365_interaction/check_v1
+radius: null
+moments: [0, 1, 2, 3, 4]       # moments of each pretrain event used as training samples
+variants:                      # inputs of the encoder: the S1 point set, with or without the side blocks
+  s1: []
+  s1_side: [s2, s3, s4]
+folds: 5                       # grouped by kitchen: check 1 for the encoder (it cannot be retrained per kitchen)
+seeds: [0, 1, 2]
+epochs: 40
+batch: 256
+lr: 0.002
+temperature: 0.1
+threads: 4
+approach_moments: [0, 1]
+methods: [knn, ridge, mlp]
+out: runs/rc365_interaction/encoder_v1
