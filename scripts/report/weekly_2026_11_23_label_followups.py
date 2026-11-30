@@ -1,4 +1,4 @@
-"""Section 4c of the week-3 review (2026-11-23): step 1 (3), the two open items of the interaction labels (AFFO-18).
+"""Section 4c of the week-3 review (2026-11-23): step 1 labels, part 2, the two open items of the interaction labels (AFFO-18).
 
 Imported by build_weekly_2026_11_23.py, which owns the notebook and provides `ROOT`, `Image` and `display`.
 Every number is copied from docs/vla/2026-11-26_VLA_branch_第1步_旋钮标签与把手对齐.md, which cites the run folders on
@@ -13,7 +13,7 @@ FRAMES = ("OpenDrawer_ep0", "OpenCabinet_ep0", "TurnOnSinkFaucet_ep0", "TurnOffS
 def label_followup_cells(md, code) -> None:
     """Figures first, then the conclusions (at most ten lines), then the commands."""
     md(r"""
-## 4c · Step 1 (3): the knob's next motion from the joint, and `mug_8`'s handle (AFFO-18)
+## 4c · Step 1 (labels, part 2): the knob's next motion from the joint, and `mug_8`'s handle (AFFO-18)
 
 Two items left open by section 4b, CPU only. *Frames:* the contact point (red), where the part moves at the contact by the joint (green), where the gripper moved by the old label (orange), the joint axis (cyan). The stove has two designs: knobs on the front panel (`stove`, horizontal axis) and on the top (`stovetop`, vertical axis).
 """)

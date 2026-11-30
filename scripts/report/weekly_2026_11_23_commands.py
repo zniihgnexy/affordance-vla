@@ -16,6 +16,8 @@ Two groups. **Server**: `ssh estar`, repository root of a worktree of branch `ag
 
 **GPU commands:** the examples written by AFFO-10 use `cards=6 7`, because GPU 0 was full when they ran. **Use GPU 0 first (`cards=0`); if it is full, list the cards that have room at that moment.** GPU jobs go through the queue only (`scripts/server/submit_queue_job.sh`).
 
+**Step 1 (sections 4b to 4e).** Each of these sections carries its own commands, copied from `EXPERIMENTS.md` sections 8 to 11 (AFFO-15, AFFO-18, AFFO-16, AFFO-19). They were run by their own tasks and **not re-run for this review**: the label commands and the table scripts are CPU; the training and evaluation commands need a GPU through the queue (`cards=0` first).
+
 ### On the server
 
 **① Mug transfer check (section 3).** CPU stages are cheap; the NDF stage needs a GPU.
