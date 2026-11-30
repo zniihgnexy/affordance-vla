@@ -1,0 +1,16 @@
+{
+ "task": "PickPlaceCounterToStove",
+ "split": "pretrain",
+ "episode": 0,
+ "steps": [
+  0,
+  62,
+  125,
+  188
+ ],
+ "robot0_agentview_left": 36.83767689512065,
+ "robot0_agentview_right": 34.64690694073414,
+ "robot0_eye_in_hand": 36.82458022154445,
+ "min": 33.63951388742739,
+ "mean": 36.10305468579975
+}

@@ -1,0 +1,10 @@
+{
+ "task": "OpenDrawer",
+ "split": "pretrain",
+ "episode": 1,
+ "identical_structure": true,
+ "max_abs_diff": 1.2212453270876722e-15,
+ "worst_field": "events.0.ee_path",
+ "differing": [],
+ "contact_points_max_diff": 2.220446049250313e-16
+}

@@ -1,0 +1,10 @@
+{
+ "task": "CoffeeSetupMug",
+ "split": "pretrain",
+ "episode": 2,
+ "identical_structure": true,
+ "max_abs_diff": 4.440892098500626e-16,
+ "worst_field": "events.0.ee_pos",
+ "differing": [],
+ "contact_points_max_diff": 0.0
+}

@@ -69,3 +69,23 @@ bash scripts/local/sim.sh list   runs/libero_pro/predicted_g1_hold_s10     # 列
 
 - MuJoCo 的交互窗口要用 `mjpython` 启动，`scripts/local/sim.sh` 已经处理。
 - robosuite 1.4 在 macOS 上做离屏渲染会创建隐藏窗口，这和 mjpython 冲突。本机工具改用 MuJoCo 自带的 CGL 上下文（`offscreen_without_windows`），不影响服务器。
+
+## RoboCasa365（第 1 步的主线任务，AFFO-24）
+
+Mac 上也能放 RoboCasa365 的**人工示范**：按保存的仿真状态逐帧回放，在 MuJoCo 窗口里画出交互标签。不跑任何模型；标签是仿真真值（ORACLE），不是预测。
+
+```bash
+bash envs/local/setup_sim_env.sh        # 项目在 Mac 上唯一的环境 affordance-vla-sim（成员 2026-11-30 定）；RoboCasa 不装进它
+bash envs/local/setup_rc365_assets.sh   # robocasa 7bfc60c、robosuite 5ce6643 的源码 + 资产 + 3 个小包，放在 third_party/rc365
+bash scripts/local/fetch_rc365_data.sh  # 8 个任务 pretrain 人工示范（0.8 GB），从官方链接直接下到 Mac
+bash scripts/local/rc365.sh list-demos
+bash scripts/local/rc365.sh demo --task TurnOffStove --episode 0 --labels
+```
+
+- **磁盘：** 资产 24.2 GB（下载 11 GB，解压后删 zip）+ 代码和小包 0.7 GB + 示范 0.8 GB，共约 25.6 GB（不含 `affordance-vla-sim` 本身）；脚本开始前要求剩余 ≥ 35 GB。大文件放在主 clone（`third_party/rc365`、`data/robocasa365`，git 忽略），任务 worktree 通过 `git-common-dir` 找到它们。
+- **窗口：** `demo` 用 `mjpython`；`--labels` 画接触点（橙点）、闭合线（蓝）、接近方向（橙箭头）、碰后动向（绿箭头，由关节算；旋钮画紫色转轴 + 正负号）。终端分段讲解：接近、接触、关节动、成功。`--set viewer.realtime=0.5` 半速。
+- **静态图：** `shot` 不开窗口，用 robosuite 自带的渲染（Mac 上是 GLFW，服务器上是软件渲染）把标签作为额外几何体加进场景，相机自动挑一个没被墙/柜子挡住的方向。
+- **检查：** `check-render` 把渲染的同一状态和录制视频同帧比 PSNR（服务器 AFFO-10 是 34–36 dB）；`check-labels` 把 Mac 上算的标签和服务器 `extract_v1` 的记录逐字段比。
+- **环境：** 在 `affordance-vla-sim`（Python 3.10、MuJoCo 3.2.3、numpy 1.24.4）里跑，robosuite 1.5.2 和 RoboCasa 1.0.1 的源码由 `rc365.sh` 用 `PYTHONPATH` 放在它前面，`sim.sh` 的 LIBERO 功能不受影响（已重放一条 LIBERO 日志核对：结果和步数与服务器一致，末端偏差 0.0 mm）。RoboCasa 导入时有两处检查（要求 MuJoCo 3.3.1、numpy 2.2.5）在 `affordance_vla/sim/rc365_compat.py` 里绕过，并用一个空的 h5py 占位。与服务器的包版本差异列表在 `third_party/rc365/freeze_vs_server.txt`。
+- **和服务器的差别（实测）：** 标签的所有字段与服务器 `extract_v1` 一致到 1e-6，只有接触点（MuJoCo 接触位置的均值）最多差 1.5 mm（MuJoCo 3.2.3 对 3.3.1）；渲染与录像同帧的 PSNR 为 33–38 dB，和服务器的 34–36 dB 同量级。
+- **还没有：** 策略回合的回放（`rollout`、`list`）、把服务器小结果拉到 Mac，属于 AFFO-25。

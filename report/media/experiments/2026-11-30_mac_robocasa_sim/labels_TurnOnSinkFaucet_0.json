@@ -1,0 +1,10 @@
+{
+ "task": "TurnOnSinkFaucet",
+ "split": "pretrain",
+ "episode": 0,
+ "identical_structure": true,
+ "max_abs_diff": 1.096345236817342e-15,
+ "worst_field": "events.0.grasp_centre",
+ "differing": [],
+ "contact_points_max_diff": 0.00011866277083405485
+}

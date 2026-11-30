@@ -1,0 +1,16 @@
+{
+ "task": "PickPlaceSinkToCounter",
+ "split": "pretrain",
+ "episode": 0,
+ "steps": [
+  0,
+  58,
+  117,
+  176
+ ],
+ "robot0_agentview_left": 34.668453103497995,
+ "robot0_agentview_right": 34.32137186658818,
+ "robot0_eye_in_hand": 37.45258283051683,
+ "min": 33.82947407482544,
+ "mean": 35.480802600201
+}

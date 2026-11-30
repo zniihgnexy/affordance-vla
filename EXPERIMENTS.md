@@ -300,3 +300,45 @@ part (stove: 17 of 20 within 8 cm; 7 touched without turning it) rather than sto
 AFFO-16 in 39 of 40 outcomes. (3) four pick tasks, 75 episodes per cell (AFFO-16's 20 + new indices 20-74; the job was cut
 from 80 to 75 by `EXTRA="episodes=75"` to fit the GPU budget, the folder keeps the name `_20_79`): A 170/300, B 163/300,
 paired only-A 47 / only-B 40, p = 0.52, A-B = +2.3 points (95 %: -3.8 to +8.4).
+
+## 12. RoboCasa365 on the Mac and the full dataset (AFFO-24, part of AFFO-22)
+
+**Download of the whole dataset (server, CPU + network, no GPU).** One resumable entrypoint for every RoboCasa365 bundle
+(`affordance_vla/data/rc365_fetch.py`; `scripts/rc365/fetch_pretrain_demos.sh` is a wrapper of it and keeps its AFFO-16 command line):
+
+```bash
+bash scripts/data/fetch_robocasa365.sh list --all --manifest $W/logs/rc365_full/manifest.json      # sizes only (410 bundles, 501 GB)
+nohup bash scripts/data/fetch_robocasa365.sh --all --jobs 4 --manifest $W/logs/rc365_full/manifest.json \
+    > $W/logs/rc365_full/fetch_<stamp>.log 2>&1 &    # resumes by running the same command again; skips bundles that exist
+```
+
+Options: `--split pretrain|target|all`, `--source human|mg|all`, `--category atomic|composite|all`, `--max-gb N`, `--jobs N` (<= 4),
+task names. Refuses when the NAS would drop below 10 % free. Output: `$W/data/robocasa365/v1.0/<split>/<category>/<Task>/<date>[/mg/...]/lerobot`.
+
+**RoboCasa365 simulator on the Mac (CPU, MuJoCo window).** It runs inside the project's one Mac env `affordance-vla-sim`
+(Python 3.10, MuJoCo 3.2.3, numpy 1.24.4); nothing is installed into it: the pinned robosuite 1.5.2 (`5ce6643`) and RoboCasa
+1.0.1 (`7bfc60c`) sources, the assets and 3 small packages sit under `third_party/rc365/` and are put in front of the env with
+`PYTHONPATH` by `rc365.sh` only (`affordance_vla/sim/rc365_compat.py`). Set up once (about 25.6 GB on disk, 11 GB download):
+
+```bash
+bash envs/local/setup_sim_env.sh                     # the project's Mac env (once)
+bash envs/local/setup_rc365_assets.sh                # code + assets + 3 packages; stops below 35 GB free; re-run resumes
+bash scripts/local/fetch_rc365_data.sh               # pretrain human demonstrations of the 8 tasks (0.8 GB); target ones only within 30 GB in total
+```
+
+Test-level commands (from the repository root; defaults in `configs/sim/rc365_local.yaml`, `--set key=value` overrides):
+
+```bash
+bash scripts/local/rc365.sh list-demos
+bash scripts/local/rc365.sh demo --task TurnOffStove --episode 0 --labels          # MuJoCo window, 20 Hz, labels drawn, stages explained
+bash scripts/local/rc365.sh shot --task OpenDrawer --episode 0 --out still.png     # the still of the touch, no window
+bash scripts/local/rc365.sh check-labels --task TurnOffStove --episode 0           # Mac labels against the server's extract_v1 record
+bash scripts/local/rc365.sh check-render --task TurnOffStove --episode 0           # rendered state against the recorded video (PSNR)
+bash scripts/local/rc365_report_media.sh                                           # everything the appendix notebook shows
+python scripts/report/build_mac_robocasa_sim.py report/experiments/2026-11-30_mac_robocasa_sim.ipynb
+```
+
+The labels are simulator truth (ORACLE), computed by `affordance_vla/sim/rc365_label_episode.process`, the function of the server
+extraction (`scripts/data/rc365_extract.py` imports it; output checked byte-identical on two episodes before and after the move).
+For `check-labels` the server's records of the episodes compared must be in `runs/rc365_labels/extract_v1/episodes/`
+(`scp` them from `$W/runs/rc365_labels/extract_v1/episodes/`). Policy rollouts are not part of this entrypoint (AFFO-25).

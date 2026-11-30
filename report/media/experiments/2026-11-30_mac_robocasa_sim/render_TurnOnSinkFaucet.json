@@ -1,0 +1,16 @@
+{
+ "task": "TurnOnSinkFaucet",
+ "split": "pretrain",
+ "episode": 0,
+ "steps": [
+  0,
+  34,
+  69,
+  104
+ ],
+ "robot0_agentview_left": 36.322833864455305,
+ "robot0_agentview_right": 35.28704882735893,
+ "robot0_eye_in_hand": 36.15137028208946,
+ "min": 34.62788974608219,
+ "mean": 35.920417657967896
+}
