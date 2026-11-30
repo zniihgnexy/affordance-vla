@@ -1,0 +1,13 @@
+# Which results of the server's runs/ are pulled onto the Mac (scripts/local/fetch_results.sh, affordance_vla/localsync/fetch.py).
+# Override an entry with --set key=value (e.g. --set max_file_mb=50). Nothing on the Mac is deleted whatever these say.
+server: estar                    # ssh alias; the environment variable SIM_SERVER overrides it
+work_dir: /mnt/nas/xinyizheng/affordance_vla   # the NAS work dir; W_REMOTE overrides it. Its runs/ is what is listed
+local_runs: runs                 # relative to the main clone (git-ignored)
+max_total_gb: 1.0                # a fetch above this refuses to start unless --allow-large (ask the project lead first)
+max_file_mb: 20                  # records, images and videos above this stay on the server
+include_extensions: [json, jsonl, md, csv, txt, log, yaml, yml, png, jpg, jpeg, gif, mp4, webm]
+exclude_extensions: [pt, pth, ckpt, safetensors, bin, npy, npz, parquet, h5, hdf5, pkl, pickle, arrow, tar, gz, zip, mdb]
+exclude_dirs: [checkpoints, "checkpoint-*", "dataset*", lerobot, wandb, __pycache__, .git]   # matched on each folder name
+states:                          # AFFO-20's recorded rollouts: <eval run>/states/<task>_<cond>_<given>_<index>/
+  dir_name: states               # everything under a folder of this name, any file type (model.xml.gz, states.npz, actions.npy ...)
+  max_file_mb: 100

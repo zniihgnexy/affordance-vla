@@ -13,8 +13,8 @@ from affordance_vla.sim import rc365_label_draw as draw
 from affordance_vla.sim import robocasa365 as rc
 from affordance_vla.sim.live_view import add_to_scene
 
-ROBOT_BODY_PREFIXES = ("robot0", "gripper0", "mount0")  # not an obstacle: the gripper is always near the contact
-NEAR_CONTACT_M = 0.06  # a hit this close to the contact point is the touched object itself, not an obstacle
+MAX_RAY_HITS = 64  # the touched object and the fingers are several geoms; the ray steps over each
+NEAR_CONTACT_M = 0.06  # a hit this close to the contact is the touched object or the fingers on it, not an obstacle
 
 
 @contextmanager
@@ -40,7 +40,8 @@ def scene_additions(drawing: draw.Drawing | None):
 
 
 def _sight_is_free(env, contact: np.ndarray, azimuth_deg: float, elevation_deg: float, distance: float) -> bool:
-    """True if nothing but the robot lies between the contact point and a camera at this azimuth / elevation (MuJoCo
+    """True if nothing lies between the contact point and a camera at this azimuth / elevation, apart from what sits
+    within NEAR_CONTACT_M of the contact: the kitchen and the robot's own arm and body both block the sight (MuJoCo
     free-camera convention: the camera looks along (cos el cos az, cos el sin az, sin el))."""
     import mujoco
 
@@ -49,21 +50,21 @@ def _sight_is_free(env, contact: np.ndarray, azimuth_deg: float, elevation_deg: 
     toward_camera = -np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])
     start, remaining = np.asarray(contact, dtype=float) + 0.01 * toward_camera, distance - 0.01
     geom, traveled = np.zeros(1, dtype=np.int32), 0.0
-    for _ in range(8):  # skip over robot geoms, stop at the first thing of the scene
+    for _ in range(MAX_RAY_HITS):  # step over what touches the contact point, stop at the first thing beyond it
         hit = mujoco.mj_ray(model, data, start, toward_camera, None, 1, -1, geom)
         if hit < 0 or hit > remaining:
             return True
-        body = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, int(model.geom_bodyid[geom[0]])) or ""
-        if not body.startswith(ROBOT_BODY_PREFIXES) and traveled + hit > NEAR_CONTACT_M:
-            return False  # something of the kitchen, not the object being touched
+        if traveled + hit > NEAR_CONTACT_M:
+            return False  # the kitchen or the robot's own body, not the part being touched
         traveled += hit + 1e-3
         start, remaining = start + (hit + 1e-3) * toward_camera, remaining - hit - 1e-3
-    return True
+    return False  # more hits than the cap: not shown to be free
 
 
-def _aim_free_camera(env, drawing: draw.Drawing, approach: np.ndarray, picture: dict) -> None:
+def _aim_free_camera(env, drawing: draw.Drawing, approach: np.ndarray, picture: dict) -> bool:
     """Point robosuite's free camera at the contact point, from the first side (of `azimuth_offsets_deg`, around the
-    approach direction, at each of `elevations_deg`) whose line of sight the kitchen does not block."""
+    approach direction, at each of `elevations_deg`) whose line of sight neither the kitchen nor the robot blocks.
+    False when every side is blocked: the caller then uses the robot's own camera `picture.fallback_camera`."""
     import mujoco
 
     cam = env.sim._render_context_offscreen.cam
@@ -75,6 +76,7 @@ def _aim_free_camera(env, drawing: draw.Drawing, approach: np.ndarray, picture: 
     free = [t for t in tries if _sight_is_free(env, drawing.contact, base + t[1], t[0], cam.distance)]
     cam.elevation, offset = free[0] if free else (picture["elevations_deg"][-1], picture["azimuth_offsets_deg"][0])
     cam.azimuth = base + offset
+    return bool(free)
 
 
 def render(env, step: int, episode: dict, drawing: draw.Drawing | None, camera: str | None, size: tuple[int, int]):
@@ -83,6 +85,13 @@ def render(env, step: int, episode: dict, drawing: draw.Drawing | None, camera: 
     rc.set_state(env, episode["states"][step])
     with scene_additions(drawing):
         return env.sim.render(width=size[0], height=size[1], camera_name=camera)[::-1].copy()
+
+
+def render_close(env, step: int, episode: dict, drawing, approach: np.ndarray, picture: dict, size: tuple[int, int]):
+    """The close-up of the contact: the free camera when some side of it is not blocked, else the robot's camera."""
+    rc.set_state(env, episode["states"][step])  # the sight is tested in the state that is rendered, not the first one
+    free = _aim_free_camera(env, drawing, approach, picture)
+    return render(env, step, episode, drawing, None if free else picture["fallback_camera"], size)
 
 
 def caption(image: np.ndarray, text: str) -> np.ndarray:
@@ -95,8 +104,7 @@ def touch_still(env, episode: dict, drawing: draw.Drawing, picture: dict, title:
     """Close-up of the touch with the labels, and the task's left camera next to it."""
     size = tuple(int(v) for v in picture["size"])
     approach = np.asarray(drawing.lines[1].end) - np.asarray(drawing.lines[1].start)
-    _aim_free_camera(env, drawing, approach, picture)
-    close = render(env, drawing.step, episode, drawing, None, size)
+    close = render_close(env, drawing.step, episode, drawing, approach, picture, size)
     wide = render(env, drawing.step, episode, drawing, "robot0_agentview_left", (size[1], size[1]))
     return caption(np.concatenate([close, wide], axis=1), title)
 
@@ -109,7 +117,6 @@ def strip(env, episode: dict, drawing: draw.Drawing, picture: dict, offsets: tup
     panels = []
     for offset in offsets:
         step = int(np.clip(drawing.step + offset, 0, last))
-        _aim_free_camera(env, drawing, approach, picture)
-        still = render(env, step, episode, drawing, None, size)
+        still = render_close(env, step, episode, drawing, approach, picture, size)
         panels.append(caption(still, f"step {step} ({offset:+d} from the touch)"))
     return caption(np.concatenate(panels, axis=1), title)
