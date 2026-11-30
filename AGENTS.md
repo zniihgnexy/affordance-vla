@@ -187,6 +187,10 @@ Rules specific to this repository:
   project's; add packages to that requirements file. Its pins follow the server's simulator env (robosuite 1.4.0 for
   LIBERO-PRO), so a package that conflicts with them is a decision for the project lead, not a second env. Tests and the
   pre-push check on the Mac run in it: `PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH`.
+  The server follows the same rule (project lead, 2026-11-30, answer 24B): its four envs (`starvla`, `robocasa365`,
+  `libero`, `hot3d` under `/data/xinyizheng/envs/`) are being merged into one, `affordance-vla`, as far as their
+  pins allow (AFFO-33); what cannot be merged is reported to the project lead with the reason. Until that lands,
+  use the four as they are, create no new server env, and change no package in them while AFFO-20 uses them.
 - GPU work goes through the shared queue (`scripts/server/submit_queue_job.sh`), never started directly.
   Since 2026-11-24 this project uses GPU 0 first (`cards=0`; it was `cards=7` from 2026-11-20 to 2026-11-23)
   and may use priority 164. Since 2026-11-25: when GPU 0 has no room for the job, other cards with room may

@@ -1,6 +1,6 @@
 # 交接摘要（HANDOVER）
 
-**最后更新：2026-11-30 下午（第三十六版，成员定了“一个项目一个环境”：Mac 上只用 `affordance-vla-sim`，补了 `pandas`、`plotly`，AFFO-24 改为在它里面跑 RoboCasa；之前第三十五版：成员选了 18A、21A、22A、23A：仿真里的 3D 交互几何（interaction sphere）按叠加路线用进来，第一步 AFFO-32 只用 CPU，已开工；详细版 pipeline 图进了 `main`；之前：AFFO-23 批准，Mac 上的 RoboCasa365 AFFO-24 在做，AFFO-20 的 R0 在训练），VLA Lead。** 下一次更新：每完成一个阶段，或成员做出新决定时。
+**最后更新：2026-11-30 下午（第三十七版，成员答 24B：服务器的 4 个环境也合并，能合的合进 `affordance-vla`，不能合的写明原因再给她看；AFFO-33 只用 CPU 先建新环境、做等价检查，不碰现有环境和 AFFO-20；之前第三十六版，成员定了“一个项目一个环境”：Mac 上只用 `affordance-vla-sim`，补了 `pandas`、`plotly`，AFFO-24 改为在它里面跑 RoboCasa；之前第三十五版：成员选了 18A、21A、22A、23A：仿真里的 3D 交互几何（interaction sphere）按叠加路线用进来，第一步 AFFO-32 只用 CPU，已开工；详细版 pipeline 图进了 `main`；之前：AFFO-23 批准，Mac 上的 RoboCasa365 AFFO-24 在做，AFFO-20 的 R0 在训练），VLA Lead。** 下一次更新：每完成一个阶段，或成员做出新决定时。
 
 这份文件说明项目现在进行到哪、还缺什么。它不复制也不取代下面的文件，冲突时以它们和成员的话为准：
 
@@ -77,6 +77,7 @@
 - **周报怎么不断更新【做法是我定的】：** 本周（11-23 至 11-29）的 notebook 已有一版；周四到周日的新内容（7A、8A 的决定，research proposal，重画的 v4 图，第 1 步前半到那时的进度）在 11-29（周日）下午统一更新一次：AFFO-2 上登记了那天的定时唤醒，届时建一条汇总任务。下一周起，每条任务交付时交它那一周的小节。
 - **Mac 端同时更新（成员 2026-11-26 10:25，AFFO-2：“记得 mac 端尽量同时更新文件和 code 的部分”）。** **【我的理解】** 成员要的是打开 Mac 上的仓库就能看到最新的文档和代码，不用自己再合并。做法：`agent/vla-lead/affo-2-docs` 当作汇总分支（它从 11-26 起已经带着代码）；每条任务验收后，把它的分支并进汇总分支并 push，再把 Mac clone 的 `main` 快进到汇总分支。还在做的任务分支只 fetch，不合并。这替代了 11-24 定的“成员合并每条分支”里 Mac 这一头的部分；GitHub 上的 `main` 仍然不由 agent push，除非成员同意（AFFO-2 问题 9）。第一次快进在 2026-11-26 上午做了：Mac 的 `main` 从 `f3f9da2` 到汇总分支的最新提交。 **成员 2026-11-26 10:39 选了 9A：** 每次更新 Mac 后，VLA Lead 也 push GitHub 上的 `main`（只做快进，不强推），并在服务器的主工作副本 `~/affordance-vla` 里 `git pull --ff-only`，三处保持一致。当天上午第一次做完。顺序固定：汇总分支和 `main` 从普通 clone 里一起 push（push 前的测试在那里跑）→ Mac clone 快进并 fetch → 服务器 pull。
 
+- **服务器环境合并（成员 2026-11-30 在 AFFO-2 答 24B）。** 一个项目一个环境的规则也管服务器。现有 4 个环境（`/data/xinyizheng/envs/` 下的 `starvla` 训练和策略服务、`robocasa365` RoboCasa 仿真、`libero` LIBERO-PRO 仿真、`hot3d`）能合的合进新环境 `affordance-vla`，不能合的写明原因再给她看。已知冲突：RoboCasa 写死 numpy 2.2.5、mujoco 3.3.1，starVLA 是 numpy 1.26.4；robosuite 1.4.0（LIBERO）和 1.5.2（RoboCasa）同名不能装在一起，按 Mac 的办法一个装进环境、另一个放环境外由启动脚本前置；LIBERO 的初始状态是 pickle，torch 2.6 默认不读。**AFFO-33**（AFFO-2 第 1 阶段，VLA Engineer，只用 CPU）：第一段以 `starvla` 为底建新环境（starVLA 训练用的包版本不变），新旧环境用同一输入做等价检查（训练读数据、RoboCasa 和 LIBERO 重放、HOT3D demo、pytest），交一张“合了 / 没合 + 原因”的表；第二段等 AFFO-20 验收后再切换脚本，因为 AFFO-20 正在用 `starvla` 和 `robocasa365`，评测要和 AFFO-16、19 逐回合配对。旧环境删除要成员同意。`sp24` 和 `~/anaconda3/envs/` 下的环境不属于本项目。验收和 `blocked` 两条唤醒在 AFFO-2 上。
 - **3D 交互几何用进来（成员 2026-11-30 在聊天里讨论，在 AFFO-2 上答 18A、21A）。** 起因：成员看到现在 3D 只用在标签、计划向量和反事实改写上，模型只看 RGB，一次交互被压成“接触点 + 闭合线 + 碰后动向”，希望用仿真里精确的 3D 交互数据（interaction sphere）提取 action 的 feature。**18A** 的定义：夹爪或接触点周围半径 r 内的 3D 几何关系（球内物体表面点的位置、法向、到手指的距离；夹爪和物体之间的交互面；手指周围的余量；从接近、接触到碰后的变化）。讨论出四层，可以叠加：A 只用 CPU 从重放算描述子并检查（含学一个小编码器）；B map 头预测这个描述子（辅助任务，等于基线 C）；D 计划升级为这个描述子、动作头用反事实样本训练成执行它（包含 B）；C 加深度或点云输入。**21A**：A → 等 AFFO-20 的结果 → B 和 D 一起做（另批约 30 GPU 小时；模型 R0 / B / D-无反事实 / D，D-真值和 D-预测用同一检查点，D-点复用 AFFO-20 的 R2）→ 最后再定 C；每层做成开关，逐层配对比较。**A 已下发：** AFFO-32（AFFO-8 第 5 阶段，和 AFFO-20 并行，交给 VLA Engineer，只用 CPU，重放进程不超过 12 个、AFFO-20 评测时不超过 6 个）；验收、`blocked` 和一条 12 小时后的保险检查登记在 AFFO-2 上。**边界的变化：** v3、v4 定的“3D 只用于标签、读朝向和评测”从此放宽为“3D 交互几何可以作为预测目标和计划”；“模型不以点云为输入”在 C 定下来之前仍然有效。
 - **两件小事（22A、23A，2026-11-30）。** 本机 cvpr-figure skill 的 `scripts/cvprfig/svg.py` 里，`draw_text` 的行距变量 `lead` 在处理混用斜体和正体的行时被行首空格数覆盖，框里后面的行会叠到第一行上；已改名修好（两处），修后渲染和修前用的副本逐字节相同。详细版 pipeline 图 `report/media/pipeline_overview/v4_model_detail.{yaml,png}`（每个模块的输入、输出、借鉴和新加，下半是只在训练时用的标签和反事实样本）进了 `main`。
 
@@ -212,6 +213,7 @@
 | interaction sphere 的定义：夹爪或接触点周围半径 r 内的 3D 几何关系（表面点、交互面、余量，随时间变化）（18A） | 成员的选择 | 11-30 |
 | 3D 交互几何按叠加路线用进来：A（只用 CPU，AFFO-32）→ AFFO-20 的结果 → B 和 D 一起（另批约 30 GPU 小时）→ 最后定 C；每层做成开关，逐层配对比较（21A）。3D 从“只用于标签”放宽为“可以作为预测目标和计划”，点云输入仍不做 | 成员的选择；分层是为了说清提升来自哪一层 | 11-30 |
 | 详细版 pipeline 图进 `main`（23A）；本机 cvpr-figure skill 的 bug 已修（22A） | 成员的选择 | 11-30 |
+| 服务器也一个项目一个环境：4 个环境能合的合进 `affordance-vla`，不能合的写明原因给成员看；AFFO-20 验收前不切换、不动旧环境（24B，AFFO-33） | 成员的选择；不切换是为了 AFFO-20 和底座的逐回合配对不被环境变化打乱 | 11-30 |
 | Mac 上一个项目只有一个 conda 环境：`affordance-vla-sim`；缺的包加进它的 requirements，不另建环境 | 成员的要求 | 11-30 |
 
 **试过后放弃或降级的：**
@@ -312,7 +314,7 @@
 | GPU | 只走共享队列（`scripts/server/submit_queue_job.sh`），不直接启动；`cards=0`（2026-11-24 起），可用优先级 164；一个作业一张卡；队列属于另一个项目，不改它的代码。提交前先看队列的禁用卡名单：只点了被禁用的卡，作业会一直排着 | `AGENTS.md` Part B；`[笔记:a6000-server-access]` |
 | 审批 | 任何 GPU 任务、合并进 `main`、删除数据、改研究目标，都要成员先批准。连接服务器和 push `agent/*` 分支，在已批准的 issue 里不用再批（2026-11-24） | Multica 项目说明；AFFO-2 评论 |
 | 仿真 | 服务器上的仿真只用 CPU 软件渲染；并行的仿真进程要设上限（`MAX_JOBS`），否则拖慢整台机器 | `[笔记:a6000-server-access]` |
-| 环境 | 服务器两个 conda 环境（starVLA 训练、LIBERO 仿真），由 `envs/server/` 的脚本建；Mac 上只有一个环境 `affordance-vla-sim`（`envs/local/setup_sim_env.sh`，成员 2026-11-30 定：一个项目一个环境，不另建）。用 conda，不用 uv | `envs/`；`[笔记:conda-env-preference]` |
+| 环境 | 服务器 4 个 conda 环境（`starvla` 训练和策略服务、`robocasa365`、`libero` 两个仿真、`hot3d`），由 `envs/server/` 的脚本建，正在合并成一个 `affordance-vla`（24B，AFFO-33）；Mac 上只有一个环境 `affordance-vla-sim`（`envs/local/setup_sim_env.sh`，成员 2026-11-30 定：一个项目一个环境，不另建）。用 conda，不用 uv | `envs/`；`[笔记:conda-env-preference]` |
 | 网络 | 服务器上大文件走 ModelScope 或 HTTP/2；Hugging Face 慢，只要一部分就按字节范围读；不从 Mac 上传大文件 | `[笔记:a6000-server-access]` |
 | 仓库边界 | 只在本仓库工作，不读写 affordance3D | `[笔记:repo-boundaries]` |
 | 代码规范 | 每个源文件不超过 500 行；共享模块；配置驱动；每个实验一条命令；重构后和重构前逐字节对比日志。2026-11-24 核对：tracked 的 `.py`、`.sh` 没有超过 500 行的 | `AGENTS.md` Part A、B |
@@ -328,7 +330,7 @@
 
 ## 8. 成员的工作偏好
 
-- **一个项目一个环境（2026-11-30）：** Mac 上 affordance vla 只用 `affordance-vla-sim`，不另建环境，也不借别的项目的环境。缺包就加进这个环境的 requirements；和已有版本冲突时先问成员。
+- **一个项目一个环境（2026-11-30）：** 服务器也一样（24B）：4 个环境合并到 `affordance-vla`（AFFO-33），在那之前不新建服务器环境。Mac 上 affordance vla 只用 `affordance-vla-sim`，不另建环境，也不借别的项目的环境。缺包就加进这个环境的 requirements；和已有版本冲突时先问成员。
 - **谁的问题谁在自己的 issue 上问（2026-11-25 下午起）：** 成员靠系统通知看消息，在具体的 issue 里回复。子 agent 需要他决定的事，直接在它自己的 issue 评论里问；VLA Lead 不汇总、不转告。发给他的内容只留最核心的结论和要他定的事；选择题给勾选框和编号，他用编号回复（例如“1b；2b”）。以他的名义建的 issue 他都订阅了（订阅类型 delegated），评论会通知到他，不用 @。这条取代同一天上午的“沟通只走一个口”。
 - **周报是他唯一要读的文档（2026-11-25）：** 每周一个 notebook，这一周的内容都更新在这一份里，要做到只读它就够。先放可视化和 pipeline 图；数据集这类内容放一个小 demo 的示意图；实验和 demo 都附命令行，让他能照着跑一遍。
 - **周报的六条要求（2026-11-30，AFFO-22）：** 见第 2 节 AFFO-22 那条；要点是从 pipeline 全局讲、先放仿真 demo、每个实验给 test 层的命令、周报和仿真在 Mac 本地跑、Mac 和服务器除大数据和模型外一致。
@@ -347,6 +349,7 @@
 
 ## 9. 维护记录
 
+- 2026-11-30 下午（第三十七版）：成员答 24B，服务器的环境也合并。第 2、5、8 节记入决定和 AFFO-33；`AGENTS.md` Part B 的环境规则加了服务器一句。
 - 2026-11-30 下午（第三十六版）：成员定了 Mac 上一个项目一个环境。`affordance-vla-sim` 补了 `pandas`、`plotly`（requirements 跟着改），测试全过；第 6 节那条借 `affordance3d` 环境的说明改掉了；第 5、7、8 节记入规则；`AGENTS.md` Part B 和 VLA Engineer 的固定指令加了同一条；AFFO-24 改为在这个环境里跑 RoboCasa。
 - 2026-11-30 下午（第三十五版，补一条）：第 6 节加了在 Mac 上跑 push 前测试要用哪个环境。
 - 2026-11-30 下午（第三十五版）：成员选了 18A、21A、22A、23A。记入 interaction sphere 的定义、四层叠加路线、AFFO-32 的范围和唤醒、3D 使用边界的放宽（第 2、5 节，第 5 节放弃表里点云那一行加了注）；skill 的 bug 已修；详细版 pipeline 图进了 `main`。Pipeline v4 第 2、8 节和“进展”跟着改了。
