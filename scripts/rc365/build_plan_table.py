@@ -4,7 +4,7 @@ Reads the extraction records (`runs/rc365_labels/extract_v1`, `runs/rc365_plan/e
 episodes of the pretrain split; writes one npz per labelled episode and `summary.json` (counts per task) under
 `$W/runs/rc365_plan/<out>`. Target-split records are never read (the held-out instances stay unseen).
 
-  /data/xinyizheng/envs/starvla/bin/python scripts/rc365/build_plan_table.py [--out plans_v1]
+  /data/xinyizheng/envs/starvla/bin/python scripts/rc365/build_plan_table.py [--out plans_v2]
 """
 from __future__ import annotations
 
@@ -20,7 +20,8 @@ from affordance_vla.plan.rc365_plan import episode_plans
 from affordance_vla.plan.rc365_plan_events import event_from_result
 
 W = Path(os.environ.get("W", "/mnt/nas/xinyizheng/affordance_vla"))
-SOURCES = ("runs/rc365_labels/extract_v1", "runs/rc365_plan/extract_picks_v1")
+# earlier sources win for an episode that is in two: the faucet records of AFFO-20 hold the on/off joint
+SOURCES = ("runs/rc365_plan/extract_faucet_v2", "runs/rc365_labels/extract_v1", "runs/rc365_plan/extract_picks_v1")
 HUMAN = "v1.0/pretrain/atomic/{task}/20250819/lerobot"
 
 
@@ -33,7 +34,7 @@ def read_episode(task: str, episode: int) -> tuple[np.ndarray, np.ndarray]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--out", default="plans_v1")
+    parser.add_argument("--out", default="plans_v2")
     out = W / "runs/rc365_plan" / parser.parse_args().out
     counts: dict[str, dict] = {}
     seen: set[tuple[str, int]] = set()

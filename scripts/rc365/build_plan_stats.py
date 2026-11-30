@@ -1,7 +1,7 @@
 """Build `plan_stats.json` from the pretrain records of AFFO-15 / AFFO-20 and the plan table (CPU; seconds).
 
-  /data/xinyizheng/envs/starvla/bin/python scripts/rc365/build_plan_stats.py [--table plans_v1] \
-      [--out plan_stats_v1.json]
+  /data/xinyizheng/envs/starvla/bin/python scripts/rc365/build_plan_stats.py [--table plans_v2] \
+      [--out plan_stats_v2.json]
 """
 from __future__ import annotations
 
@@ -22,13 +22,13 @@ from affordance_vla.plan.rc365_plan_stats import (
 )
 
 W = Path(os.environ.get("W", "/mnt/nas/xinyizheng/affordance_vla"))
-SOURCES = ("runs/rc365_labels/extract_v1", "runs/rc365_plan/extract_picks_v1")
+SOURCES = ("runs/rc365_plan/extract_faucet_v2", "runs/rc365_labels/extract_v1", "runs/rc365_plan/extract_picks_v1")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--table", default="plans_v1")
-    parser.add_argument("--out", default="plan_stats_v1.json")
+    parser.add_argument("--table", default="plans_v2")
+    parser.add_argument("--out", default="plan_stats_v2.json")
     args = parser.parse_args()
     table, seen = W / "runs/rc365_plan" / args.table, set()
     per_task: dict[str, dict] = {}

@@ -26,7 +26,7 @@ W = Path(os.environ.get("W", "/mnt/nas/xinyizheng/affordance_vla"))
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tasks", nargs="+", default=["OpenDrawer"])
-    parser.add_argument("--stats", default="runs/rc365_plan/plan_stats_v1.json")
+    parser.add_argument("--stats", default="runs/rc365_plan/plan_stats_v2.json")
     args = parser.parse_args()
     stats = json.loads((W / args.stats).read_text())
     seen = []

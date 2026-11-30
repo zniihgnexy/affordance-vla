@@ -38,7 +38,8 @@ def main() -> None:
     parser.add_argument("--n-act", type=int, default=8, help="actions executed per policy query")
     parser.add_argument("--videos-per-cell", type=int, default=3)
     parser.add_argument("--probes", default="", help="comma-separated recorders (affordance_vla.sim.rc365_probe)")
-    parser.add_argument("--plan-mode", choices=["A", "D"], help="AFFO-20: give the policy the ground-truth plan")
+    parser.add_argument("--plan-mode", choices=["A", "D", "none"],
+                        help="AFFO-20: give the policy the ground-truth plan (none: only measure, give nothing)")
     parser.add_argument("--plan-given", choices=["true", "moved"], default="true")
     parser.add_argument("--plan-stats", type=Path, help="plan_stats json (build_plan_stats.py); needed by --plan-mode")
     parser.add_argument("--plan-shift", type=float, default=0.10, help="metres the contact moves, --plan-given moved")

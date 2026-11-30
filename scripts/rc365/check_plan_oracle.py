@@ -43,13 +43,14 @@ def angle(a: np.ndarray, b: np.ndarray, line: bool = False) -> float | None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--episodes", type=int, default=15)
-    parser.add_argument("--stats", default="runs/rc365_plan/plan_stats_v1.json")
-    parser.add_argument("--table", default="runs/rc365_plan/plans_v1")
-    parser.add_argument("--out", default="runs/rc365_plan/oracle_check.json")
+    parser.add_argument("--tasks", nargs="+", default=list(TASKS))
+    parser.add_argument("--stats", default="runs/rc365_plan/plan_stats_v2.json")
+    parser.add_argument("--table", default="runs/rc365_plan/plans_v2")
+    parser.add_argument("--out", default="runs/rc365_plan/oracle_check_v2.json")
     args = parser.parse_args()
     stats = json.loads((W / args.stats).read_text())
     report = {}
-    for task in TASKS:
+    for task in args.tasks:
         ds = rc.dataset_dir(W / "data/robocasa365", task, "pretrain")
         env = rc.make_env(ds)
         oracle, rows = PlanOracle(stats, task), []

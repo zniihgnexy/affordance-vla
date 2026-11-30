@@ -32,6 +32,8 @@ class PlanFeed:
         plan = self.oracle.plan(obs)
         contact = np.asarray(self.oracle.contact_now).tolist()
         self.queries.append({"step": step, "plan": plan.tolist(), "contact": contact})
+        if self.mode == "none":  # the oracle only measures (a policy without a plan input)
+            return build_example(obs)
         return build_example(obs, plan=plan, plan_mode=self.mode, cameras=self.cameras)
 
     def after_step(self, obs: dict, action: dict) -> None:

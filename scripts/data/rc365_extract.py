@@ -2,7 +2,8 @@
 
 One JSON per episode under <out>/episodes/, one surface file per object instance under <out>/surfaces/ (body
 frame, the frame of the grasp records). Episodes already done are skipped, so a run can be resumed. CPU only.
-Settings: configs/rc365_labels/extract.yaml (tasks, splits, categories, workers).
+Settings: configs/rc365_labels/extract.yaml (tasks, splits, categories, workers; a part task may name the
+`joint_suffix` of the joint to record, AFFO-20).
 
   source envs/server/robocasa365_env.sh
   "$RC365_PYTHON" scripts/data/rc365_extract.py --config configs/rc365_labels/extract.yaml [--set workers=8]
@@ -59,7 +60,7 @@ def process(env, ds: Path, spec: dict, split: str, task: str, ep: int, out: Path
                 out / "surfaces" / f"{info['instance'].replace('/', '__')}.npz", scan.object_surface(env, name)
             )
     else:
-        event = scan.scan_part_touch(env, episode)
+        event = scan.scan_part_touch(env, episode, spec.get("joint_suffix"))
         result["events"] = [event] if event else []
     result["steps"] = len(episode["states"])
     return result

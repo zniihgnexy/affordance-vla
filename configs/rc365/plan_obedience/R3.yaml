@@ -3,4 +3,4 @@ base: base.yaml
 run_id: affo20_R3
 datasets:
   vla_data:
-    plan: {mode: D, table: /mnt/nas/xinyizheng/affordance_vla/runs/rc365_plan/plans_v1, p_moved: 0.5, p_other: 0.15, seed: 42}
+    plan: {mode: D, table: /mnt/nas/xinyizheng/affordance_vla/runs/rc365_plan/plans_v2, p_moved: 0.5, p_other: 0.15, seed: 42}

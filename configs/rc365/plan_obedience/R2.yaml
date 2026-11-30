@@ -6,4 +6,4 @@ framework:
   plan: {mode: A}
 datasets:
   vla_data:
-    plan: {mode: A, table: /mnt/nas/xinyizheng/affordance_vla/runs/rc365_plan/plans_v1, p_moved: 0.5, p_other: 0.15, seed: 42}
+    plan: {mode: A, table: /mnt/nas/xinyizheng/affordance_vla/runs/rc365_plan/plans_v2, p_moved: 0.5, p_other: 0.15, seed: 42}
