@@ -300,3 +300,44 @@ part (stove: 17 of 20 within 8 cm; 7 touched without turning it) rather than sto
 AFFO-16 in 39 of 40 outcomes. (3) four pick tasks, 75 episodes per cell (AFFO-16's 20 + new indices 20-74; the job was cut
 from 80 to 75 by `EXTRA="episodes=75"` to fit the GPU budget, the folder keeps the name `_20_79`): A 170/300, B 163/300,
 paired only-A 47 / only-B 40, p = 0.52, A-B = +2.3 points (95 %: -3.8 to +8.4).
+
+## 12. RoboCasa365 plan obedience (Pipeline v4 step 1 (4b), AFFO-20; server)
+
+Record: `docs/vla/<delivery date>_VLA_branch_第1步_服从计划.md`. Does the action follow a plan, and does a right plan raise the
+success rate? Four 12000-step fine-tunes of the AFFO-16 base policy (QwenOFT + LoRA, step 48000, new optimiser, 200 warm-up steps then
+cosine, peak learning rates halved), one seed, the same data (`configs/rc365/data_registry_affo20`: MimicGen weight 1.0, human demonstrations
+1.5), the same entrypoint `scripts/rc365/run_train_plan_gpu.sh`; they differ only in `configs/rc365/plan_obedience/R{0,1,2,3}.yaml`:
+R0 no plan, R1 plan embedding (route A), R2 route A + moved plans, R3 plan drawn on the images (route D) + moved plans. Cap 40 GPU hours,
+one card at a time, queue priority 164. The plan (21 numbers, base frame) is defined in `affordance_vla/plan/rc365_plan.py`.
+
+```bash
+# labels (CPU): the three pick tasks AFFO-15 did not scan, the faucet again with its on/off joint, then the per-step plan table and statistics
+source envs/server/robocasa365_env.sh; export PYTHONPATH=$PWD
+"$RC365_PYTHON" scripts/data/rc365_extract.py --config configs/rc365_plan/extract_picks.yaml     # 324 episodes, 24 processes, minutes
+"$RC365_PYTHON" scripts/data/rc365_extract.py --config configs/rc365_plan/extract_faucet.yaml    # 107 episodes, joint_suffix: handle_joint
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/build_plan_table.py        # -> $W/runs/rc365_plan/plans_v2/ (+ summary.json: counts)
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/build_plan_stats.py        # -> $W/runs/rc365_plan/plan_stats_v2.json (evaluation's plan)
+PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/check_plan_oracle.py   # evaluation plan vs the demonstrations' contacts
+# checks (CPU): loader with the hook; counterfactual and drawing figures; the evaluation path with a zero-action policy
+PYTHONPATH=$W/repos/starVLA_rc365:. /data/xinyizheng/envs/starvla/bin/python scripts/rc365/check_plan_loader.py --config configs/rc365/plan_obedience/R2.yaml
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/plot_counterfactual_paths.py --out report/media/weekly_2026_11_30/plan_obedience
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/draw_plan_check.py [--shift]
+PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/check_plan_eval_cpu.py --tasks OpenDrawer PickPlaceCounterToStove
+# trial (GPU job): route A numerical check on the real checkpoint, then 300 steps of R2 and R3 (peak memory, step time)
+bash scripts/server/submit_queue_job.sh 164 rc365_affo20_trial 40000 1 "cards=1 2 3 5 6 7" -- bash $PWD/scripts/rc365/run_plan_trial_gpu.sh
+# training (restartable: the same RUN continues from its latest checkpoint)
+bash scripts/server/submit_queue_job.sh 164 rc365_affo20_R2 40000 1 "cards=1 2 3 5 6 7" -- \
+    env RUN=affo20_R2 CONFIG=configs/rc365/plan_obedience/R2.yaml bash $PWD/scripts/rc365/run_train_plan_gpu.sh
+# evaluation: A with the true and the moved plan, B with the true plan; MODE A | D | none (R0)
+bash scripts/server/submit_queue_job.sh 164 rc365_affo20_eval_R2 40000 1 "cards=1 2 3 5 6 7" -- \
+    env TRAIN=affo20_R2 MODE=A bash $PWD/scripts/rc365/run_eval_plan_gpu.sh    # -> $W/runs/robocasa365_eval/affo20_R2_plan_{A,B}/
+python scripts/rc365/summarise_plan_eval.py --model R0=affo20_R0 --model R2=affo20_R2 --out $W/runs/rc365_plan/eval_tables
+```
+
+Evaluation: every episode seed is `crc32(1234/task/index)` as in AFFO-16/19. `plan.given`: `true` (the plan points at the ground-truth contact),
+`moved` (10 cm in a random direction drawn from the episode seed); the record of each episode has `plan` (distance to the true and the moved
+contact at the first event: gripper closed, or a finger touched a handle or knob; within 3 cm = reached). `record_states: 3` writes the
+simulator states of the first three episodes of every cell under `<eval run>/states/<task>_<cond>_<given>_<index>/`: `model.xml.gz`
+(`env.sim.model.get_xml()`), `ep_meta.json`, `states.npz` (`states`: one flattened `sim.get_state()` per environment step, float32, row 0 =
+after reset), `actions.npy` (executed 12-d actions), `episode.json` (seed, result, the plan given at every policy query). Off by default
+(no `record_states`, no `plan` section: the records are those of AFFO-16/19).
