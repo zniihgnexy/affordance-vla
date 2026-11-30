@@ -1,0 +1,12 @@
+# Closed-loop simulator tests without a window (scripts/local/closed_loop.py); the scene and grasp settings come
+# from local.yaml. Override an entry with --set key=value.
+base: local.yaml
+
+closed_loop:
+  out_root: runs/closed_loop    # one new folder per run below it, never overwritten
+  video_episodes: 1             # film the first N episodes of every (task, shift)
+  libero:
+    suite: libero_object_swap   # the position-perturbed suite: the target swapped places with another object
+    tasks: [0, 2, 4]
+    episodes: 8                 # start states 0..N-1 of the suite (8: each of the four shift directions twice)
+    shifts_m: [0.0, 0.02, 0.04, 0.06]   # the grasp point moved sideways by this much (along +x, +y, -x, -y in turn)
