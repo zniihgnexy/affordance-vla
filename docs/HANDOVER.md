@@ -292,6 +292,7 @@
 - `s2b_actions` 的 rollout 目录在 11-13 之后被改写过，notebook 里那一列的数字变了，没有追查（`[笔记:v0-status]` 末段）。
 - 官方 LIBERO 评测有没有输入 7 维本体状态：`[v3]` 进展写“还没核实”，`[会话:4ad7]` 11-23 的摘要写已从源码确认训练时关闭、我们也不发送。文档没有跟着改。
 - `[EXP]` 的示例命令还是 `cards=5` 和优先级 160、162，是历史运行的原样；新作业按 `AGENTS.md` 用 `cards=0`。
+- **在 Mac 的普通 clone 里跑 push 前的测试，要用 `affordance3d` 这个 conda 环境（2026-11-30 实测）。** pre-push hook 用 PATH 上的 `pytest`。系统和 base 环境缺 `torch`、`cv2`；文档里的 Mac 环境 `affordance-vla-sim` 缺 `pandas`（6 个 `tests/report/` 的测试收集时就失败）；AFFO-24 新建的 `affordance-vla-rc365` 缺 `matplotlib`、`nbformat`。只有 `/opt/anaconda3/envs/affordance3d` 齐全（只借它的 Python，不碰 affordance3D 仓库）：`PATH=/opt/anaconda3/envs/affordance3d/bin:$PATH git push ...`，550 过、8 跳过。根本的办法是给 `affordance-vla-sim` 装上 `pandas`，没做。
 - `tests/test_config.py::test_the_resolved_config_records_its_source` 从 Multica 的任务 worktree 里 push 时会失败：Mac 的 pre-push hook 会跑 pytest，git 在 linked worktree 里给 hook 导出了 `GIT_DIR`，测试里“临时目录不是仓库”的假设就不成立了。2026-11-24 实测：任务 worktree 里 448 过 1 败，push 被挡住；普通 clone 里 449 全过。要改的是这个测试，不是 hook。在改好之前，从 Mac push 文档要用一个普通 clone。
 - **【推断】** 夜间自动接续作业的脚本（`chain_*.sh`）放在 NAS 的缓存目录里，不在仓库里（`[笔记:v0-status]` 多处提到）；作业的先后关系因此没有版本记录。
 - 同一个父 issue 上登记两条唤醒、两个子 issue 几乎同时到 `in_review` 时，会排出两条 VLA Lead 的运行，后一条是重复的。11-24 的做法：先到的那条把两件事都做完，再用 `multica issue cancel-task` 取消还在排队的那条。子 issue 全部关闭时平台会自己唤醒父 issue 的负责人，等“标为 done”不用另外登记唤醒；等 `in_review` 才需要登记。
@@ -344,6 +345,7 @@
 
 ## 9. 维护记录
 
+- 2026-11-30 下午（第三十五版，补一条）：第 6 节加了在 Mac 上跑 push 前测试要用哪个环境。
 - 2026-11-30 下午（第三十五版）：成员选了 18A、21A、22A、23A。记入 interaction sphere 的定义、四层叠加路线、AFFO-32 的范围和唤醒、3D 使用边界的放宽（第 2、5 节，第 5 节放弃表里点云那一行加了注）；skill 的 bug 已修；详细版 pipeline 图进了 `main`。Pipeline v4 第 2、8 节和“进展”跟着改了。
 - 2026-11-30 中午（第三十四版）：AFFO-23 批准；记入卡住的原因、成员在 AFFO-2 的补充、AFFO-24 和 AFFO-25 的范围、在 Mac 上提交代码的例外和唤醒（第 2、6 节）。
 - 2026-11-30 上午（第三十三版）：成员建了周报窗口 AFFO-22；记入六条要求、差距、方案、审批 AFFO-23 和周报唤醒的迁移（第 2、5、6、8 节），`AGENTS.md` Part B 的报告规则跟着补了。这一版和第三十二版是两次并行的运行写的（AFFO-22 和 AFFO-2），在第三十二版上合成。
