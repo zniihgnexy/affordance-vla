@@ -4,7 +4,8 @@ Three real examples (a drawer, a mug, a faucet): the gripper path of a pretrain 
 (grey), the path the rewritten action chunk asks for when the contact is moved (colour), the old and the new contact.
 Left: top view (base-frame x, y); right: side view (x, z).
 
-  /data/xinyizheng/envs/starvla/bin/python scripts/rc365/plot_counterfactual_paths.py --out report/media/weekly_2026_11_30/plan_obedience
+  /data/xinyizheng/envs/starvla/bin/python scripts/rc365/plot_counterfactual_paths.py \
+      --out report/media/weekly_2026_11_30/plan_obedience
 """
 from __future__ import annotations
 
@@ -25,7 +26,8 @@ from affordance_vla.training.rc365_plan_samples import chunk_path, moved_chunk, 
 W = Path(os.environ.get("W", "/mnt/nas/xinyizheng/affordance_vla"))
 HUMAN = "v1.0/pretrain/atomic/{task}/20250819/lerobot"
 HORIZON = 16
-EXAMPLES = (("OpenDrawer", 3, 28), ("CoffeeSetupMug", 3, 30), ("TurnOnSinkFaucet", 3, 30))  # task, episode, steps before the event
+# (task, first episode to try, steps before the event)
+EXAMPLES = (("OpenDrawer", 3, 28), ("CoffeeSetupMug", 3, 30), ("TurnOnSinkFaucet", 3, 30))
 
 
 def demo_chunk(task: str, episode: int, step: int) -> np.ndarray:
