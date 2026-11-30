@@ -1,9 +1,9 @@
 """Render recorded plan-following episodes to video, with the plan's contact marked (AFFO-20; CPU, software rendering).
 
 Reads the folders `record_states` wrote (`model.xml.gz`, `ep_meta.json`, `states.npz`, `episode.json`), sets the
-simulator to each recorded state, renders the left agent-view camera and draws the contact of the plan the policy was given at that
-moment (red disc; the plan of the latest policy query). Several folders are put side by side, one caption each: the same
-seed given the true and the moved plan.
+simulator to each recorded state, renders the left agent-view camera and draws the contact of the plan the policy
+was given at that moment (red disc; the plan of the latest policy query). Several folders are put side by side,
+one caption each: the same seed given the true and the moved plan.
 
   source envs/server/robocasa365_env.sh
   PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/render_plan_episode.py \\
