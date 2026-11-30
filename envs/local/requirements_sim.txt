@@ -27,5 +27,9 @@ pyyaml==6.0.3
 termcolor==3.3.0
 tqdm==4.70.1
 pytest==9.2.0
+# the report helpers and their tests (not in the server's simulator env; added 2026-11-30 so the whole test suite
+# runs in this env, the project's only env on the Mac)
+pandas==2.2.3
+plotly==6.3.0
 # lint, as on the server (envs/server/requirements_dev_server.txt)
 ruff==0.15.12

@@ -1,6 +1,6 @@
 # 交接摘要（HANDOVER）
 
-**最后更新：2026-11-30 下午（第三十五版，成员选了 18A、21A、22A、23A：仿真里的 3D 交互几何（interaction sphere）按叠加路线用进来，第一步 AFFO-32 只用 CPU，已开工；详细版 pipeline 图进了 `main`；之前：AFFO-23 批准，Mac 上的 RoboCasa365 AFFO-24 在做，AFFO-20 的 R0 在训练），VLA Lead。** 下一次更新：每完成一个阶段，或成员做出新决定时。
+**最后更新：2026-11-30 下午（第三十六版，成员定了“一个项目一个环境”：Mac 上只用 `affordance-vla-sim`，补了 `pandas`、`plotly`，AFFO-24 改为在它里面跑 RoboCasa；之前第三十五版：成员选了 18A、21A、22A、23A：仿真里的 3D 交互几何（interaction sphere）按叠加路线用进来，第一步 AFFO-32 只用 CPU，已开工；详细版 pipeline 图进了 `main`；之前：AFFO-23 批准，Mac 上的 RoboCasa365 AFFO-24 在做，AFFO-20 的 R0 在训练），VLA Lead。** 下一次更新：每完成一个阶段，或成员做出新决定时。
 
 这份文件说明项目现在进行到哪、还缺什么。它不复制也不取代下面的文件，冲突时以它们和成员的话为准：
 
@@ -212,6 +212,7 @@
 | interaction sphere 的定义：夹爪或接触点周围半径 r 内的 3D 几何关系（表面点、交互面、余量，随时间变化）（18A） | 成员的选择 | 11-30 |
 | 3D 交互几何按叠加路线用进来：A（只用 CPU，AFFO-32）→ AFFO-20 的结果 → B 和 D 一起（另批约 30 GPU 小时）→ 最后定 C；每层做成开关，逐层配对比较（21A）。3D 从“只用于标签”放宽为“可以作为预测目标和计划”，点云输入仍不做 | 成员的选择；分层是为了说清提升来自哪一层 | 11-30 |
 | 详细版 pipeline 图进 `main`（23A）；本机 cvpr-figure skill 的 bug 已修（22A） | 成员的选择 | 11-30 |
+| Mac 上一个项目只有一个 conda 环境：`affordance-vla-sim`；缺的包加进它的 requirements，不另建环境 | 成员的要求 | 11-30 |
 
 **试过后放弃或降级的：**
 
@@ -292,7 +293,7 @@
 - `s2b_actions` 的 rollout 目录在 11-13 之后被改写过，notebook 里那一列的数字变了，没有追查（`[笔记:v0-status]` 末段）。
 - 官方 LIBERO 评测有没有输入 7 维本体状态：`[v3]` 进展写“还没核实”，`[会话:4ad7]` 11-23 的摘要写已从源码确认训练时关闭、我们也不发送。文档没有跟着改。
 - `[EXP]` 的示例命令还是 `cards=5` 和优先级 160、162，是历史运行的原样；新作业按 `AGENTS.md` 用 `cards=0`。
-- **在 Mac 的普通 clone 里跑 push 前的测试，要用 `affordance3d` 这个 conda 环境（2026-11-30 实测）。** pre-push hook 用 PATH 上的 `pytest`。系统和 base 环境缺 `torch`、`cv2`；文档里的 Mac 环境 `affordance-vla-sim` 缺 `pandas`（6 个 `tests/report/` 的测试收集时就失败）；AFFO-24 新建的 `affordance-vla-rc365` 缺 `matplotlib`、`nbformat`。只有 `/opt/anaconda3/envs/affordance3d` 齐全（只借它的 Python，不碰 affordance3D 仓库）：`PATH=/opt/anaconda3/envs/affordance3d/bin:$PATH git push ...`，550 过、8 跳过。根本的办法是给 `affordance-vla-sim` 装上 `pandas`，没做。
+- **Mac 上只有一个环境 `affordance-vla-sim`，测试和 push 前的检查都在它里面跑（成员 2026-11-30 定）。** pre-push hook 用 PATH 上的 `pytest`，所以 push 时用 `PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH`。当天它缺 `pandas`、`plotly`（8 个 `tests/report/` 的测试收集时就失败），已装上并写进 `envs/local/requirements_sim.txt`（`pandas==2.2.3`、`plotly==6.3.0`，numpy 仍是 1.24.4）；556 过、2 跳过，`ruff` 通过。之前一次 push 临时借了 `affordance3d` 环境，以后不再这样。AFFO-24 当天按我写错的任务书建了第二个环境 `affordance-vla-rc365`（Python 3.11、robosuite 1.5.2、robocasa 1.0.1、numpy 2.2），已改为让 RoboCasa 的回放在 `affordance-vla-sim` 里跑：先试只用 MuJoCo 按状态回放，不行再把 robosuite 1.5.2 和 robocasa 装在仓库外的目录、只由 `rc365.sh` 用 `PYTHONPATH` 前置；都不行就 `blocked`。冲突点：LIBERO-PRO 本机仿真要 robosuite 1.4.0。`affordance-vla-rc365` 等 RoboCasa 在 `affordance-vla-sim` 里跑通后由 VLA Lead 删掉。
 - `tests/test_config.py::test_the_resolved_config_records_its_source` 从 Multica 的任务 worktree 里 push 时会失败：Mac 的 pre-push hook 会跑 pytest，git 在 linked worktree 里给 hook 导出了 `GIT_DIR`，测试里“临时目录不是仓库”的假设就不成立了。2026-11-24 实测：任务 worktree 里 448 过 1 败，push 被挡住；普通 clone 里 449 全过。要改的是这个测试，不是 hook。在改好之前，从 Mac push 文档要用一个普通 clone。
 - **【推断】** 夜间自动接续作业的脚本（`chain_*.sh`）放在 NAS 的缓存目录里，不在仓库里（`[笔记:v0-status]` 多处提到）；作业的先后关系因此没有版本记录。
 - 同一个父 issue 上登记两条唤醒、两个子 issue 几乎同时到 `in_review` 时，会排出两条 VLA Lead 的运行，后一条是重复的。11-24 的做法：先到的那条把两件事都做完，再用 `multica issue cancel-task` 取消还在排队的那条。子 issue 全部关闭时平台会自己唤醒父 issue 的负责人，等“标为 done”不用另外登记唤醒；等 `in_review` 才需要登记。
@@ -311,7 +312,7 @@
 | GPU | 只走共享队列（`scripts/server/submit_queue_job.sh`），不直接启动；`cards=0`（2026-11-24 起），可用优先级 164；一个作业一张卡；队列属于另一个项目，不改它的代码。提交前先看队列的禁用卡名单：只点了被禁用的卡，作业会一直排着 | `AGENTS.md` Part B；`[笔记:a6000-server-access]` |
 | 审批 | 任何 GPU 任务、合并进 `main`、删除数据、改研究目标，都要成员先批准。连接服务器和 push `agent/*` 分支，在已批准的 issue 里不用再批（2026-11-24） | Multica 项目说明；AFFO-2 评论 |
 | 仿真 | 服务器上的仿真只用 CPU 软件渲染；并行的仿真进程要设上限（`MAX_JOBS`），否则拖慢整台机器 | `[笔记:a6000-server-access]` |
-| 环境 | 服务器两个 conda 环境（starVLA 训练、LIBERO 仿真），由 `envs/server/` 的脚本建；Mac 上 `affordance-vla-sim`（`envs/local/setup_sim_env.sh`）。用 conda，不用 uv | `envs/`；`[笔记:conda-env-preference]` |
+| 环境 | 服务器两个 conda 环境（starVLA 训练、LIBERO 仿真），由 `envs/server/` 的脚本建；Mac 上只有一个环境 `affordance-vla-sim`（`envs/local/setup_sim_env.sh`，成员 2026-11-30 定：一个项目一个环境，不另建）。用 conda，不用 uv | `envs/`；`[笔记:conda-env-preference]` |
 | 网络 | 服务器上大文件走 ModelScope 或 HTTP/2；Hugging Face 慢，只要一部分就按字节范围读；不从 Mac 上传大文件 | `[笔记:a6000-server-access]` |
 | 仓库边界 | 只在本仓库工作，不读写 affordance3D | `[笔记:repo-boundaries]` |
 | 代码规范 | 每个源文件不超过 500 行；共享模块；配置驱动；每个实验一条命令；重构后和重构前逐字节对比日志。2026-11-24 核对：tracked 的 `.py`、`.sh` 没有超过 500 行的 | `AGENTS.md` Part A、B |
@@ -327,6 +328,7 @@
 
 ## 8. 成员的工作偏好
 
+- **一个项目一个环境（2026-11-30）：** Mac 上 affordance vla 只用 `affordance-vla-sim`，不另建环境，也不借别的项目的环境。缺包就加进这个环境的 requirements；和已有版本冲突时先问成员。
 - **谁的问题谁在自己的 issue 上问（2026-11-25 下午起）：** 成员靠系统通知看消息，在具体的 issue 里回复。子 agent 需要他决定的事，直接在它自己的 issue 评论里问；VLA Lead 不汇总、不转告。发给他的内容只留最核心的结论和要他定的事；选择题给勾选框和编号，他用编号回复（例如“1b；2b”）。以他的名义建的 issue 他都订阅了（订阅类型 delegated），评论会通知到他，不用 @。这条取代同一天上午的“沟通只走一个口”。
 - **周报是他唯一要读的文档（2026-11-25）：** 每周一个 notebook，这一周的内容都更新在这一份里，要做到只读它就够。先放可视化和 pipeline 图；数据集这类内容放一个小 demo 的示意图；实验和 demo 都附命令行，让他能照着跑一遍。
 - **周报的六条要求（2026-11-30，AFFO-22）：** 见第 2 节 AFFO-22 那条；要点是从 pipeline 全局讲、先放仿真 demo、每个实验给 test 层的命令、周报和仿真在 Mac 本地跑、Mac 和服务器除大数据和模型外一致。
@@ -345,6 +347,7 @@
 
 ## 9. 维护记录
 
+- 2026-11-30 下午（第三十六版）：成员定了 Mac 上一个项目一个环境。`affordance-vla-sim` 补了 `pandas`、`plotly`（requirements 跟着改），测试全过；第 6 节那条借 `affordance3d` 环境的说明改掉了；第 5、7、8 节记入规则；`AGENTS.md` Part B 和 VLA Engineer 的固定指令加了同一条；AFFO-24 改为在这个环境里跑 RoboCasa。
 - 2026-11-30 下午（第三十五版，补一条）：第 6 节加了在 Mac 上跑 push 前测试要用哪个环境。
 - 2026-11-30 下午（第三十五版）：成员选了 18A、21A、22A、23A。记入 interaction sphere 的定义、四层叠加路线、AFFO-32 的范围和唤醒、3D 使用边界的放宽（第 2、5 节，第 5 节放弃表里点云那一行加了注）；skill 的 bug 已修；详细版 pipeline 图进了 `main`。Pipeline v4 第 2、8 节和“进展”跟着改了。
 - 2026-11-30 中午（第三十四版）：AFFO-23 批准；记入卡住的原因、成员在 AFFO-2 的补充、AFFO-24 和 AFFO-25 的范围、在 Mac 上提交代码的例外和唤醒（第 2、6 节）。

@@ -182,6 +182,11 @@ Rules specific to this repository:
   branch and `main` (a fast-forward of `main` to it, never a forced push), fast-forwards the Mac clone's `main`
   and pulls `main` in the server working copy, so GitHub, the Mac and the server hold the same `main`. Task
   branches start from `origin/main`; other agents still do not push `main`.
+- One conda environment per project on the Mac (project lead, 2026-11-30): `affordance-vla-sim`, made by
+  `envs/local/setup_sim_env.sh` from `envs/local/requirements_sim.txt`. Do not create another env or borrow another
+  project's; add packages to that requirements file. Its pins follow the server's simulator env (robosuite 1.4.0 for
+  LIBERO-PRO), so a package that conflicts with them is a decision for the project lead, not a second env. Tests and the
+  pre-push check on the Mac run in it: `PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH`.
 - GPU work goes through the shared queue (`scripts/server/submit_queue_job.sh`), never started directly.
   Since 2026-11-24 this project uses GPU 0 first (`cards=0`; it was `cards=7` from 2026-11-20 to 2026-11-23)
   and may use priority 164. Since 2026-11-25: when GPU 0 has no room for the job, other cards with room may
