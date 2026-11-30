@@ -200,6 +200,13 @@ Rules specific to this repository:
   a figure of what it contains; every experiment and demo carries a command that can be copied and run. Each
   task hands in its section as `scripts/report/weekly_<Monday as YYYY_MM_DD>_<topic>.py` with its media under
   `report/media/weekly_<Monday as YYYY_MM_DD>/<topic>/`; one issue assembles and executes the notebook.
+  Since 2026-11-30 (project lead, issue AFFO-22, which holds the weekly reports): the review opens with the big
+  picture and explains every experiment from the pipeline's point of view (what part of the pipeline it tests,
+  what it found, what that means); visualisations and simulator demos come before tables, because the task is
+  about actions; each experiment carries a copy-paste command at the test level, one that runs an episode in the
+  simulator so the result can be watched; the review and the simulations behind its visualisations are built and
+  run on the Mac where possible (training, evaluation and data stay on the server); and the Mac clone matches the
+  server's repository apart from large data and models. How the last two are met is set up under AFFO-22.
 
 Still open (2026-11-17): training and evaluation runs are configured through environment variables of
 `scripts/vla/run_*_gpu.sh` and `scripts/eval/run_libero_pro_gpu.sh`, documented per run in `EXPERIMENTS.md`, not
