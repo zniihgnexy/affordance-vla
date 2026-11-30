@@ -1,0 +1,23 @@
+# What the LIBERO, HOT3D and RoboCasa365 code needs on top of the starvla pins (requirements_project_base.txt); installed by
+# envs/server/setup_project_env.sh with the base as a constraint, so that no base package can change.
+# robosuite 1.4.0 is installed there with --no-deps (its `opencv-python` requirement would put a second cv2 next to the
+# base's opencv-python-headless); its other requirements are listed here.
+# LIBERO simulator (the pins of requirements_libero_env.txt, except numpy / opencv / pillow / h5py / imageio, which the base owns)
+mujoco==3.2.3
+numba==0.68.1
+llvmlite==0.50.0
+bddl==1.0.1
+gym==0.25.2
+gym-notices==0.1.0
+easydict==1.9
+future==0.18.2
+cloudpickle==2.1.0
+PyOpenGL==3.1.7
+glfw==2.11.0
+importlib_resources==7.1.0
+# HOT3D (requirements_hot3d_env.txt; hand_tracking_toolkit is installed from its pinned commit by the setup script)
+braceexpand==0.1.7
+webdataset==0.2.100
+trimesh==4.4.9
+# the RoboCasa365 evaluation client (websocket policy client of starVLA)
+msgpack-numpy==0.4.8
