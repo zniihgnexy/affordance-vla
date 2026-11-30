@@ -341,7 +341,7 @@ python scripts/report/build_mac_robocasa_sim.py report/experiments/2026-11-30_ma
 The labels are simulator truth (ORACLE), computed by `affordance_vla/sim/rc365_label_episode.process`, the function of the server
 extraction (`scripts/data/rc365_extract.py` imports it; output checked byte-identical on two episodes before and after the move).
 For `check-labels` the server's records of the episodes compared must be in `runs/rc365_labels/extract_v1/episodes/`
-(`scp` them from `$W/runs/rc365_labels/extract_v1/episodes/`). Policy rollouts are not part of this entrypoint (AFFO-25).
+(`scp` them from `$W/runs/rc365_labels/extract_v1/episodes/`). Policy rollouts are section 14 (AFFO-25).
 
 ## 13. Closed-loop simulator tests without a window (Mac, CPU; AFFO-34)
 
@@ -362,3 +362,24 @@ Result (2026-11-30, run `libero_curve_main`, 96 episodes; table in `report/media
 the scripted grasp to the ORACLE plan's contact points on `libero_object_swap` tasks 0, 2, 4: shift 0 cm 24/24, 2 cm 16/24, 4 cm 0/24,
 6 cm 0/24; every failure is a miss (object not held after the lift). Unperturbed over all ten tasks (5 start states): 45/50, task 9 0/5
 (carried, ends outside the basket; not diagnosed). RoboCasa365 (execute by the interaction labels) is the second part of AFFO-34 (AFFO-24 reached `main` on 2026-11-30).
+
+## 14. Policy rollouts on the Mac, three-way check, small results (Mac, CPU, network; AFFO-25)
+
+No GPU, no model on the Mac. All three are Mac commands from the repository root (`export PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH`).
+
+```bash
+bash scripts/local/sync_status.sh [--json]            # read-only: Mac clone / GitHub / server `main`, uncommitted changes, unmerged agent/* branches
+bash scripts/local/fetch_results.sh --dry-run         # how many files / MB of the server's runs/ would come (rules: configs/local/fetch_results.yaml)
+bash scripts/local/fetch_results.sh                   # fetch them into <main clone>/runs/ (no deletion; same-size files skipped; > 1 GB needs --allow-large)
+bash scripts/local/rc365.sh list runs/robocasa365_eval/<run>                                  # recorded rollouts (AFFO-20 record_states)
+bash scripts/local/rc365.sh rollout runs/robocasa365_eval/<run> --task OpenDrawer --episode 0 --given moved             # MuJoCo window
+bash scripts/local/rc365.sh rollout runs/robocasa365_eval/<run> --task OpenDrawer --episode 0 --given moved --out clip.mp4   # no window
+bash scripts/local/rc365.sh record-fake --task OpenDrawer --episode 0             # FAKE rollouts (true + moved plan) from a demonstration -> runs/rc365_rollout_fake
+python -m pytest tests/localsync tests/sim/test_rc365_rollout.py -q
+```
+
+`rollout` rebuilds the scene from the recorded `model.xml.gz` / `ep_meta.json` and sets `states.npz` state by state (as `demo` does); the plan
+of the latest policy query is drawn (green = true contact, red = the moved plan given, grey = offset, orange / blue / green / purple =
+approach / closing line / motion / turn) and the terminal narrates queries, gripper events and the result. `record-fake` writes the same
+folder layout from a demonstration and marks it (`fake` in `episode.json`); it exists to test the viewer and is not a policy result.
+Needs `pyarrow` (added to `envs/local/requirements_sim.txt`) to read the demonstration's actions.

@@ -5,9 +5,15 @@ what is downloaded, make stills, and check this Mac against what was recorded. S
     bash scripts/local/rc365.sh shot   --task TurnOffStove --episode 0 --out runs/rc365_demo/TurnOffStove_0.png
     bash scripts/local/rc365.sh check-labels --task TurnOffStove --episode 0
     bash scripts/local/rc365.sh check-render --task TurnOffStove --episode 0
+    bash scripts/local/rc365.sh list    <evaluation run>                       # the recorded policy rollouts
+    bash scripts/local/rc365.sh rollout <evaluation run> --task OpenDrawer --episode 0 [--given moved]   # MuJoCo window
+    bash scripts/local/rc365.sh rollout <evaluation run> --task OpenDrawer --episode 0 --out clip.mp4    # no window
+    bash scripts/local/rc365.sh record-fake --task OpenDrawer --episode 0 --out runs/rc365_rollout_fake  # test data
 Defaults come from configs/sim/rc365_local.yaml (--config picks another file, --set key=value overrides an entry).
 Labels are simulator truth (ORACLE), computed here by the same code as the server extraction, not model predictions.
-Policy rollouts (`rollout`, `list`) are not part of this entrypoint.
+A rollout is shown from the simulator states the server's evaluation recorded (AFFO-20 `record_states`); no policy
+runs here, and `record-fake` writes a FAKE one from a demonstration (marked as such) to try the viewer before real
+ones exist.
 """
 from __future__ import annotations
 
@@ -22,6 +28,7 @@ sys.path.insert(0, str(REPO))
 from affordance_vla.config import load_config  # noqa: E402
 from affordance_vla.sim import rc365_demo as demo  # noqa: E402
 from affordance_vla.sim import rc365_label_draw as draw  # noqa: E402
+from affordance_vla.sim import rc365_rollout_draw as rdraw  # noqa: E402
 from affordance_vla.sim import robocasa365 as rc  # noqa: E402
 
 DEFAULT_CONFIG = REPO / "configs/sim/rc365_local.yaml"
@@ -31,13 +38,18 @@ HOME = Path(os.environ.get("RC365_MAIN", REPO))
 
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["list-demos", "demo", "shot", "check-labels", "check-render"])
+    ap.add_argument("command", choices=["list-demos", "demo", "shot", "check-labels", "check-render", "list", "rollout",
+                                        "record-fake"])
+    ap.add_argument("path", nargs="?", type=Path, help="list / rollout: an evaluation run (or a folder of runs)")
+    ap.add_argument("--given", help="rollout: true or moved, when both were recorded; record-fake: which plan to write")
+    ap.add_argument("--condition", help="rollout: A or B, when both were recorded")
     ap.add_argument("--task", help="e.g. TurnOffStove (list-demos: only this task)")
     ap.add_argument("--episode", type=int, help="episode number in the bundle (default: the config's)")
     ap.add_argument("--split", help="pretrain or target (default: the config's)")
     ap.add_argument("--labels", action="store_true", help="demo: draw and explain the interaction labels")
     ap.add_argument("--strip", action="store_true", help="shot: close-ups before / at / after the touch instead")
-    ap.add_argument("--out", type=Path, help="shot / check-*: output file (png or json)")
+    ap.add_argument("--out", type=Path, help="shot / check-*: output file (png or json); rollout: .mp4 or .png, no "
+                    "window; record-fake: the folder to write into")
     ap.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     return ap
@@ -146,11 +158,67 @@ def cmd_check_render(config: dict, args) -> None:
         args.out.write_text(json.dumps(report, indent=1))
 
 
+def cmd_list_rollouts(config: dict, args) -> None:
+    from affordance_vla.sim import rc365_rollout as ro
+
+    if not args.path:
+        raise SystemExit("list needs the evaluation run: bash scripts/local/rc365.sh list runs/robocasa365_eval/<run>")
+    rollouts = ro.find_rollouts(args.path)
+    if not rollouts:
+        raise SystemExit(f"no recorded rollouts under {args.path} (an evaluation with record_states writes "
+                         "<run>/states/)")
+    print(ro.table(rollouts))
+
+
+def cmd_rollout(config: dict, args) -> None:
+    from affordance_vla.sim import rc365_rollout as ro
+    from affordance_vla.sim import rc365_rollout_render as render
+
+    if not (args.path and args.task and args.episode is not None):
+        raise SystemExit("rollout needs <evaluation run> --task T --episode k (see `list`)")
+    rollout = ro.select(ro.find_rollouts(args.path), args.task, args.episode, args.given, args.condition)
+    episode = ro.load_states(rollout)
+    splits = (config["split"], "target" if config["split"] == "pretrain" else "pretrain")
+    env = render.open_env(demo.resolve_root(config), args.task, splits, offscreen=args.out is not None)
+    print(f"[rollout] {rollout.run}: {rollout.name} ({rollout.plan_kind} plan, {len(episode['states'])} states)")
+    print(f"[legend] {rdraw.LEGEND}")
+    if args.out:
+        cfg = config["rollout"]
+        for line in render.render_offscreen(env, rollout, episode, args.out, config["picture"], int(cfg["size"]),
+                                            int(cfg["every"])):
+            print(line)
+        for step, text in ro.narration(rollout, episode["actions"]):
+            print(f"  step {step:4d}: {text}")
+    else:
+        from affordance_vla.sim.live_view import LiveView
+
+        view = LiveView(float(config["viewer"]["realtime"]))
+        render.play_window(env, rollout, episode, view, bool(config["viewer"]["hold"]))
+    print("\n".join(ro.summary_lines(rollout)))
+
+
+def cmd_record_fake(config: dict, args) -> None:
+    from affordance_vla.sim import rc365_rollout_fake as fake
+
+    env, ds, ep, split, spec = open_task(config, args, offscreen=False)
+    episode = rc.load_episode(ds, ep, actions=False)
+    result = labels_for(env, ds, ep, split, args.task, spec, config)
+    if not result["events"]:
+        raise SystemExit("no touch found in this episode: nothing to plan")
+    out = args.out or HOME / config["rollout"]["fake_dir"]
+    for given in ([args.given] if args.given else ["true", "moved"]):
+        cfg = config["rollout"]
+        folder = fake.record_fake(env, ds, episode, ep, args.task, result, given, out, int(cfg["query_every"]),
+                                  float(cfg["shift_m"]))
+        print(f"[record-fake] {folder} (a FAKE: states and actions of the demonstration, no policy)")
+
+
 def main() -> None:
     args = parser().parse_args()
     config = load_config(args.config, args.set)
     {"list-demos": cmd_list, "demo": cmd_demo, "shot": cmd_shot, "check-labels": cmd_check_labels,
-     "check-render": cmd_check_render}[args.command](config, args)
+     "check-render": cmd_check_render, "list": cmd_list_rollouts, "rollout": cmd_rollout,
+     "record-fake": cmd_record_fake}[args.command](config, args)
 
 
 if __name__ == "__main__":
