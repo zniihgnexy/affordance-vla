@@ -47,7 +47,8 @@ def process(env, ds: Path, spec: dict, split: str, task: str, ep: int, out: Path
     rc.reset_to_episode(env, episode)
     result = {"task": task, "split": split, "episode": ep, "lang": meta.get("lang"), "events": []}
     if spec["kind"] == "object":
-        tracked = episode_objects(meta, set(spec["categories"]), set(spec["names"]) if spec.get("names") else None)
+        categories = set(spec["categories"]) if spec.get("categories") else None  # none: every category (AFFO-20 pick tasks)
+        tracked = episode_objects(meta, categories, set(spec["names"]) if spec.get("names") else None)
         result["objects"] = {n: o for n, o in tracked.items()}
         for event in scan.scan_object_grasps(env, episode, {n: o["category"] for n, o in tracked.items()}):
             event["instance"] = tracked[event["object"]]["instance"]
