@@ -342,3 +342,23 @@ The labels are simulator truth (ORACLE), computed by `affordance_vla/sim/rc365_l
 extraction (`scripts/data/rc365_extract.py` imports it; output checked byte-identical on two episodes before and after the move).
 For `check-labels` the server's records of the episodes compared must be in `runs/rc365_labels/extract_v1/episodes/`
 (`scp` them from `$W/runs/rc365_labels/extract_v1/episodes/`). Policy rollouts are not part of this entrypoint (AFFO-25).
+
+## 13. Closed-loop simulator tests without a window (Mac, CPU; AFFO-34)
+
+Controller -> simulator -> task goal check, step by step (nothing replayed), offscreen frames from MuJoCo's own renderer, so no
+window and no `mjpython`. One shared runner (`affordance_vla/sim/closed_loop.py`), config `configs/sim/closed_loop.yaml`,
+results to a new folder under `runs/closed_loop/` (never overwritten). Env `affordance-vla-sim`, repository root, at most 2 simulator processes.
+
+```bash
+export PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH
+python scripts/local/closed_loop.py libero-grasp --suite libero_object_swap --task 2 --shift 0.04   # one task; --episodes N, --shift metres
+python scripts/local/closed_loop.py libero-curve                    # tasks 0 2 4 x shifts 0/2/4/6 cm x 8 start states, 4 min
+bash scripts/local/sim.sh grasp --suite libero_object_swap --task 2   # the same scripted grasp in a MuJoCo window (a person runs this)
+python scripts/report/build_closed_loop_sim_tests.py report/experiments/2026-11-30_closed_loop_sim_tests.ipynb
+python -m jupyter nbconvert --to notebook --execute --inplace report/experiments/2026-11-30_closed_loop_sim_tests.ipynb   # 1 min
+```
+
+Result (2026-11-30, run `libero_curve_main`, 96 episodes; table in `report/media/weekly_2026_11_30/closed_loop/libero_curve_full.json`):
+the scripted grasp to the ORACLE plan's contact points on `libero_object_swap` tasks 0, 2, 4: shift 0 cm 24/24, 2 cm 16/24, 4 cm 0/24,
+6 cm 0/24; every failure is a miss (object not held after the lift). Unperturbed over all ten tasks (5 start states): 45/50, task 9 0/5
+(carried, ends outside the basket; not diagnosed). RoboCasa365 (execute by the interaction labels) is the second part of AFFO-34 (AFFO-24 reached `main` on 2026-11-30).
