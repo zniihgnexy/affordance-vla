@@ -25,7 +25,7 @@ display(Image(filename=MAC / "TurnOffStove.jpg"))
 display(Image(filename=MAC / "OpenDrawer.jpg"))
 """)
     md(r"""
-Three commands worth running (Mac, repository root, after `bash envs/local/setup_rc365_env.sh` and `bash scripts/local/fetch_rc365_data.sh`):
+Three commands worth running (Mac, repository root, after `bash envs/local/setup_rc365_assets.sh` and `bash scripts/local/fetch_rc365_data.sh`):
 
 ```bash
 bash scripts/local/rc365.sh demo --task TurnOffStove --episode 0 --labels   # a knob: turn axis + sign

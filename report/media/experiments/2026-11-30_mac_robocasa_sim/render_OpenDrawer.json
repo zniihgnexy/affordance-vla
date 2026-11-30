@@ -1,0 +1,16 @@
+{
+ "task": "OpenDrawer",
+ "split": "pretrain",
+ "episode": 0,
+ "steps": [
+  0,
+  46,
+  92,
+  138
+ ],
+ "robot0_agentview_left": 37.20021530157761,
+ "robot0_agentview_right": 37.91344755923478,
+ "robot0_eye_in_hand": 36.43091209093069,
+ "min": 35.07663887367038,
+ "mean": 37.18152498391436
+}

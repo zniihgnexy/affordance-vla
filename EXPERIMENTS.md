@@ -315,11 +315,14 @@ nohup bash scripts/data/fetch_robocasa365.sh --all --jobs 4 --manifest $W/logs/r
 Options: `--split pretrain|target|all`, `--source human|mg|all`, `--category atomic|composite|all`, `--max-gb N`, `--jobs N` (<= 4),
 task names. Refuses when the NAS would drop below 10 % free. Output: `$W/data/robocasa365/v1.0/<split>/<category>/<Task>/<date>[/mg/...]/lerobot`.
 
-**RoboCasa365 simulator on the Mac (CPU, MuJoCo window).** Set up once (about 28 GB on disk, 11 GB download; reads
-`envs/local/requirements_rc365.txt` and the server's freeze as pip constraints; robocasa `7bfc60c`, robosuite `5ce6643`):
+**RoboCasa365 simulator on the Mac (CPU, MuJoCo window).** It runs inside the project's one Mac env `affordance-vla-sim`
+(Python 3.10, MuJoCo 3.2.3, numpy 1.24.4); nothing is installed into it: the pinned robosuite 1.5.2 (`5ce6643`) and RoboCasa
+1.0.1 (`7bfc60c`) sources, the assets and 3 small packages sit under `third_party/rc365/` and are put in front of the env with
+`PYTHONPATH` by `rc365.sh` only (`affordance_vla/sim/rc365_compat.py`). Set up once (about 25.6 GB on disk, 11 GB download):
 
 ```bash
-bash envs/local/setup_rc365_env.sh                   # conda env affordance-vla-rc365 + code + assets; stops below 35 GB free; re-run resumes
+bash envs/local/setup_sim_env.sh                     # the project's Mac env (once)
+bash envs/local/setup_rc365_assets.sh                # code + assets + 3 packages; stops below 35 GB free; re-run resumes
 bash scripts/local/fetch_rc365_data.sh               # pretrain human demonstrations of the 8 tasks (0.8 GB); target ones only within 30 GB in total
 ```
 

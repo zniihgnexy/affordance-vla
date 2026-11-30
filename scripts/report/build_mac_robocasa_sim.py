@@ -75,7 +75,7 @@ md("## 2 · Does the Mac reproduce what was recorded?\n\n### Rendered state agai
    "(software rendering).\n\n" + data.psnr_table(MEDIA) + "\n\n```bash\nbash scripts/local/rc365.sh check-render --task TurnOffStove --episode 0\n```")
 md("### Labels computed here against the server's extraction (AFFO-15)\n\nThe same `process()` that wrote "
    "`runs/rc365_labels/extract_v1` on the server is run on the Mac for the same episodes; every number of the record is "
-   "compared (tolerance 1e-6 m or unit).\n\n" + data.label_table(MEDIA)
+   "compared (tolerance 1e-6 m or unit; the contact points are listed on their own, they depend on the MuJoCo version).\n\n" + data.label_table(MEDIA)
    + "\n\n```bash\nbash scripts/local/rc365.sh check-labels --task TurnOffStove --episode 0\n```")
 
 md("## 3 · What was installed on the Mac\n\n" + data.footprint_table(MEDIA) + "\n\n"
@@ -94,8 +94,9 @@ md("""
 
 - **Shows:** the RoboCasa365 simulator runs on the Mac; a recorded demonstration replays state by state; the interaction
   label of its contact (where, along which line, from where, and where the part moves next) is computed from the replay and
-  can be looked at; the Mac and the server agree on the labels (table above) and the Mac's renders match the recorded video
-  as the table says.
+  can be looked at; the Mac and the server agree on every label field to 1e-6, except the contact points (the mean of
+  MuJoCo's contact positions), which differ by up to 1.5 mm because the Mac has MuJoCo 3.2.3 and the server 3.3.1; the Mac's
+  renders match the recorded video as the table says (34–38 dB, as on the server).
 - **Does not show:** anything about a policy. The labels are ORACLE (simulator truth). No model runs on the Mac.
 - **Not drawn:** the category-level map of the mug (the pooled grasps of many mugs carried to this mug). The picture shows
   this episode's own grasp; the category map needs the extraction of all instances (server, `runs/rc365_labels/extract_v1`).

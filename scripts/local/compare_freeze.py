@@ -1,7 +1,7 @@
 """Compare two `pip freeze` files: list packages whose version differs and packages only one side has.
 
     python scripts/local/compare_freeze.py <server freeze> <mac freeze>
-Used by envs/local/setup_rc365_env.sh to document where the Mac env differs from the server env.
+Used by envs/local/setup_rc365_assets.sh to document where the Mac's sim env differs from the server's RoboCasa env.
 """
 import re
 import sys

@@ -1,0 +1,16 @@
+{
+ "task": "OpenCabinet",
+ "split": "pretrain",
+ "episode": 0,
+ "steps": [
+  0,
+  42,
+  84,
+  126
+ ],
+ "robot0_agentview_left": 35.63345494191197,
+ "robot0_agentview_right": 39.04783171377642,
+ "robot0_eye_in_hand": 39.75485896645586,
+ "min": 34.81523595718037,
+ "mean": 38.14538187404808
+}
