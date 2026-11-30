@@ -24,9 +24,11 @@ SOURCES = ("runs/rc365_labels/extract_v1", "runs/rc365_plan/extract_picks_v1")
 HUMAN = "v1.0/pretrain/atomic/{task}/20250819/lerobot"
 
 
-def read_state(task: str, episode: int) -> np.ndarray:
+def read_episode(task: str, episode: int) -> tuple[np.ndarray, np.ndarray]:
+    """((T, 16) observation.state, (T,) gripper command: -1 open, +1 close) of a pretrain human episode."""
     path = W / "data/robocasa365" / HUMAN.format(task=task) / f"data/chunk-000/episode_{episode:06d}.parquet"
-    return np.stack(pd.read_parquet(path, columns=["observation.state"])["observation.state"].values)
+    frame = pd.read_parquet(path, columns=["observation.state", "action"])
+    return np.stack(frame["observation.state"].values), np.stack(frame["action"].values)[:, 11]
 
 
 def main() -> None:
@@ -41,9 +43,10 @@ def main() -> None:
             if (result["task"], result["episode"]) in seen:  # AFFO-15 and the pick-task run overlap on a few episodes
                 continue
             seen.add((result["task"], result["episode"]))
-            row = counts.setdefault(result["task"], {"records": 0, "labelled": 0, "plan_steps": 0, "steps": 0, "kinds": {}})
+            row = counts.setdefault(
+                result["task"], {"records": 0, "labelled": 0, "plan_steps": 0, "steps": 0, "kinds": {}})
             row["records"] += 1
-            state = read_state(result["task"], result["episode"])
+            state, gripper = read_episode(result["task"], result["episode"])
             found = event_from_result(result, state)
             if found is None:
                 continue
@@ -51,7 +54,8 @@ def main() -> None:
             plans = episode_plans(event, step, state[:, 7:10])
             target = out / result["task"] / f"episode_{result['episode']:06d}.npz"
             target.parent.mkdir(parents=True, exist_ok=True)
-            np.savez_compressed(target, plans=plans, event_step=step, kind=event.kind, contact=event.contact,
+            np.savez_compressed(target, plans=plans, rel=state[:, 7:10], gripper=gripper, event_step=step,
+                                kind=event.kind, contact=event.contact,
                                 approach=event.approach, closing=event.closing, motion=event.motion, turn=event.turn)
             row["labelled"] += 1
             row["plan_steps"] += step + 1

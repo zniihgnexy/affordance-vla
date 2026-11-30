@@ -31,7 +31,7 @@ def pick_event(result: dict) -> dict | None:
 
 
 def _part_motion(event: dict, contact_world: np.ndarray, to_base: np.ndarray) -> tuple[str, np.ndarray, np.ndarray]:
-    """(kind, motion, turn) of a part touch from the joint it drives; the sign is read to the end of the demonstration."""
+    """(kind, motion, turn) of a part touch from the joint it drives; the sign is read to the demonstration end."""
     if event.get("joint_type") is None:
         return "hinge", np.zeros(3), np.zeros(3)
     change = event["q_end"] - event["q_start"]

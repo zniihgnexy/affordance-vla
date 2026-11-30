@@ -13,8 +13,8 @@ Layout (`PLAN_DIM` = 21), every vector in the base frame:
 | 0:3 | `reach_far` | (contact - gripper) / 10 cm |
 | 3:6 | `reach_near` | tanh((contact - gripper) / 2 cm): resolves the last centimetres, saturates beyond |
 | 6:9 | `approach` | unit direction the gripper moved over the 10 steps before the event (0 if it hardly moved) |
-| 9:12 | `closing` | unit closing line of the fingers (an undirected line: sign fixed so that its largest component is > 0) |
-| 12:15 | `motion` | unit direction the touched part moves at the contact (slide: joint axis; hinge: tangent); 0 for a grasp |
+| 9:12 | `closing` | unit closing line of the fingers (undirected: sign fixed so the largest component is > 0) |
+| 12:15 | `motion` | unit direction the part moves at the contact (slide: joint axis; hinge: tangent); 0 for a grasp |
 | 15:18 | `turn` | hinge only: sign x joint axis, which way about which axis (a knob); 0 otherwise |
 | 18:21 | `kind` | one-hot: grasp, slide (drawer), hinge (door, knob, faucet); all 0 = no plan |
 
