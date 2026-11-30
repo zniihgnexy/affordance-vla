@@ -194,6 +194,10 @@ Rules specific to this repository:
 - Agents do not open MuJoCo viewer windows on the Mac (2026-11-30): it is the project lead's working screen and an
   agent cannot see the window anyway. Checks and notebook cells render offscreen (MuJoCo's own `mujoco.Renderer`,
   plain `python`, no mjpython); commands that open a window are written down for the project lead to run.
+- Code that runs only on the Mac (`envs/local/`, `scripts/local/`, notebooks executed on the Mac) may be written, tested
+  and committed on the Mac (VLA Lead, 2026-11-30, AFFO-24); parts that run on the server are still written and tested
+  in the task's server worktree, and both push the same `agent/...` branch. The platform's baseline commit on a Mac
+  task branch (the project lead's uncommitted edits in the Mac clone) is never pushed: branch from `origin/main`.
 - GPU work goes through the shared queue (`scripts/server/submit_queue_job.sh`), never started directly.
   Since 2026-11-24 this project uses GPU 0 first (`cards=0`; it was `cards=7` from 2026-11-20 to 2026-11-23)
   and may use priority 164. Since 2026-11-25: when GPU 0 has no room for the job, other cards with room may
