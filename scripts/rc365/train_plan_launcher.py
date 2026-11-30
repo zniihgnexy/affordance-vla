@@ -2,7 +2,8 @@
 hooks (starVLA itself is not changed):
 
   * `framework.plan.mode: A` adds the plan embedding (affordance_vla/heads/rc365_plan_interface.py) as
-    `model.plan_interface` after the model and its adapters are built; the module starts at zero, so the model equals the base until it trains;
+    `model.plan_interface` after the model and its adapters are built; the module starts at zero, so the
+    model equals the base until it trains;
   * `datasets.vla_data.plan` (mode A or D, table, p_moved, p_other, seed) makes the loader give each labelled sample a
     plan, moved or not, with the actions rewritten (affordance_vla/training/rc365_plan_hooks.py).
     Absent: the stock loader.
