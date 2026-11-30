@@ -35,11 +35,14 @@ def free_port() -> int:
         return sock.getsockname()[1]
 
 
-def start_server(ckpt: str, port: int, log: Path) -> subprocess.Popen:
-    env = {**os.environ, "PYTHONPATH": str(STARVLA), "HF_HUB_OFFLINE": "1", "TOKENIZERS_PARALLELISM": "false"}
+def start_server(ckpt: str, port: int, log: Path, plan_aware: bool = False) -> subprocess.Popen:
+    """The policy server; with `plan_aware` through scripts/rc365/serve_plan_policy.py (builds the plan interface)."""
+    env = {**os.environ, "PYTHONPATH": f"{STARVLA}:{REPO}", "HF_HUB_OFFLINE": "1", "TOKENIZERS_PARALLELISM": "false"}
+    script = "deployment/model_server/server_policy.py"
+    if plan_aware:
+        script = str(REPO / "scripts/rc365/serve_plan_policy.py")
     server = subprocess.Popen(
-        [STARVLA_PYTHON, "deployment/model_server/server_policy.py", "--ckpt_path", ckpt, "--port", str(port),
-         "--use_bf16"],
+        [STARVLA_PYTHON, script, "--ckpt_path", ckpt, "--port", str(port), "--use_bf16"],
         cwd=STARVLA, env=env, stdout=log.open("w"), stderr=subprocess.STDOUT,
     )
     for _ in range(240):
@@ -53,22 +56,37 @@ def start_server(ckpt: str, port: int, log: Path) -> subprocess.Popen:
     raise SystemExit(f"policy server did not open port {port} in 20 minutes, see {log}")
 
 
-def jobs(cfg: dict, done: set[tuple[str, str, int]]) -> list[tuple[str, str, int, int]]:
-    """(task, condition, start, stop) slices of `chunk` episodes (indices first_episode..episodes-1) still to run."""
+def episode_key(task: str, condition: str, index: int, given: str | None = None) -> tuple:
+    """What identifies a finished episode: (task, condition, index), plus the plan it was given (AFFO-20) if any."""
+    return (task, condition, index) if given is None else (task, condition, index, given)
+
+
+def jobs(cfg: dict, done: set[tuple]) -> list[tuple]:
+    """(task, condition, start, stop[, given]) slices of `chunk` episodes (indices first_episode..episodes-1) to run.
+
+    With a `plan` section of the config (AFFO-20) there is one slice per plan in `plan.given` ("true", "moved") and the
+    tuple ends with it, so every episode is run once with each; without it the tuples have four entries."""
     out = []
     for task in cfg["tasks"]:
         for condition in cfg["conditions"]:
-            for start in range(cfg.get("first_episode", 0), cfg["episodes"], cfg["chunk"]):
-                stop = min(start + cfg["chunk"], cfg["episodes"])
-                if any((task, condition, i) not in done for i in range(start, stop)):
-                    out.append((task, condition, start, stop))
+            for given in (cfg.get("plan") or {}).get("given", [None]):
+                for start in range(cfg.get("first_episode", 0), cfg["episodes"], cfg["chunk"]):
+                    stop = min(start + cfg["chunk"], cfg["episodes"])
+                    if any(episode_key(task, condition, i, given) not in done for i in range(start, stop)):
+                        out.append((task, condition, start, stop) + (() if given is None else (given,)))
     return out
 
 
-def client_command(cfg: dict, job: tuple[str, str, int, int], port: int, out: Path) -> list[str]:
-    task, condition, start, stop = job
+def client_command(cfg: dict, job: tuple, port: int, out: Path) -> list[str]:
+    task, condition, start, stop, *rest = job
+    given = rest[0] if rest else None
     args = {"task": task, "condition": condition, "start": start, "stop": stop, "port": port, "out": out,
             "base-seed": cfg["base_seed"], "n-act": cfg["n_act"], "videos-per-cell": cfg["videos_per_cell"]}
+    if cfg.get("plan"):
+        args |= {"plan-mode": cfg["plan"]["mode"], "plan-given": given, "plan-stats": W / cfg["plan"]["stats"],
+                 "plan-shift": cfg["plan"].get("shift_m", 0.10)}
+    if cfg.get("record_states"):
+        args["record-states"] = cfg["record_states"]
     if cfg.get("probes"):
         args["probes"] = ",".join(cfg["probes"])
     return [sys.executable, str(REPO / "scripts/rc365/eval_client.py"),
@@ -95,19 +113,22 @@ def main() -> None:
     results = out / "episodes.jsonl"
 
     port = free_port()
-    server = start_server(args.ckpt, port, out / "server.log")
+    server = start_server(args.ckpt, port, out / "server.log", plan_aware=bool(cfg.get("plan")))
     running: list[tuple[subprocess.Popen, tuple]] = []
     try:
-        pending = jobs(cfg, {(r["task"], r["condition"], r["index"]) for r in read_rows(results)})
+        pending = jobs(cfg, {episode_key(r["task"], r["condition"], r["index"], r.get("plan_given"))
+                           for r in read_rows(results)})
         print(f"{len(pending)} slices to run, {cfg['clients']} clients", flush=True)
         env = {**os.environ, "PYTHONPATH": f"{STARVLA}:{REPO}"}
         while pending or running:
             running = [(p, j) for p, j in running if p.poll() is None]
             while pending and len(running) < cfg["clients"]:
-                task, condition, start, stop = pending.pop(0)
-                log = (out / "client_logs" / f"{task}_{condition}_{start}.log")
+                job = pending.pop(0)
+                task, condition, start, stop = job[:4]
+                given = job[4] if len(job) > 4 else None
+                log = (out / "client_logs" / f"{task}_{condition}_{given or 'plain'}_{start}.log")
                 log.parent.mkdir(exist_ok=True)
-                command = client_command(cfg, (task, condition, start, stop), port, out)
+                command = client_command(cfg, job, port, out)
                 proc = subprocess.Popen(command, env=env, stdout=log.open("w"), stderr=subprocess.STDOUT)
                 running.append((proc, (task, condition, start)))
             time.sleep(5)

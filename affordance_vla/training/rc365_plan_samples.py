@@ -43,9 +43,11 @@ def close_step(gripper: np.ndarray, event_step: int) -> int | None:
     return int(flips[-1]) if len(flips) else None
 
 
-def shifted_contact(rng: np.random.Generator, contact: np.ndarray, floor_z: float) -> np.ndarray:
-    """`contact` moved by SHIFT_RANGE_M metres in a random direction (azimuth free, elevation within a limit)."""
-    radius = rng.uniform(*SHIFT_RANGE_M)
+def shifted_contact(rng: np.random.Generator, contact: np.ndarray, floor_z: float,
+                    radius: float | None = None) -> np.ndarray:
+    """`contact` moved by `radius` (default: a random one in SHIFT_RANGE_M) metres in a random direction (azimuth
+    free, elevation within a limit); the height is kept above `floor_z`."""
+    radius = rng.uniform(*SHIFT_RANGE_M) if radius is None else radius
     azimuth = rng.uniform(0.0, 2.0 * np.pi)
     elevation = np.deg2rad(rng.uniform(-SHIFT_ELEVATION_DEG, SHIFT_ELEVATION_DEG))
     flat = np.cos(elevation)

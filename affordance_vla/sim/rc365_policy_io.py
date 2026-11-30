@@ -44,21 +44,39 @@ def preprocess_image(frame: np.ndarray, size: int = IMAGE_SIZE) -> np.ndarray:
     return np.asarray(Image.fromarray(frame).resize((size, size)))
 
 
-def build_example(obs: Mapping[str, Any], include_state: bool = False, size: int = IMAGE_SIZE) -> dict:
+def build_example(obs: Mapping[str, Any], include_state: bool = False, size: int = IMAGE_SIZE,
+                  plan: np.ndarray | None = None, plan_mode: str | None = None, cameras: dict | None = None) -> dict:
     """The policy-server example for one observation of the RoboCasa gym environment.
 
     Images are the three cameras in training order. A state is sent only for a model trained with one; that
     path is not implemented because no AFFO-16 run uses it (QwenOFT with `include_state: false`).
+    AFFO-20, off by default: with `plan_mode` "A" the plan vector goes into the example as `plan`; with "D" it is drawn
+    on the two agent-view images (`cameras`: affordance_vla.sim.rc365_plan_draw.load_cameras()). `plan` is all zeros
+    for no plan.
     """
     if include_state:
         raise NotImplementedError("a model trained with include_state=True needs the state fed as in training")
     missing = [key for key in (*VIDEO_KEYS, LANGUAGE_KEY) if key not in obs]
     if missing:
         raise KeyError(f"observation lacks {missing}")
-    return {
+    example = {
         "image": [preprocess_image(np.asarray(obs[key]), size) for key in VIDEO_KEYS],
         "lang": str(obs[LANGUAGE_KEY]),
     }
+    if plan_mode == "A":
+        example["plan"] = np.asarray(plan, dtype=np.float32)
+    elif plan_mode == "D":
+        from PIL import Image
+
+        from affordance_vla.sim.rc365_plan_draw import draw_plan_on_views
+
+        views = [Image.fromarray(image) for image in example["image"]]
+        gripper = np.asarray(obs["state.end_effector_position_relative"], dtype=float)
+        drawn = draw_plan_on_views(views, CAMERAS, np.asarray(plan, dtype=np.float32), gripper, cameras)
+        example["image"] = [np.asarray(view) for view in drawn]
+    elif plan_mode is not None:
+        raise ValueError(f"plan_mode must be 'A', 'D' or None, got {plan_mode!r}")
+    return example
 
 
 def action_steps(actions: np.ndarray, n_steps: int) -> list[dict[str, np.ndarray]]:

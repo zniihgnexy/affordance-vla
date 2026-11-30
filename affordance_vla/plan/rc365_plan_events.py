@@ -30,20 +30,27 @@ def pick_event(result: dict) -> dict | None:
     return None
 
 
+def part_motion_vectors(joint_type: int, sign: float, axis: np.ndarray, anchor: np.ndarray, contact_world: np.ndarray,
+                        to_base: np.ndarray) -> tuple[str, np.ndarray, np.ndarray]:
+    """(kind, motion, turn) in the base frame of a part touch: `sign` (+1 / -1, 0 = unknown) times the joint axis
+    (slide: the direction of travel; hinge: the tangent at the contact, and the turn axis)."""
+    axis = unit(np.asarray(axis, dtype=float))
+    if joint_type == SLIDE:
+        return "slide", to_base @ (sign * axis), np.zeros(3)
+    lever = np.asarray(contact_world, dtype=float) - np.asarray(anchor, dtype=float)
+    lever = lever - (lever @ axis) * axis
+    motion = sign * unit(np.cross(axis, lever)) if sign and np.linalg.norm(lever) >= MIN_LEVER_M else np.zeros(3)
+    return "hinge", to_base @ motion, to_base @ (sign * axis)
+
+
 def _part_motion(event: dict, contact_world: np.ndarray, to_base: np.ndarray) -> tuple[str, np.ndarray, np.ndarray]:
     """(kind, motion, turn) of a part touch from the joint it drives; the sign is read to the demonstration end."""
     if event.get("joint_type") is None:
         return "hinge", np.zeros(3), np.zeros(3)
     change = event["q_end"] - event["q_start"]
     sign = float(np.sign(change)) if abs(change) > SIGN_THRESHOLD else 0.0
-    axis = unit(np.asarray(event["joint_axis"], dtype=float))
-    if event["joint_type"] == SLIDE:
-        return "slide", to_base @ (sign * axis), np.zeros(3)
-    lever = contact_world - np.asarray(event["joint_anchor"], dtype=float)
-    lever = lever - (lever @ axis) * axis
-    tangent = np.cross(axis, lever)
-    motion = sign * unit(tangent) if sign and np.linalg.norm(lever) >= MIN_LEVER_M else np.zeros(3)
-    return "hinge", to_base @ motion, to_base @ (sign * axis)
+    return part_motion_vectors(event["joint_type"], sign, event["joint_axis"], event["joint_anchor"], contact_world,
+                               to_base)
 
 
 def event_from_result(result: dict, state: np.ndarray) -> tuple[PlanEvent, int] | None:

@@ -25,7 +25,7 @@ from affordance_vla.heads.rc365_plan_interface import attach_interface  # noqa: 
 from affordance_vla.training.rc365_plan_hooks import install_loader_hook  # noqa: E402
 
 
-def patch_plan() -> None:
+def patch_plan(loader_hook: bool = True) -> None:
     import starVLA.model.framework.base_framework as base_framework
 
     build_framework = base_framework.build_framework
@@ -41,7 +41,8 @@ def patch_plan() -> None:
         return model
 
     base_framework.build_framework = build_with_plan
-    install_loader_hook()
+    if loader_hook:
+        install_loader_hook()
 
 
 if __name__ == "__main__":
