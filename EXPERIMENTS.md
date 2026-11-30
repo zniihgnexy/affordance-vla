@@ -300,3 +300,37 @@ part (stove: 17 of 20 within 8 cm; 7 touched without turning it) rather than sto
 AFFO-16 in 39 of 40 outcomes. (3) four pick tasks, 75 episodes per cell (AFFO-16's 20 + new indices 20-74; the job was cut
 from 80 to 75 by `EXTRA="episodes=75"` to fit the GPU budget, the folder keeps the name `_20_79`): A 170/300, B 163/300,
 paired only-A 47 / only-B 40, p = 0.52, A-B = +2.3 points (95 %: -3.8 to +8.4).
+
+## 12. One server environment (decision 24B, AFFO-33 first part; server, CPU only)
+
+Record: `docs/vla/2026-11-30_VLA_branch_服务器环境合并.md`. One conda env, `/data/xinyizheng/envs/affordance-vla`, in place of
+`starvla`, `robocasa365`, `libero` and `hot3d` (kept as they are until the project lead lets them go; no script points to the
+new env yet). Base = the starvla pins; the simulators' own pins that conflict with them (RoboCasa365: numpy 2.2.5, mujoco 3.3.1,
+robosuite 1.5.2, lerobot; LIBERO: numpy 1.24.4) are in directories next to the env and reach `PYTHONPATH` only through
+`project_env.sh rc365` / `libero*`. No GPU is used.
+
+```bash
+bash envs/server/setup_project_env.sh                 # once: env + $W/cache/rc365_pydeps + $W/cache/libero_pydeps (about 9 GB)
+source envs/server/project_env.sh                     # training, policy server, pytest, HOT3D
+source envs/server/project_env.sh libero-pro          # LIBERO-PRO (libero: the LIBERO checkout); one of libero*, rc365 per shell
+source envs/server/project_env.sh rc365               # RoboCasa365; $LIBERO_PYTHON, $RC365_PYTHON are the same interpreter
+
+# equivalence checks: the same command under the old env script (OLD) and under project_env.sh (NEW), then compare
+O=$W/runs/affo33_env_check
+C="scripts/env_check/capture.py"
+source envs/server/libero_pro_env.sh && "$LIBERO_PYTHON" $C libero --out $O/old/libero                 # 128 steps of a logged LIBERO-PRO episode
+source envs/server/robocasa365_env.sh && "$RC365_PYTHON" $C rc365-demo --out $O/old/rc365_demo         # renders + action replay of 3 tasks x 2 demos
+source envs/server/robocasa365_env.sh && "$RC365_PYTHON" $C rc365-eval --out $O/old/rc365_eval         # AFFO-16 evaluation scenes, fixed actions
+source envs/server/hot3d_env.sh && python $C hot3d --out $O/old/hot3d                                  # the AFFO-11 demo
+/data/xinyizheng/envs/starvla/bin/python $C train-batches --out $O/old/train                           # first 3 batches of the starVLA loader
+source envs/server/project_env.sh libero-pro && python $C libero --out $O/new/libero                   # ... and the same five under NEW:
+source envs/server/project_env.sh rc365 && python $C rc365-demo --out $O/new/rc365_demo                #     rc365-eval, hot3d (no flavour),
+python $C train-batches --out $O/new/train                                                             #     train-batches (no flavour)
+python scripts/env_check/compare.py $O/old/libero $O/new/libero                                        # every array: identical or the largest difference
+# label extraction on a small slice (2 simulator processes), compared without the timings
+env PYTHONPATH=. "$RC365_PYTHON" scripts/data/rc365_extract.py --config configs/env_check/rc365_extract_small.yaml --set out=runs/affo33_env_check/old/extract
+python scripts/env_check/compare.py $O/old/extract $O/new/extract --ignore-key seconds out overrides
+```
+
+Results of the first comparison (2026-11-30): training batches, LIBERO-PRO replay (with numpy 1.24.4), RoboCasa365 renders,
+evaluation scenes, label extraction and the HOT3D numbers are byte-identical; the exceptions and the rest are in the record.
