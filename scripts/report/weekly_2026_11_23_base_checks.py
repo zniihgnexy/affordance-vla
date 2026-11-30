@@ -12,9 +12,9 @@ MEDIA = "report/media/weekly_2026_11_23/base_checks"
 def base_checks_cells(md, code) -> None:
     """Figures first, then at most ten lines of conclusions, then commands that can be copied and run."""
     md(r"""
-## Step 1 (4a): three checks of the base policy before any method is added (AFFO-19)
+## 4e · Step 1 (4a): three checks of the base policy before any method is added (AFFO-19)
 
-The base policy (section above) is the "without" side of every later comparison, so three things had to be known first:
+The base policy (section 4d) is the "without" side of every later comparison, so three things had to be known first:
 how many training steps a variant needs, why the arm stops at the stove knob and the faucet, and whether unseen object
 instances really cost nothing. 3.5 GPU hours in total, one card, three queue jobs.
 """)

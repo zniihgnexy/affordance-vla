@@ -13,7 +13,7 @@ FRAMES = ("CoffeeSetupMug", "OpenDrawer", "OpenCabinet", "TurnOnSinkFaucet", "Tu
 def interaction_label_cells(md, code) -> None:
     """Figures first, then the conclusions (at most ten lines), then the commands."""
     md(r"""
-## 4b · Step 1 (1): interaction labels from RoboCasa365 demonstrations (AFFO-15)
+## 4b · Step 1 (labels, part 1): interaction labels from RoboCasa365 demonstrations (AFFO-15)
 
 The label of one grasp or touch: where the gripper closes, along which line, and (for parts) where it moves next. Built from replayed human demonstrations, CPU only. *Frames:* the map (mug) or the contact point (red), the closing line (white) and the next motion (green arrow), projected with the replayed depth.
 """)

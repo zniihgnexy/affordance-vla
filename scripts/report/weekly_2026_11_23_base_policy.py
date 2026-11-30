@@ -12,7 +12,7 @@ MEDIA = "report/media/weekly_2026_11_23/base_policy"
 def base_policy_cells(md, code) -> None:
     """Figures first, then at most ten lines of conclusions, then commands that can be copied and run."""
     md(r"""
-## Step 1 (first half): the base policy, QwenOFT + LoRA on eight RoboCasa365 tasks (AFFO-16)
+## 4d · Step 1 (first half): the base policy, QwenOFT + LoRA on eight RoboCasa365 tasks (AFFO-16)
 
 Every later comparison is "the same backbone, with and without our method", so this is the *without* side. Trained once
 (seed 42) on the pretrain split only; evaluated with 20 episodes per task and condition: **A** seen objects in pretrain
