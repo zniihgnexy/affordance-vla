@@ -421,3 +421,29 @@ python scripts/env_check/compare.py $O/old/extract $O/new/extract --ignore-key s
 
 Results of the first comparison (2026-11-30): training batches, LIBERO-PRO replay (with numpy 1.24.4), RoboCasa365 renders,
 evaluation scenes, label extraction and the HOT3D numbers are byte-identical; the exceptions and the rest are in the record.
+
+## 16. 3D interaction descriptor, "interaction sphere" (Pipeline v4 step 1 (5), AFFO-32; server, CPU only)
+
+Record: `docs/vla/2026-12-01_VLA_branch_第1步_3D交互描述子.md`. No GPU, no VLA training. Replay needs the `robocasa365` env
+(`envs/server/robocasa365_env.sh`); checks, encoder and charts run in the `starvla` env (numpy, scipy, torch, matplotlib).
+Settings in `configs/rc365_interaction/`; outputs on the NAS (`$W/runs/rc365_interaction/`). At most 6 replay processes while an AFFO-20
+evaluation runs (`~/vid_tokenizer/queue/running`), 12 otherwise. Fitting uses pretrain events only; target events are queries.
+
+```bash
+source envs/server/robocasa365_env.sh; export PYTHONPATH=$PWD
+# one demonstration with its sphere drawn (offscreen, software rendering; stills + mp4 under report/media/weekly_2026_11_30/interaction_sphere/demo)
+"$RC365_PYTHON" scripts/data/rc365_interaction_extract.py --config configs/rc365_interaction/extract.yaml   # all 1708 events, ~2 h at 6 processes, resumable
+"$RC365_PYTHON" scripts/data/rc365_interaction_overlay.py --task OpenDrawer --split pretrain --episode 0 --mode video --radius 0.10
+export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+/data/xinyizheng/envs/starvla/bin/python scripts/data/rc365_interaction_check.py   --config configs/rc365_interaction/check.yaml     # checks 1-3, ~15 min
+/data/xinyizheng/envs/starvla/bin/python scripts/data/rc365_interaction_encoder.py --config configs/rc365_interaction/encoder.yaml   # A2, ~30 min at 4 threads
+/data/xinyizheng/envs/starvla/bin/python scripts/data/rc365_interaction_charts.py  --config configs/rc365_interaction/charts.yaml
+/data/xinyizheng/envs/starvla/bin/python scripts/data/rc365_interaction_view3d.py  --config configs/rc365_interaction/figures.yaml --set radius=0.10
+```
+
+| Run | Settings | Result |
+| --- | --- | --- |
+| `interaction_v1` | the 1708 events of `extract_v1` (grasp of an object, first touch of a part), 5 moments t0-20..t0+20, faucet = `handle_joint` | 1708 events, no errors; 1707 usable (1 incomplete window) |
+| `check_v1` | radii 5 / 10 cm; sets S1..S5 and plan-only controls; kNN / ridge / MLP | radius r10 (0.679 against 0.661, leave-one-kitchen-out); objects: 103 of 104 pretrain grasps are mug handles, not decidable; parts: geometry alone below point + direction (0.86 against 0.94 leave-one-kitchen-out), S1-S4 + plan 0.92 against 0.87 on target kitchens; closing line no gain |
+| `encoder_v1` | PointNet on S1 point set, supervised contrastive, 40 epochs, 3 seeds, variants `s1` and `s1_side` | parts: 0.91 [0.89, 0.93] on target kitchens (plan-only 0.87), closing line 16-17 deg (plan-only 11 deg) |
+| `rc365_labels/check_v1_affo32` | AFFO-15's label check, same config, rerun | `objects.json`, `parts.json` byte-identical to `check_v1`; `counts.json` only lists more tasks (17 to 72) |
