@@ -70,13 +70,18 @@ def main() -> None:
     if cache.exists():
         store = tab.load_store(cache)
     else:
+        folders = cfg["interaction"] if isinstance(cfg["interaction"], list) else [cfg["interaction"]]
+        groups = json.loads((work / cfg["object_groups"]).read_text())["groups"] if cfg.get("object_groups") else None
         store = tab.build_store(
-            work / cfg["interaction"],
+            [work / f for f in folders],
             work / cfg["extract"],
             tuple(cfg["radii"]),
             cfg["cells"],
             cfg["point_count"],
             cfg["workers"],
+            cfg.get("kinds"),
+            groups,
+            cfg.get("object_frame_labels", False),
         )
         tab.save_store(cache, store)
     pre, tgt = store.data["split"] == "pretrain", store.data["split"] == "target"

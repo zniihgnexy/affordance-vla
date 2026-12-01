@@ -49,9 +49,9 @@ def retrieval_rows(check: dict, enc: dict | None, fam: str, which: str, tag: str
     return rows, block["majority_rate"]
 
 
-def retrieval_chart(check, enc, cfg, tag, path) -> None:
-    fig, axes = plt.subplots(2, 2, figsize=(11, 7.5), sharey=True)
-    for i, fam in enumerate(FAMILY_NAMES):
+def retrieval_chart(check, enc, cfg, tag, path, families) -> None:
+    fig, axes = plt.subplots(len(families), 2, figsize=(11, 3.75 * len(families)), sharey=True, squeeze=False)
+    for i, fam in enumerate(families):
         for j, (which, title) in enumerate(
             (("check1", "1  leave one kitchen out (pretrain)"), ("check2", "2  unseen instances / kitchens (target)"))
         ):
@@ -62,7 +62,7 @@ def retrieval_chart(check, enc, cfg, tag, path) -> None:
             ax.axhline(majority, color="k", ls=":", lw=1)
             ax.text(len(rows) - 0.5, majority + 0.02, "commonest type", ha="right", fontsize=7)
             ax.set_xticks(x, [r[0] for r in rows], rotation=35, ha="right", fontsize=8)
-            ax.set_title(f"{FAMILY_NAMES[fam]}\n{title}", fontsize=9)
+            ax.set_title(f"{families[fam]}\n{title}", fontsize=9)
             ax.set_ylim(0, 1.05)
             if j == 0:
                 ax.set_ylabel("balanced accuracy of the retrieved action type", fontsize=8)
@@ -72,9 +72,9 @@ def retrieval_chart(check, enc, cfg, tag, path) -> None:
     plt.close(fig)
 
 
-def angle_chart(check, cfg, tag, path) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
-    for ax, fam in zip(axes, FAMILY_NAMES):
+def angle_chart(check, cfg, tag, path, families) -> None:
+    fig, axes = plt.subplots(1, len(families), figsize=(5.5 * len(families), 4), sharey=True, squeeze=False)
+    for ax, fam in zip(axes[0], families):
         block = check["families"][fam]["check2"][tag]["sets"]
         width = 0.38
         names = list(cfg["retrieval_sets"].items())
@@ -83,19 +83,19 @@ def angle_chart(check, cfg, tag, path) -> None:
             vals = [block[n][key]["median_deg"] or 0 for _, (n, _) in names]
             ax.bar(x + off, vals, width=width, color=colour, label=f"{key} (median angle to the true one)")
         ax.set_xticks(x, [n for n, _ in names], rotation=35, ha="right", fontsize=8)
-        ax.set_title(FAMILY_NAMES[fam] + " - label of the nearest neighbour, target queries", fontsize=9)
+        ax.set_title(families[fam] + " - label of the nearest neighbour, target queries", fontsize=9)
         ax.set_ylabel("degrees", fontsize=8)
-    axes[0].legend(fontsize=7)
+    axes[0][0].legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(path, dpi=140)
     plt.close(fig)
 
 
-def predict_chart(check, enc, cfg, tag, path) -> None:
+def predict_chart(check, enc, cfg, tag, path, families) -> None:
     moment = cfg["predict_moment"]
-    fig, axes = plt.subplots(2, 3, figsize=(13, 7))
+    fig, axes = plt.subplots(len(families), 3, figsize=(13, 3.5 * len(families)), squeeze=False)
     sets = cfg["predict_sets"]
-    for i, fam in enumerate(FAMILY_NAMES):
+    for i, fam in enumerate(families):
         block = check["families"][fam]["check3"][f"{tag}_m{moment}"]
         ref = block["reference"]
         for j, (key, title, unit) in enumerate(
@@ -122,7 +122,7 @@ def predict_chart(check, enc, cfg, tag, path) -> None:
                 labels.append(label), vals.append(best if best is not None else 0), colours.append(colour)
             ax.bar(np.arange(len(vals)), vals, color=colours, width=0.7)
             ax.set_xticks(np.arange(len(vals)), labels, rotation=35, ha="right", fontsize=7)
-            ax.set_title(f"{FAMILY_NAMES[fam].split(' (')[0]}: {title}", fontsize=8)
+            ax.set_title(f"{families[fam].split(' (')[0]}: {title}", fontsize=8)
             ax.set_ylabel(unit, fontsize=7)
     fig.suptitle(
         f"Check 3: from the approach moment t0-{20 if moment == 0 else 10} to the contact (best of kNN / ridge / MLP, "
@@ -145,9 +145,10 @@ def main() -> None:
     tag = check["radius"]["chosen"]
     out = REPO / cfg["out"] if not Path(cfg["out"]).is_absolute() else Path(cfg["out"])
     out.mkdir(parents=True, exist_ok=True)
-    retrieval_chart(check, enc, cfg, tag, out / "check12_retrieval.png")
-    angle_chart(check, cfg, tag, out / "check2_angles.png")
-    predict_chart(check, enc, cfg, tag, out / "check3_prediction.png")
+    families, prefix = cfg.get("families", FAMILY_NAMES), cfg.get("prefix", "")
+    retrieval_chart(check, enc, cfg, tag, out / f"{prefix}check12_retrieval.png", families)
+    angle_chart(check, cfg, tag, out / f"{prefix}check2_angles.png", families)
+    predict_chart(check, enc, cfg, tag, out / f"{prefix}check3_prediction.png", families)
     print(out)
 
 

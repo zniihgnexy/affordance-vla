@@ -1,0 +1,29 @@
+# AFFO-36 (27A): the grasp events of the pick-and-place tasks of the full RoboCasa365 data set, any object category
+# (AFFO-15's extract_v1 kept mug / cup / bowl of 8 tasks). Same rules and code as extract_v1 (scripts/data/rc365_extract.py);
+# only the human demonstrations (the `lerobot` bundles; MimicGen's `mg` folders are not read). Only the object
+# the task moves (`obj`) is tracked. Paths relative to the work directory $W (the NAS).
+name: extract_objects_v1
+data_root: data/robocasa365
+splits: [pretrain, target]
+skip_missing: true        # the target split was downloaded for 5 of these tasks only
+workers: 12               # replay processes (<= 12 while no AFFO-20 evaluation runs, <= 6 while one does)
+tasks:
+  PickPlaceCounterToCabinet: &pick {kind: object, names: [obj], limit: {target: 150}}
+  PickPlaceCounterToSink: *pick
+  PickPlaceCounterToMicrowave: *pick
+  PickPlaceCounterToStove: *pick
+  PickPlaceCounterToDrawer: *pick
+  PickPlaceCounterToOven: *pick
+  PickPlaceCounterToToasterOven: *pick
+  PickPlaceCounterToBlender: *pick
+  PickPlaceCounterToStandMixer: *pick
+  PickPlaceCabinetToCounter: *pick
+  PickPlaceSinkToCounter: *pick
+  PickPlaceMicrowaveToCounter: *pick
+  PickPlaceStoveToCounter: *pick
+  PickPlaceDrawerToCounter: *pick
+  PickPlaceToasterOvenToCounter: *pick
+  PickPlaceToasterToCounter: *pick
+  PickPlaceFridgeDrawerToShelf: *pick
+  PickPlaceFridgeShelfToDrawer: *pick
+out: runs/rc365_labels/extract_objects_v1

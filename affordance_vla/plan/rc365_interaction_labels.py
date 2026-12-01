@@ -52,7 +52,15 @@ def _unit(v: np.ndarray) -> np.ndarray:
     return v / np.linalg.norm(v)
 
 
-def label_event(event: Event, arrays: dict, items: dict[str, sym.Item]) -> EventLabels:
+def label_event(
+    event: Event,
+    arrays: dict,
+    items: dict[str, sym.Item],
+    groups: dict[str, str] | None = None,
+    object_frame: bool = False,
+) -> EventLabels:
+    """`groups` names the action type of a non-mug object (see `action_type`); with `object_frame` its closing line
+    and motion are given in the object's body frame instead of being unset (AFFO-36). Off: the AFFO-32 labels."""
     meta = event.meta
     i = feat.track_index(arrays, meta, 0)
     rot_world = arrays["track_rot"][i]
@@ -68,7 +76,7 @@ def label_event(event: Event, arrays: dict, items: dict[str, sym.Item]) -> Event
         handle = is_handle_grasp(item, centre)
         closing = item.frame.axis_to_category(closing)
         motion = item.frame.axis_to_category(motion) if long_enough else None
-    elif meta["kind"] == "object":
+    elif meta["kind"] == "object" and not object_frame:
         closing = motion = None  # no handle fixes the azimuth of a cup or a bowl
     return EventLabels(
         event.name,
@@ -76,7 +84,7 @@ def label_event(event: Event, arrays: dict, items: dict[str, sym.Item]) -> Event
         meta["kitchen"],
         meta.get("instance"),
         meta["kind"],
-        action_type(meta, handle),
+        action_type(meta, handle, groups),
         None if closing is None else _unit(closing),
         None if motion is None else _unit(motion),
     )

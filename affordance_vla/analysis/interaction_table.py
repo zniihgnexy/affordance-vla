@@ -22,8 +22,9 @@ APPROACH = (0, 1)  # moments t0-20 and t0-10
 _STATE: dict = {}
 
 
-def _init(extract_folder: str) -> None:
+def _init(extract_folder: str, groups: dict | None = None, object_frame: bool = False) -> None:
     _STATE["items"] = lab.mug_items(Path(extract_folder))
+    _STATE["groups"], _STATE["object_frame"] = groups, object_frame
 
 
 def _one(args: tuple[Event, tuple[float, ...], int, int]) -> dict | None:
@@ -32,7 +33,7 @@ def _one(args: tuple[Event, tuple[float, ...], int, int]) -> dict | None:
     if not arrays["moment_valid"].all():
         return None
     meta = event.meta
-    label = lab.label_event(event, arrays, _STATE["items"])
+    label = lab.label_event(event, arrays, _STATE["items"], _STATE["groups"], _STATE["object_frame"])
     row: dict = {
         "name": event.name,
         "action": label.action,
@@ -95,11 +96,20 @@ class Store:
 
 
 def build_store(
-    folder: Path, extract_folder: Path, radii: tuple[float, ...], cells: int, count: int, workers: int
+    folder: Path | list[Path],
+    extract_folder: Path,
+    radii: tuple[float, ...],
+    cells: int,
+    count: int,
+    workers: int,
+    kinds: list[str] | None = None,
+    groups: dict | None = None,
+    object_frame: bool = False,
 ) -> Store:
-    events = list_events(folder)
+    """`folder`: one stored run or several; `kinds`, `groups`, `object_frame`: see `list_events` and `label_event`."""
+    events = list_events(folder, kinds)
     jobs = [(e, tuple(radii), cells, count) for e in events]
-    with mp.get_context("spawn").Pool(workers, _init, (str(extract_folder),)) as pool:
+    with mp.get_context("spawn").Pool(workers, _init, (str(extract_folder), groups, object_frame)) as pool:
         rows = [r for r in pool.imap(_one, jobs, chunksize=8) if r is not None]
     data = {key: np.array([r[key] for r in rows]) for key in rows[0]}
     return Store(data, len(events) - len(rows))

@@ -93,7 +93,7 @@ def check1_folds(inputs: Inputs, store: tab.Store, pre: np.ndarray, cfg: dict) -
             ratios.append(chk.class_ratio(sub, ["emb"])["ratio"])
     queries, hits = np.concatenate(queries), np.concatenate(hits)
     out = {}
-    for fam, kind in FAMILIES.items():
+    for fam, kind in cfg.get("families", FAMILIES).items():
         pick = store.data["kind"][queries] == kind
         fam_table_q = table.rows(queries[pick])
         result = run.with_interval(chk.summarise_retrieval(fam_table_q, table, hits[pick]))
@@ -117,6 +117,7 @@ def main() -> None:
     radius = cfg["radius"] or int(chosen[1:]) / 100
     pre, tgt = store.data["split"] == "pretrain", store.data["split"] == "target"
     kind = store.data["kind"]
+    families = cfg.get("families", FAMILIES)
     results = {"radius": radius, "variants": {}}
     markdown = [f"Encoder checks, radius {radius} m (chosen by check.yaml: {chosen})", ""]
     for variant, side_blocks in cfg["variants"].items():
@@ -145,7 +146,7 @@ def main() -> None:
                     seen,
                 )
             res["seeds"][str(seed)] = {"check2": {}, "check3": {}}
-            for fam, fk in FAMILIES.items():
+            for fam, fk in families.items():
                 mask = kind == fk
                 base = store.table(radius, 2, mask)
                 table = replace(base, blocks={"emb": emb[2][mask]})
@@ -170,7 +171,7 @@ def main() -> None:
                     )
         results["variants"][variant] = res
         first = str(cfg["seeds"][0])
-        for fam in FAMILIES:
+        for fam in families:
             markdown += [
                 f"### Encoder {variant}, check 1 (grouped folds), {fam}",
                 "",

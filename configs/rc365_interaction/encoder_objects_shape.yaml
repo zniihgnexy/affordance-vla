@@ -1,0 +1,20 @@
+# AFFO-36 (27A): encoder A2 on the object family (same settings as encoder.yaml), action type = a shape class (groups_shape.json).
+# Uses the feature store of check_objects_shape.yaml (run scripts/data/rc365_interaction_check.py with it first).
+check: runs/rc365_interaction/check_objects_shape_v1
+radius: null
+families:
+  objects: object
+moments: [0, 1, 2, 3, 4]
+variants:
+  s1: []
+  s1_side: [s2, s3, s4]
+folds: 5
+seeds: [0, 1, 2]
+epochs: 40
+batch: 256
+lr: 0.002
+temperature: 0.1
+threads: 4
+approach_moments: [0, 1]
+methods: [knn, ridge, mlp]
+out: runs/rc365_interaction/encoder_objects_shape_v1
