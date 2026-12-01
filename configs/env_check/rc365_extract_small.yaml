@@ -1,0 +1,13 @@
+# AFFO-33: a small slice of the label extraction (configs/rc365_labels/extract.yaml), to compare two environments:
+# the first 3 episodes of three tasks, both splits. Run it with --set out=runs/<somewhere>/extract under each environment
+# and compare the folders with scripts/env_check/compare.py.
+name: env_check_extract
+data_root: data/robocasa365
+splits: [pretrain, target]
+workers: 2
+max_episodes: 3
+tasks:
+  CoffeeSetupMug: {kind: object, categories: [mug, cup, bowl]}
+  OpenDrawer: {kind: part}
+  TurnOffStove: {kind: part}
+out: runs/affo33_env_check/extract

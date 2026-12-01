@@ -1,0 +1,30 @@
+# RoboCasa365's own pins (setup.py of robocasa 1.0.1 and the old robocasa365 env, 2026-11-30), for the packages the project env
+# cannot hold because the starvla pins (the env's base) differ. Installed with `pip install --no-deps --target $RC365_DEPS`
+# by setup_project_env.sh and put in front of the env on PYTHONPATH only by `source envs/server/project_env.sh rc365`.
+# numpy 2.2.5 and mujoco 3.3.1 are asserted by robocasa/__init__.py itself. NOT here, on purpose: torch / torchvision (the env's
+# 2.6.0 CUDA build; lerobot needs torch < 2.8) and the packages the env already has at the same version.
+# robosuite 1.5.2 and robocasa 1.0.1 themselves are the NAS checkouts the old robocasa365 env uses (repos/robosuite, repos/robocasa365).
+numpy==2.2.5
+mujoco==3.3.1
+numba==0.61.2
+llvmlite==0.44.0
+gymnasium==0.29.1
+Farama-Notifications==0.0.6
+lxml==6.1.3
+lerobot==0.3.3
+datasets==3.6.0
+fsspec==2025.3.0
+dill==0.3.8
+multiprocess==0.70.16
+pyarrow==25.0.1   # the old env had 26.0.1 (Python 3.11); the newest release for Python 3.10 is 25.0.1
+draccus==0.10.0
+deepdiff==8.6.2
+orderly-set==5.5.0
+jsonlines==4.0.0
+mergedeep==1.3.4
+pyyaml-include==1.4.1
+typing-inspect==0.9.0
+mypy-extensions==1.2.0
+toml==0.10.2
+pynput==1.8.2
+python-xlib==0.33

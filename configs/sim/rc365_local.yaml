@@ -1,0 +1,40 @@
+# Local RoboCasa365 simulator (scripts/local/rc365.py): replay a recorded demonstration in the MuJoCo viewer and draw its
+# interaction labels. Override any entry with --set key=value (e.g. --set viewer.realtime=0.5).
+# The demonstrations are fetched by scripts/local/fetch_rc365_data.sh into RC365_DATA (default <main clone>/data/robocasa365).
+split: pretrain                  # which split's demonstrations to replay: pretrain (fetched for 8 tasks) or target
+episode: 0
+labels:
+  window: end                    # sign of the part's motion: '1s' (the second after the touch) or 'end' (whole demonstration)
+  cache: runs/rc365_demo/labels  # labels computed on the Mac are kept here (json per episode)
+  server_reference: runs/rc365_labels/extract_v1   # server extraction (AFFO-15), compared by `check-labels`
+viewer:
+  realtime: 1.0                  # 1 = 20 Hz, the rate the demonstrations were recorded at; 0.5 = half speed; 0 = fastest
+  hold: true                     # keep the window on the final state until it is closed
+picture:                         # `shot`: a still of the touch with the labels drawn
+  size: [640, 480]               # width, height in pixels (one panel)
+  distance_m: 0.5                # free camera: distance to the contact point
+  elevations_deg: [-15, -40, -65]   # camera heights tried in turn (degrees below horizontal)
+  azimuth_offsets_deg: [-50, 50, -90, 90, 130, -130, 0]   # camera sides tried in turn, degrees around the approach direction (0 = looking along it); the first side and height not blocked by the kitchen is used
+  fallback_camera: robot0_agentview_right   # the close-up when the robot's body blocks every free-camera side
+  strip_offsets: [-30, 0, 25]    # `shot --strip`: steps before / at / after the touch
+rollout:                         # `rollout` / `list` / `record-fake`: policy rollouts the evaluation recorded (AFFO-20 record_states)
+  size: 320                      # `rollout --out`: pixels of each of the two panels (wide camera, close-up of the plan's contact)
+  every: 2                       # `rollout --out x.mp4`: one frame in every N states (20 Hz / N frames per second)
+  fake_dir: runs/rc365_rollout_fake   # `record-fake`: where the FAKE test rollouts go
+  query_every: 8                 # `record-fake`: steps between two plan queries
+  shift_m: 0.10                  # `record-fake`: how far the moved plan's contact is from the true one
+check:                           # `check-render`: rendered state against the recorded video, same frame
+  frames: [0, 0.25, 0.5, 0.75]   # fractions of the episode
+  size: 256
+  cameras: [robot0_agentview_left, robot0_agentview_right, robot0_eye_in_hand]
+# What to label per task (as configs/rc365_labels/extract.yaml, AFFO-15), here without the category restriction on
+# the pick-and-place tasks: whatever the task moves is the object.
+tasks:
+  CoffeeSetupMug: {kind: object, categories: [mug, cup, bowl]}
+  PickPlaceCounterToCabinet: {kind: object, names: [obj]}
+  PickPlaceCounterToStove: {kind: object, names: [obj]}
+  PickPlaceSinkToCounter: {kind: object, names: [obj]}
+  OpenDrawer: {kind: part}
+  OpenCabinet: {kind: part}
+  TurnOffStove: {kind: part}
+  TurnOnSinkFaucet: {kind: part}

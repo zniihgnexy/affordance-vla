@@ -182,6 +182,22 @@ Rules specific to this repository:
   branch and `main` (a fast-forward of `main` to it, never a forced push), fast-forwards the Mac clone's `main`
   and pulls `main` in the server working copy, so GitHub, the Mac and the server hold the same `main`. Task
   branches start from `origin/main`; other agents still do not push `main`.
+- One conda environment per project on the Mac (project lead, 2026-11-30): `affordance-vla-sim`, made by
+  `envs/local/setup_sim_env.sh` from `envs/local/requirements_sim.txt`. Do not create another env or borrow another
+  project's; add packages to that requirements file. Its pins follow the server's simulator env (robosuite 1.4.0 for
+  LIBERO-PRO), so a package that conflicts with them is a decision for the project lead, not a second env. Tests and the
+  pre-push check on the Mac run in it: `PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH`.
+  The server follows the same rule (project lead, 2026-11-30, answer 24B): its four envs (`starvla`, `robocasa365`,
+  `libero`, `hot3d` under `/data/xinyizheng/envs/`) are being merged into one, `affordance-vla`, as far as their
+  pins allow (AFFO-33); what cannot be merged is reported to the project lead with the reason. Until that lands,
+  use the four as they are, create no new server env, and change no package in them while AFFO-20 uses them.
+- Agents do not open MuJoCo viewer windows on the Mac (2026-11-30): it is the project lead's working screen and an
+  agent cannot see the window anyway. Checks and notebook cells render offscreen (MuJoCo's own `mujoco.Renderer`,
+  plain `python`, no mjpython); commands that open a window are written down for the project lead to run.
+- Code that runs only on the Mac (`envs/local/`, `scripts/local/`, notebooks executed on the Mac) may be written, tested
+  and committed on the Mac (VLA Lead, 2026-11-30, AFFO-24); parts that run on the server are still written and tested
+  in the task's server worktree, and both push the same `agent/...` branch. The platform's baseline commit on a Mac
+  task branch (the project lead's uncommitted edits in the Mac clone) is never pushed: branch from `origin/main`.
 - GPU work goes through the shared queue (`scripts/server/submit_queue_job.sh`), never started directly.
   Since 2026-11-24 this project uses GPU 0 first (`cards=0`; it was `cards=7` from 2026-11-20 to 2026-11-23)
   and may use priority 164. Since 2026-11-25: when GPU 0 has no room for the job, other cards with room may

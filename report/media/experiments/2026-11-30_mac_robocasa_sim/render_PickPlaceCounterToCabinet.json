@@ -1,0 +1,16 @@
+{
+ "task": "PickPlaceCounterToCabinet",
+ "split": "pretrain",
+ "episode": 0,
+ "steps": [
+  0,
+  57,
+  115,
+  173
+ ],
+ "robot0_agentview_left": 35.13656529685868,
+ "robot0_agentview_right": 34.740361919129214,
+ "robot0_eye_in_hand": 35.80976409506599,
+ "min": 33.4877332171333,
+ "mean": 35.22889710368462
+}

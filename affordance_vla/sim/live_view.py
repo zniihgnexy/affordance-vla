@@ -26,6 +26,50 @@ class Marker:
     radius: float = 0.012
 
 
+@dataclass(frozen=True)
+class Line:
+    """A thick segment in the world (a closing axis, a motion arrow); `arrow` puts a cone at `end`."""
+
+    start: np.ndarray
+    end: np.ndarray
+    rgba: tuple[float, float, float, float] = (0.2, 0.45, 0.9, 0.9)  # blue
+    width: float = 0.006
+    arrow: bool = False
+
+
+def add_to_scene(scene, markers: tuple[Marker, ...] = (), lines: tuple[Line, ...] = ()) -> None:
+    """Append markers (spheres) and lines (capsules, arrows) to a MuJoCo `mjvScene` as extra geoms.
+
+    Used for the viewer's `user_scn` and for scenes of an offscreen `mujoco.Renderer`, so a picture shows what the
+    window shows. Anything past the scene's capacity is dropped.
+    """
+    import mujoco
+
+    room = scene.maxgeom - scene.ngeom
+    for marker in markers[:max(room, 0)]:
+        mujoco.mjv_initGeom(scene.geoms[scene.ngeom], type=mujoco.mjtGeom.mjGEOM_SPHERE,
+                            size=np.array([marker.radius, 0.0, 0.0]), pos=np.asarray(marker.position, dtype=float),
+                            mat=np.eye(3).ravel(), rgba=np.asarray(marker.rgba, dtype=np.float32))
+        scene.ngeom += 1
+    for line in lines:
+        pieces = [(line.start, line.end, mujoco.mjtGeom.mjGEOM_CAPSULE, line.width)]
+        if line.arrow:
+            direction = np.asarray(line.end, dtype=float) - np.asarray(line.start, dtype=float)
+            length = np.linalg.norm(direction)
+            if length > 0:
+                tip = np.asarray(line.end, dtype=float) + direction / length * 4 * line.width
+                pieces = [(line.start, line.end, mujoco.mjtGeom.mjGEOM_CAPSULE, line.width),
+                          (line.end, tip, mujoco.mjtGeom.mjGEOM_CYLINDER, 2.2 * line.width)]
+        for start, end, kind, width in pieces:
+            if scene.ngeom >= scene.maxgeom:
+                return
+            geom = scene.geoms[scene.ngeom]
+            mujoco.mjv_initGeom(geom, type=kind, size=np.zeros(3), pos=np.zeros(3), mat=np.eye(3).ravel(),
+                                rgba=np.asarray(line.rgba, dtype=np.float32))
+            mujoco.mjv_connector(geom, kind, width, np.asarray(start, dtype=float), np.asarray(end, dtype=float))
+            scene.ngeom += 1
+
+
 def offscreen_without_windows() -> None:
     """On macOS, let robosuite render its cameras through CGL instead of a hidden GLFW window.
 
@@ -67,13 +111,13 @@ class LiveView:
     def is_open(self) -> bool:
         return self.viewer is not None and self.viewer.is_running()
 
-    def show(self, env, markers: tuple[Marker, ...] = ()) -> bool:
+    def show(self, env, markers: tuple[Marker, ...] = (), lines: tuple[Line, ...] = ()) -> bool:
         """Draw the simulator's current state; False once the user has closed the window."""
         if self.viewer is None:
             self._open(env)
         if not self.viewer.is_running():
             return False
-        self._draw_markers(markers)
+        self._draw_markers(markers, lines)
         self.viewer.sync()
         if self.realtime > 0:
             pause = 1.0 / (CONTROL_HZ * self.realtime) - (time.perf_counter() - self.last)
@@ -82,26 +126,18 @@ class LiveView:
         self.last = time.perf_counter()
         return True
 
-    def _draw_markers(self, markers: tuple[Marker, ...]) -> None:
-        import mujoco
-
+    def _draw_markers(self, markers: tuple[Marker, ...], lines: tuple[Line, ...] = ()) -> None:
         with self.viewer.lock():
-            scene = self.viewer.user_scn
-            scene.ngeom = 0
-            for marker in markers[:len(scene.geoms)]:
-                mujoco.mjv_initGeom(scene.geoms[scene.ngeom], type=mujoco.mjtGeom.mjGEOM_SPHERE,
-                                    size=np.array([marker.radius, 0.0, 0.0]),
-                                    pos=np.asarray(marker.position, dtype=float), mat=np.eye(3).ravel(),
-                                    rgba=np.asarray(marker.rgba, dtype=np.float32))
-                scene.ngeom += 1
+            self.viewer.user_scn.ngeom = 0
+            add_to_scene(self.viewer.user_scn, markers, lines)
 
-    def hold(self, markers: tuple[Marker, ...] = ()) -> None:
+    def hold(self, markers: tuple[Marker, ...] = (), lines: tuple[Line, ...] = ()) -> None:
         """Keep the window on the final state (simulation paused) until the user closes it."""
         if self.viewer is None:
             return
         print("(final state shown in the MuJoCo window; close the window to finish)", flush=True)
         while self.viewer.is_running():
-            self._draw_markers(markers)
+            self._draw_markers(markers, lines)
             self.viewer.sync()
             time.sleep(0.05)
 

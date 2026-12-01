@@ -300,3 +300,124 @@ part (stove: 17 of 20 within 8 cm; 7 touched without turning it) rather than sto
 AFFO-16 in 39 of 40 outcomes. (3) four pick tasks, 75 episodes per cell (AFFO-16's 20 + new indices 20-74; the job was cut
 from 80 to 75 by `EXTRA="episodes=75"` to fit the GPU budget, the folder keeps the name `_20_79`): A 170/300, B 163/300,
 paired only-A 47 / only-B 40, p = 0.52, A-B = +2.3 points (95 %: -3.8 to +8.4).
+
+## 12. RoboCasa365 on the Mac and the full dataset (AFFO-24, part of AFFO-22)
+
+**Download of the whole dataset (server, CPU + network, no GPU).** One resumable entrypoint for every RoboCasa365 bundle
+(`affordance_vla/data/rc365_fetch.py`; `scripts/rc365/fetch_pretrain_demos.sh` is a wrapper of it and keeps its AFFO-16 command line):
+
+```bash
+bash scripts/data/fetch_robocasa365.sh list --all --manifest $W/logs/rc365_full/manifest.json      # sizes only (410 bundles, 501 GB)
+nohup bash scripts/data/fetch_robocasa365.sh --all --jobs 4 --manifest $W/logs/rc365_full/manifest.json \
+    > $W/logs/rc365_full/fetch_<stamp>.log 2>&1 &    # resumes by running the same command again; skips bundles that exist
+```
+
+Options: `--split pretrain|target|all`, `--source human|mg|all`, `--category atomic|composite|all`, `--max-gb N`, `--jobs N` (<= 4),
+task names. Refuses when the NAS would drop below 10 % free. Output: `$W/data/robocasa365/v1.0/<split>/<category>/<Task>/<date>[/mg/...]/lerobot`.
+
+**Downloaded in full (2026-11-30).** Started 12:29 UTC, finished about 18:51 UTC: all 383 missing bundles (439.4 GB) fetched,
+size-checked and unpacked, 0 failures; with the 62 GB already there, all 410 bundles (501 GB) are on the NAS as `lerobot/`
+folders and no `lerobot.tar` is left. NAS afterwards: 5.9 TB free of 42 TB (87 % used). Log: `$W/logs/rc365_full/fetch_20261130T122935Z.log`.
+
+**RoboCasa365 simulator on the Mac (CPU, MuJoCo window).** It runs inside the project's one Mac env `affordance-vla-sim`
+(Python 3.10, MuJoCo 3.2.3, numpy 1.24.4); nothing is installed into it: the pinned robosuite 1.5.2 (`5ce6643`) and RoboCasa
+1.0.1 (`7bfc60c`) sources, the assets and 3 small packages sit under `third_party/rc365/` and are put in front of the env with
+`PYTHONPATH` by `rc365.sh` only (`affordance_vla/sim/rc365_compat.py`). Set up once (about 25.6 GB on disk, 11 GB download):
+
+```bash
+bash envs/local/setup_sim_env.sh                     # the project's Mac env (once)
+bash envs/local/setup_rc365_assets.sh                # code + assets + 3 packages; stops below 35 GB free; re-run resumes
+bash scripts/local/fetch_rc365_data.sh               # pretrain human demonstrations of the 8 tasks (0.8 GB); target ones only within 30 GB in total
+```
+
+Test-level commands (from the repository root; defaults in `configs/sim/rc365_local.yaml`, `--set key=value` overrides):
+
+```bash
+bash scripts/local/rc365.sh list-demos
+bash scripts/local/rc365.sh demo --task TurnOffStove --episode 0 --labels          # MuJoCo window, 20 Hz, labels drawn, stages explained
+bash scripts/local/rc365.sh shot --task OpenDrawer --episode 0 --out still.png     # the still of the touch, no window
+bash scripts/local/rc365.sh check-labels --task TurnOffStove --episode 0           # Mac labels against the server's extract_v1 record
+bash scripts/local/rc365.sh check-render --task TurnOffStove --episode 0           # rendered state against the recorded video (PSNR)
+bash scripts/local/rc365_report_media.sh                                           # everything the appendix notebook shows
+python scripts/report/build_mac_robocasa_sim.py report/experiments/2026-11-30_mac_robocasa_sim.ipynb
+```
+
+The labels are simulator truth (ORACLE), computed by `affordance_vla/sim/rc365_label_episode.process`, the function of the server
+extraction (`scripts/data/rc365_extract.py` imports it; output checked byte-identical on two episodes before and after the move).
+For `check-labels` the server's records of the episodes compared must be in `runs/rc365_labels/extract_v1/episodes/`
+(`scp` them from `$W/runs/rc365_labels/extract_v1/episodes/`). Policy rollouts are section 14 (AFFO-25).
+
+## 13. Closed-loop simulator tests without a window (Mac, CPU; AFFO-34)
+
+Controller -> simulator -> task goal check, step by step (nothing replayed), offscreen frames from MuJoCo's own renderer, so no
+window and no `mjpython`. One shared runner (`affordance_vla/sim/closed_loop.py`), config `configs/sim/closed_loop.yaml`,
+results to a new folder under `runs/closed_loop/` (never overwritten). Env `affordance-vla-sim`, repository root, at most 2 simulator processes.
+
+```bash
+export PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH
+python scripts/local/closed_loop.py libero-grasp --suite libero_object_swap --task 2 --shift 0.04   # one task; --episodes N, --shift metres
+python scripts/local/closed_loop.py libero-curve                    # tasks 0 2 4 x shifts 0/2/4/6 cm x 8 start states, 4 min
+bash scripts/local/sim.sh grasp --suite libero_object_swap --task 2   # the same scripted grasp in a MuJoCo window (a person runs this)
+python scripts/report/build_closed_loop_sim_tests.py report/experiments/2026-11-30_closed_loop_sim_tests.ipynb
+python -m jupyter nbconvert --to notebook --execute --inplace report/experiments/2026-11-30_closed_loop_sim_tests.ipynb   # 1 min
+```
+
+Result (2026-11-30, run `libero_curve_main`, 96 episodes; table in `report/media/weekly_2026_11_30/closed_loop/libero_curve_full.json`):
+the scripted grasp to the ORACLE plan's contact points on `libero_object_swap` tasks 0, 2, 4: shift 0 cm 24/24, 2 cm 16/24, 4 cm 0/24,
+6 cm 0/24; every failure is a miss (object not held after the lift). Unperturbed over all ten tasks (5 start states): 45/50, task 9 0/5
+(carried, ends outside the basket; not diagnosed). RoboCasa365 (execute by the interaction labels) is the second part of AFFO-34 (AFFO-24 reached `main` on 2026-11-30).
+
+## 14. Policy rollouts on the Mac, three-way check, small results (Mac, CPU, network; AFFO-25)
+
+No GPU, no model on the Mac. All three are Mac commands from the repository root (`export PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH`).
+
+```bash
+bash scripts/local/sync_status.sh [--json]            # read-only: Mac clone / GitHub / server `main`, uncommitted changes, unmerged agent/* branches
+bash scripts/local/fetch_results.sh --dry-run         # how many files / MB of the server's runs/ would come (rules: configs/local/fetch_results.yaml)
+bash scripts/local/fetch_results.sh                   # fetch them into <main clone>/runs/ (no deletion; same-size files skipped; > 1 GB needs --allow-large)
+bash scripts/local/rc365.sh list runs/robocasa365_eval/<run>                                  # recorded rollouts (AFFO-20 record_states)
+bash scripts/local/rc365.sh rollout runs/robocasa365_eval/<run> --task OpenDrawer --episode 0 --given moved             # MuJoCo window
+bash scripts/local/rc365.sh rollout runs/robocasa365_eval/<run> --task OpenDrawer --episode 0 --given moved --out clip.mp4   # no window
+bash scripts/local/rc365.sh record-fake --task OpenDrawer --episode 0             # FAKE rollouts (true + moved plan) from a demonstration -> runs/rc365_rollout_fake
+python -m pytest tests/localsync tests/sim/test_rc365_rollout.py -q
+```
+
+`rollout` rebuilds the scene from the recorded `model.xml.gz` / `ep_meta.json` and sets `states.npz` state by state (as `demo` does); the plan
+of the latest policy query is drawn (green = true contact, red = the moved plan given, grey = offset, orange / blue / green / purple =
+approach / closing line / motion / turn) and the terminal narrates queries, gripper events and the result. `record-fake` writes the same
+folder layout from a demonstration and marks it (`fake` in `episode.json`); it exists to test the viewer and is not a policy result.
+Needs `pyarrow` (added to `envs/local/requirements_sim.txt`) to read the demonstration's actions.
+
+## 15. One server environment (decision 24B, AFFO-33 first part; server, CPU only)
+
+Record: `docs/vla/2026-11-30_VLA_branch_服务器环境合并.md`. One conda env, `/data/xinyizheng/envs/affordance-vla`, in place of
+`starvla`, `robocasa365`, `libero` and `hot3d` (kept as they are until the project lead lets them go; no script points to the
+new env yet). Base = the starvla pins; the simulators' own pins that conflict with them (RoboCasa365: numpy 2.2.5, mujoco 3.3.1,
+robosuite 1.5.2, lerobot; LIBERO: numpy 1.24.4) are in directories next to the env and reach `PYTHONPATH` only through
+`project_env.sh rc365` / `libero*`. No GPU is used.
+
+```bash
+bash envs/server/setup_project_env.sh                 # once: env + $W/cache/rc365_pydeps + $W/cache/libero_pydeps (about 9 GB)
+source envs/server/project_env.sh                     # training, policy server, pytest, HOT3D
+source envs/server/project_env.sh libero-pro          # LIBERO-PRO (libero: the LIBERO checkout); one of libero*, rc365 per shell
+source envs/server/project_env.sh rc365               # RoboCasa365; $LIBERO_PYTHON, $RC365_PYTHON are the same interpreter
+
+# equivalence checks: the same command under the old env script (OLD) and under project_env.sh (NEW), then compare
+O=$W/runs/affo33_env_check
+C="scripts/env_check/capture.py"
+source envs/server/libero_pro_env.sh && "$LIBERO_PYTHON" $C libero --out $O/old/libero                 # 128 steps of a logged LIBERO-PRO episode
+source envs/server/robocasa365_env.sh && "$RC365_PYTHON" $C rc365-demo --out $O/old/rc365_demo         # renders + action replay of 3 tasks x 2 demos
+source envs/server/robocasa365_env.sh && "$RC365_PYTHON" $C rc365-eval --out $O/old/rc365_eval         # AFFO-16 evaluation scenes, fixed actions
+source envs/server/hot3d_env.sh && python $C hot3d --out $O/old/hot3d                                  # the AFFO-11 demo
+/data/xinyizheng/envs/starvla/bin/python $C train-batches --out $O/old/train                           # first 3 batches of the starVLA loader
+source envs/server/project_env.sh libero-pro && python $C libero --out $O/new/libero                   # ... and the same five under NEW:
+source envs/server/project_env.sh rc365 && python $C rc365-demo --out $O/new/rc365_demo                #     rc365-eval, hot3d (no flavour),
+python $C train-batches --out $O/new/train                                                             #     train-batches (no flavour)
+python scripts/env_check/compare.py $O/old/libero $O/new/libero                                        # every array: identical or the largest difference
+# label extraction on a small slice (2 simulator processes), compared without the timings
+env PYTHONPATH=. "$RC365_PYTHON" scripts/data/rc365_extract.py --config configs/env_check/rc365_extract_small.yaml --set out=runs/affo33_env_check/old/extract
+python scripts/env_check/compare.py $O/old/extract $O/new/extract --ignore-key seconds out overrides
+```
+
+Results of the first comparison (2026-11-30): training batches, LIBERO-PRO replay (with numpy 1.24.4), RoboCasa365 renders,
+evaluation scenes, label extraction and the HOT3D numbers are byte-identical; the exceptions and the rest are in the record.
