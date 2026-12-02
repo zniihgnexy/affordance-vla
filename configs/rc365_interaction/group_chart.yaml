@@ -1,0 +1,6 @@
+# AFFO-36 (27A): events per object group, pretrain and target (scripts/data/rc365_object_group_chart.py).
+# Paths relative to $W; out to the repo.
+groups:
+  category: runs/rc365_interaction/objects_v1/groups_category.json
+  shape: runs/rc365_interaction/objects_v1/groups_shape.json
+out: report/media/weekly_2026_11_30/objects_family/group_events.png
