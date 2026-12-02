@@ -4,7 +4,7 @@ One event per demonstration: the first held grasp of the manipulated object (pic
 of the part (drawer / door handle, stove knob, faucet handle). After the event there is no plan (all zeros). Everything
 is in the frame the policy's own state uses: x, y, z of the robot base, with the gripper position given relative to
 the base (`observation.state[7:10]` of the lerobot data); one full-scale translation action moves it about
-`MOTION_SCALE_M` (measured, see `docs/vla/2026-12-01_VLA_branch_第1步_服从计划.md`).
+`MOTION_SCALE_M` (measured, see `docs/vla/2026-12-02_VLA_branch_第1步_服从计划.md`).
 
 Layout (`PLAN_DIM` = 21), every vector in the base frame:
 

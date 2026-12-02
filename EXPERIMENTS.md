@@ -303,7 +303,7 @@ paired only-A 47 / only-B 40, p = 0.52, A-B = +2.3 points (95 %: -3.8 to +8.4).
 
 ## 12. RoboCasa365 plan obedience (Pipeline v4 step 1 (4b), AFFO-20; server)
 
-Record: `docs/vla/<delivery date>_VLA_branch_第1步_服从计划.md`. Does the action follow a plan, and does a right plan raise the
+Record: `docs/vla/2026-12-02_VLA_branch_第1步_服从计划.md`. Does the action follow a plan, and does a right plan raise the
 success rate? Four 12000-step fine-tunes of the AFFO-16 base policy (QwenOFT + LoRA, step 48000, new optimiser, 200 warm-up steps then
 cosine, peak learning rates halved), one seed, the same data (`configs/rc365/data_registry_affo20`: MimicGen weight 1.0, human demonstrations
 1.5), the same entrypoint `scripts/rc365/run_train_plan_gpu.sh`; they differ only in `configs/rc365/plan_obedience/R{0,1,2,3}.yaml`:
@@ -331,7 +331,11 @@ bash scripts/server/submit_queue_job.sh 164 rc365_affo20_R2 40000 1 "cards=1 2 3
 # evaluation: A with the true and the moved plan, B with the true plan; MODE A | D | none (R0)
 bash scripts/server/submit_queue_job.sh 164 rc365_affo20_eval_R2 40000 1 "cards=1 2 3 5 6 7" -- \
     env TRAIN=affo20_R2 MODE=A bash $PWD/scripts/rc365/run_eval_plan_gpu.sh    # -> $W/runs/robocasa365_eval/affo20_R2_plan_{A,B}/
-python scripts/rc365/summarise_plan_eval.py --model R0=affo20_R0 --model R2=affo20_R2 --out $W/runs/rc365_plan/eval_tables
+python scripts/rc365/summarise_plan_eval.py --model R0=affo20_R0 --model R1=affo20_R1 --model R2=affo20_R2 --model R3=affo20_R3 \\
+    --out $W/runs/rc365_plan/eval_tables_all4
+python scripts/rc365/plot_plan_follow.py --model R0=affo20_R0 --model R1=affo20_R1 --model R2=affo20_R2 --model R3=affo20_R3 \\
+    --out report/media/weekly_2026_11_30/plan_obedience     # reach_rates.png / .json
+# a recorded episode, true plan and moved plan side by side (CPU): scripts/rc365/render_plan_episode.py, see its docstring
 ```
 
 Evaluation: every episode seed is `crc32(1234/task/index)` as in AFFO-16/19. `plan.given`: `true` (the plan points at the ground-truth contact),

@@ -1,4 +1,4 @@
-"""Mixture of AFFO-20 (plan obedience): the eight pretrain tasks as in AFFO-16, with the human demonstrations weighted up.
+"""Mixture of AFFO-20 (plan obedience): the eight pretrain tasks as in AFFO-16, human demonstrations weighted up.
 
 Copied by scripts/rc365/run_train_plan_gpu.sh into the starVLA checkout as
 examples/simBenchmarks/AFFO20_rc365/train_files/data_registry/data_config.py. Only the human demonstrations carry a
