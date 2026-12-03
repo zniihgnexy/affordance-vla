@@ -57,10 +57,16 @@ EXPERIMENTS.md       every experiment's command and settings
 2. [Pipeline v4](docs/vla/2026-11-25_VLA_branch_Pipeline_v4.md) — the current scope and experiment plan (in Chinese, approved 25 Nov 2026): RoboCasa365 kitchens next to LIBERO, multi-step tasks and stage understanding. Its method core is [Pipeline v3](docs/vla/2026-11-19_VLA_branch_Pipeline_v3.md) (in Chinese): a directional interaction affordance map on every object, a semantic gate that picks the named one, and an action head trained to follow the plan; experiments run in three stages. It replaces the method part of [Pipeline v2](docs/vla/2026-11-10_VLA_branch_Pipeline_v2.md).
 3. [V0 server setup record](docs/vla/2026-11-10_VLA_branch_V0_服务器搭建记录.md) — what is installed on the A6000 server and how the GPU queue works.
 
-### Weekly reviews
+### Weekly reviews and briefings
 
-One notebook per London calendar week (Monday to Sunday), named after its Monday; within a week newer content replaces older content. In Chinese.
+One weekly review per London calendar week (Monday to Sunday), named after its Monday; within a week newer content
+replaces older content. Briefings for meetings sit beside them, named after the meeting day.
 
+- [Proposal briefing, 3 Dec](report/2026-12-03_proposal_briefing.ipynb) — in English, for the project meeting: the problem, the interaction
+  representation for action, where it comes from, the model, training the actions to use it, how generalisation is tested,
+  the evidence so far and the next steps; videos embedded. Built by `scripts/report/build_briefing_2026_12_03.py`.
+- [Weekly review, 23-29 Nov](report/2026-11-23_weekly_review.ipynb) — RoboCasa365 set-up, interaction labels in the kitchens, the base policy and its
+  checks, decisions 7A-13A and the research proposal.
 - [Weekly review, 16-22 Nov](report/2026-11-16_weekly_review.ipynb) — real demos first, the VLA model and data we build on and how the affordance map reaches the actions, how the pipeline changed this week, the Pipeline v3 figures with a block-by-block explanation, the new labels of 16 Nov, E0, the 3D canonical interaction maps (L), the LIBERO-10 baseline and the three-stage plan (executed notebook).
 - [Weekly review, 9-15 Nov](report/2026-11-09_weekly_review.ipynb) — in Chinese: the week's timeline, the main results with tables and a figure read from the finished runs, the negative results, and the gap to the target research scope with a plan to the January checkpoint (executed notebook).
 

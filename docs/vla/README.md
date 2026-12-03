@@ -158,6 +158,10 @@
 
 **规则（2026-11-20 起）：** 每个伦敦时间的自然周（周一到周日）只有一份周报，放在 `report/` 下，以那周周一的日期命名（`report/<周一>_weekly_review.ipynb`）。同一周里，新内容直接替换旧内容，例如 pipeline 的新图替换旧图，不并排保留。各实验的详细 notebook 放在 `report/experiments/`，作为所在那周周报的附录。
 
+### 会议汇报（和周报并列）
+
+- [项目会议汇报：2026-12-03](../../report/2026-12-03_proposal_briefing.ipynb)：英文，自顶向下讲 proposal：问题、面向动作的交互表示、它从哪来、模型、怎么训练动作去用它、怎么证明泛化、已有证据、下一步；视频都嵌在里面。由 `scripts/report/build_briefing_2026_12_03.py` 生成（在 `affordance-vla-sim` 里跑）。AFFO-20 的厨房视频和数字当时还在验收，notebook 里已标明。
+
 ### 周报
 
 - [周报 · 第二周：2026-11-16 至 11-22（伦敦时间，更新于 11-20）](../../report/2026-11-16_weekly_review.ipynb)：按优先级排列——先放真实 demo 的图像和视频，再放用的 VLA 模型、数据和 affordance map 怎么接到动作上，然后是 pipeline 的变化、v3 的三张图和逐块解释，最后是推进计划。
