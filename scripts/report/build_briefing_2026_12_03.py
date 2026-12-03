@@ -66,15 +66,20 @@ def image(path: str, width: int = 900) -> nbformat.NotebookNode:
     return nbformat.v4.new_code_cell(f'image("{path}", {width})')
 
 
-SETUP = '''from IPython.display import Image, Video, display
+SETUP = '''from pathlib import Path
+
+from IPython.display import Image, Video, display
+
+# media paths are relative to report/; this works whether the kernel starts in report/ or in the repository root
+REPORT = next(p for p in (Path.cwd(), Path.cwd() / "report", Path.cwd().parent / "report") if (p / "media").is_dir())
 
 
 def video(path, width=900):
-    display(Video(path, embed=True, width=width, html_attributes="controls loop muted autoplay"))
+    display(Video(str(REPORT / path), embed=True, width=width, html_attributes="controls loop muted autoplay"))
 
 
 def image(path, width=900):
-    display(Image(path, width=width))'''
+    display(Image(str(REPORT / path), width=width))'''
 
 
 def cells() -> list:
