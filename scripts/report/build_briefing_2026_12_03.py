@@ -163,10 +163,9 @@ Limit: in the eight tasks used so far, cups and bowls are almost never grasped, 
         md("""
 ## 4 · The model
 
-Gold = open-source starVLA · orange = ours, trained · grey = ours, no weights yet · purple dashed = designed, not built.
-The bottom band is used in training only.
+Gold = open-source starVLA · orange = ours · red dashed = used in training only.
 """),
-        image("media/pipeline_overview/v4_model_detail.png", 1100),
+        image("media/pipeline_overview/v4_model_detail.png", 1000),
         md("""
 - **Input:** three camera views (224 px) and the instruction; no robot state.
 - **VLM** (Qwen3-VL-4B, open source) with a small adapter (LoRA, < 1 % of the weights) that we train.

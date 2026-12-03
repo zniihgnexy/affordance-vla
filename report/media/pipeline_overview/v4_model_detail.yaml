@@ -1,164 +1,92 @@
-# VLA Pipeline v4, block by block (docs/vla/2026-11-25_VLA_branch_Pipeline_v4.md; module notes checked against the code
-# on 30 Nov 2026). Detailed companion of v4_model.yaml: every block names what goes in, what comes out, what it borrows
-# and what we add. Top band: test time. Bottom band: training only (the labels never enter the model at test time).
-# Colours as in paper.yaml: gold = open-source starVLA; orange = ours, trained (on LIBERO; RoboCasa not yet); grey =
-# ours, no weights, or data; purple dashed = designed, not built. Status as of 30 Nov 2026.
-# Crops: v4_agent / v4_wrist = one frame of a recorded RoboCasa365 demonstration (CoffeeSetupMug);
-# v4d_mug_map = the mug map carried from 12 pretrain mugs to held-out mug_4 (weekly_2026_11_23/interaction_labels/maps_3d.png);
-# v4d_knob = TurnOffStove ep8 at the touch: contact, joint direction, turning axis (label_followups/TurnOffStove_ep8.png);
-# counterfactual.png = a LIBERO demonstration path (dark) rewritten to another object (orange).
+# VLA Pipeline v4 after the direction change of 3 Dec 2026 (docs/vla/2026-11-25_VLA_branch_Pipeline_v4.md, section 2),
+# simplified: the 30 Nov version listed inputs, outputs, borrowed and new parts in every box; this one keeps a noun
+# phrase per box and leaves the detail to the text. Top: test time. Bottom: training only.
+# Colours as in paper.yaml: gold = open-source starVLA; orange = ours; grey = data; red dashed = training only.
+# Crops: v4_agent.png (a recorded RoboCasa365 CoffeeSetupMug frame); v4d_knob.png (a TurnOffStove touch with its contact,
+# turning direction and turn axis, label_followups/TurnOffStove_ep8.png); v4s_outcome.png (the same CoffeeSetupMug
+# demonstration 20 steps after the grasp, weekly_2026_11_23/interaction_labels/CoffeeSetupMug_ep0.png, third panel).
 paper: paper.yaml
 figure:
   id: v4_model_detail
-  width: 1010
+  width: 700
   pptx_app: office
 
 layout: col
-gap: 18
+gap: 16
 
 panels:
   - id: band_test
-    title: "At test time"
-    title_align: left
     frame: none
     body:
       - row:
-          gap: 20
-          align: start
+          gap: 16
+          align: center
           body:
             - col:
                 id: c_in
                 gap: 6
                 align: center
                 body:
-                  - {id: agent, shape: image, w: 58, snap: false, src: v4_agent.png, caption: "agent views"}
-                  - {id: wrist, shape: image, w: 58, snap: false, src: v4_wrist.png, caption: "wrist view"}
-                  - {id: instr, text: "**instruction**\n“put the mug under\nthe coffee machine”", role: neutral}
-                  - {id: recent, text: "**recent frames**\nlast few steps (v4)", fill: purple.light, dash: true}
+                  - {id: agent, shape: image, w: 56, snap: false, src: v4_agent.png, caption: "camera views"}
+                  - {id: instr, text: "**Instruction**\n“put the mug under\nthe coffee machine”", role: neutral}
+            - {id: vlm, shape: trapezoid, text: "**VLM**\nQwen3-VL + LoRA", role: backbone}
             - group:
-                id: g_vlm
-                title: "starVLA VLM"
-                fill: gold.pale
-                pad: 7
-                body:
-                  - {id: vlm, text: "**Qwen3-VL-4B + LoRA**\nin: 3 views (224 px), instruction\nno robot state\nout: hidden states of 36 layers;\nimage tokens on a grid (8 × 8 on LIBERO)\n*from* starVLA (open source)\n*ours*: rank-16 LoRA, trained in\nthe base policy, one 48 GB card", role: backbone, minh: 196}
-            - col:
-                id: c_what
-                gap: 11
-                align: center
-                body:
-                  - {id: und, text: "**1 · understanding**\nin: recent frames + instruction\nout: which step, next object (text)\n*labels from* RoboCasa sub-task tags\n*new*: decides what the map points at", fill: purple.light, dash: true}
-                  - {id: gate, text: "**semantic gate**\nin: next-object text, cell tokens\nout: a weight per cell\n*from* SemanticVLA (ID-Pruner)\nfrozen similarity ≈ chance (E1)", fill: purple.light, dash: true}
-                  - {id: maphead, text: "**2 · interaction map head**\nin: weighted mix of VLM layers\nout per cell: score, offset, depth\n+ event (grasp / release), approach\n*from* GG-CNN, Where2Act (per pixel)\n*new*: cell + depth → 3D point,\nno depth image; 7.9M parameters\ntrained on LIBERO, not yet RoboCasa", role: core}
-            - col:
-                id: c_plan
-                gap: 11
-                align: center
-                body:
-                  - {id: decode, text: "**decode to a 3D contact**\nin: best cell, offset, depth, camera\nout: contact point in the world\n*from* pinhole back-projection", role: neutral}
-                  - {id: plan, text: "**plan vector**, 10 numbers\nreach (2 scales) · approach · event\n*AFFO-20 adds*: closing direction,\nmotion after touch\n*from* mid-level plans (RT-Trajectory,\nHAMSTER, Fast Plans)\n*new*: next gripper event only,\nrelative to the gripper", role: neutral}
-                  - {id: hold, text: "**plan hold**\nin: plan at phase start, gripper command\nout: same contact until the event is done\n*new* (ours); beat re-predicting on LIBERO", role: neutral}
-            - group:
-                id: g_obey
-                title: "3 · action obeys the plan (contribution)"
+                id: g_ours
+                title: "Interaction representation (ours)"
                 fill: orange.pale
                 pad: 7
                 body:
-                  - col:
-                      gap: 20
+                  - row:
+                      gap: 12
                       align: center
                       body:
-                        - row:
-                            gap: 8
-                            align: start
-                            body:
-                              - {id: penc, text: "**route A: plan encoder**\nin: plan vector\nout: one 2560-wide vector,\nadded to the head’s input\nzero-initialised, so training\nstarts from the base policy", role: core}
-                              - {id: draw, text: "**route D: draw the plan**\ncontact and directions\ndrawn on the input image\nno new module\n(AFFO-20 compares A, D)", fill: purple.light, dash: true}
-                        - {id: head, text: "**QwenOFT action head**\nin: VLM features (+ plan)\nout: 16 steps × 12 numbers; run 8, re-query\nMLP, 65.6M parameters, L1 loss\n*from* starVLA; base policy trained (AFFO-16)\n*new*: trained on counterfactual plans", role: backbone}
-            - col:
-                id: c_out
-                gap: 8
-                align: center
-                body:
-                  - {id: actions, text: "**actions**\narm: Δpos 3 · Δrot 3\ngripper 1\nbase and torso 5", role: neutral}
-                  - {id: osc, text: "**OSC controller**\njoint torques\nnot trained", role: neutral}
+                        - {id: head, text: "**Interaction head**\nwhere · how ·\nwhat moves after", role: core}
+                        - {id: plan, shape: image, w: 64, snap: false, src: v4d_knob.png, caption: "interaction plan"}
+            - {id: act, text: "**Action head**\nexecutes the plan", role: backbone}
+            - {id: out, shape: image, w: 56, snap: false, src: v4s_outcome.png, caption: "actions"}
 
   - id: band_train
     title: "Training only"
     title_align: left
     frame: dashed
-    pad: 8
+    pad: 6
     body:
       - row:
           gap: 14
           align: center
           body:
-            - {id: mugmap, shape: image, w: 52, snap: false, src: v4d_mug_map.png, caption: "unseen mug"}
-            - {id: knob, shape: image, w: 68, snap: false, src: v4d_knob.png, caption: "knob: contact, turn"}
-            - {id: labels, text: "**3D interaction map per category**\nin: replayed demos (sim states), meshes, joints\nout: per surface point, score and closing line;\nparts: contact, closing, motion after touch\n*from* NDF, Dense Object Nets, kPAM (category frame);\nFlowBot3D (motion from the joint); AffordDP (part alignment)\n*new*: statistics of robot demos; ring fill for symmetric parts;\nhandle-length alignment; part frame at the joint\nbuilt: mug + 4 part types (AFFO-15, AFFO-18)", role: neutral}
-            - {id: cfimg, shape: image, w: 58, snap: false, src: counterfactual.png, caption: "LIBERO: path moved"}
-            - {id: cf, text: "**counterfactual samples**\nin: a demo frame and its path; the plan moved\n(shifted, or another object + instruction)\nout: rewritten action labels, last 8 cm kept\n*from* SIDO (closest); Fast Plans (the problem)\n*new*: moves the affordance contact, far;\ntest: move the plan, does the gripper follow?\nLIBERO: done; RoboCasa: AFFO-20, next", role: core}
-
-  - id: s_key
-    frame: none
-    body:
-      - row:
-          gap: 5
-          align: center
-          body:
-            - {id: k1, shape: sharpbox, w: 11, h: 7, fill: gold.light}
-            - {id: k1_s, shape: spacer, w: 3, h: 4}
-            - {id: k1t, shape: text, text: "starVLA (open source)", type: annot}
-            - {id: k2, shape: sharpbox, w: 11, h: 7, fill: orange.light}
-            - {id: k2_s, shape: spacer, w: 3, h: 4}
-            - {id: k2t, shape: text, text: "ours, trained", type: annot}
-            - {id: k3, shape: sharpbox, w: 11, h: 7, fill: grey.pale}
-            - {id: k3_s, shape: spacer, w: 3, h: 4}
-            - {id: k3t, shape: text, text: "ours, no weights; data", type: annot}
-            - {id: k4, shape: sharpbox, w: 11, h: 7, fill: purple.light, dash: true}
-            - {id: k4_s, shape: spacer, w: 3, h: 4}
-            - {id: k4t, shape: text, text: "designed, not built", type: annot}
-            - {id: k5_s, shape: spacer, w: 10, h: 4}
-            - {id: k5t, shape: text, text: "*from* = borrowed from earlier work · *new* = what we add", type: annot}
+            - {id: replay, text: "**Simulator replay**\nexact 3D contacts", role: neutral}
+            - {id: labels, text: "**3D interaction labels**\nper object category", role: neutral}
+            - {id: cf, text: "**Affordance counterfactuals**\nnew target → new plan", role: neutral}
 
 edges:
   - {from: agent.e, to: vlm.w}
-  - {from: wrist.e, to: vlm.w}
   - {from: instr.e, to: vlm.w}
-  - {from: recent.e, to: vlm.w, color: purple, dash: true}
-  - {from: vlm.e, to: und.w, color: purple, dash: true}
-  - {from: und.s, to: gate.n, color: purple, dash: true, label: "next object"}
-  - {from: gate.s, to: maphead.n, color: purple, dash: true}
-  - {from: vlm.e, to: maphead.w}
-  - {from: maphead.e, to: decode.w}
-  - {from: decode.s, to: plan.n}
-  - {from: plan.s, to: hold.n}
-  - {from: hold.e, to: g_obey.w}
-  - {from: vlm.s, to: head.w, route: hv, label: "VLM features"}
-  - {from: penc.s, to: head.n}
-  - {from: draw.s, to: head.n, color: purple, dash: true}
-  - {from: head.e, to: actions.w, mid: 0.85}
-  - {from: actions.s, to: osc.n}
-  - {from: labels.n, to: maphead.s, dash: true, color: red, label: "map targets, per frame", label_pos: 0.12, label_anchor: start, label_dx: 4}
-  - {from: cf.n, to: head.s, dash: true, color: red, label: "trains obedience", label_pos: 0.12, label_anchor: start, label_dx: 4}
+  - {from: vlm.e, to: head.w}
+  - {from: head.e, to: plan.w}
+  - {from: plan.e, to: act.w}
+  - {from: act.e, to: out.w}
+  - {from: vlm.n, to: act.n, route: bus, bend: 44, label: "image features"}
+  - {from: replay.e, to: labels.w}
+  - {from: labels.e, to: cf.w}
+  - {from: labels.n, to: head.s, color: red, dash: true, label: "targets"}
+  - {from: cf.n, to: act.s, color: red, dash: true, label: "teaches it to obey"}
 
 legend:
   corner: se
   dir: row
   box: false
   items:
-    - {text: "designed data flow", color: purple, kind: dashed}
+    - {text: "open source (starVLA)", color: gold.light, kind: swatch}
+    - {text: "ours", color: orange.light, kind: swatch}
     - {text: "training only", color: red, kind: dashed}
 
 caption: >-
-  \textbf{Pipeline v4, block by block: what each block takes and gives, what it borrows (\emph{from}) and what we add
-  (\emph{new}).} Top: the test-time path. A VLM (starVLA, Qwen3-VL-4B with LoRA) reads the camera views and the
-  instruction; understanding names the next object, a semantic gate keeps that object's cells, and the interaction map
-  head scores every image cell and predicts its depth, so the best cell becomes a 3D contact. The plan, the next
-  gripper event relative to the gripper, is held until the event happens and enters the action head through a
-  zero-initialised encoder (route A) or drawn on the image (route D); the head, trained on counterfactual plans,
-  follows it. Bottom, red dashed arrows: training only. Category-level 3D maps from replayed demonstrations supply the map
-  head's targets; counterfactual samples, the same frame with the plan moved and the actions rewritten, teach the head
-  to obey. Gold: starVLA, open source; orange: ours, trained (on LIBERO, not yet on RoboCasa365); grey: ours without
-  weights, and data; purple dashed: designed, not built. Crops: a RoboCasa365 demonstration (CoffeeSetupMug), the mug
-  map carried to an unseen mug, a knob touch with its turning direction, and a LIBERO path rewritten to another object.
+  \textbf{Pipeline v4: the VLA predicts how an object can be acted on, and its actions execute that prediction.}
+  A VLM (starVLA, open source, with a LoRA we train) reads the camera views and the instruction. Our interaction head
+  predicts where the target can be touched, how (approach and closing direction) and what moves after the touch; the
+  result is a short interaction plan that the action head, which also reads the VLM's features, turns into actions.
+  Training only (dashed): category-level 3D interaction labels from replayed simulator demonstrations supervise the
+  head, and affordance counterfactuals (switch the target, recompute its affordance, rewrite the actions) teach the
+  action head to follow the plan. Crops: a RoboCasa365 kitchen frame, a knob touch with its contact, turning
+  direction and axis, and the demonstration after the grasp.

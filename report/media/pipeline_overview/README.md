@@ -61,16 +61,20 @@ Only the spec and the PNG are kept in git. Audit of the v3 figures (23 Nov): 0 e
 Add `-f svg,pptx` to get a PowerPoint file to edit by hand. Once that file has been edited, it becomes the source
 of the figure.
 
-**Pipeline v4, block by block (30 Nov 2026).** `v4_model_detail.yaml` / `v4_model_detail.png` redraw the v4 model at more
-detail, for the notebook and the docs rather than a paper page: every block names what goes in, what comes out, what it
-borrows from earlier work (*from*) and what we add (*new*); the bottom band shows what is used in training only (the
-category-level 3D maps and the counterfactual samples, red dashed arrows). Status as of 30 Nov 2026, colours of `paper.yaml`.
-Crops: `v4_agent.png`, `v4_wrist.png` (above); `v4d_mug_map.png`, the mug map carried to held-out `mug_4`, cut from
-`report/media/weekly_2026_11_23/interaction_labels/maps_3d.png`; `v4d_knob.png`, a TurnOffStove touch with its turning direction,
-cut from `report/media/weekly_2026_11_23/label_followups/TurnOffStove_ep8.png`; `counterfactual.png` (below). Rendered on the Mac
-with the skill (`python <skill dir>/scripts/render.py v4_model_detail.yaml -o v4_model_detail -f svg,pptx`), then the SVG to PDF and
-PNG with PyMuPDF at 216 dpi (3x), every text set to Helvetica because MuPDF does not inherit `font-family` from a group. Audit: 0
-errors; the warnings left are the wordy boxes (the detail asked for) and the 256 px simulator crops.
+**Pipeline v4, simplified (3 Dec 2026).** `v4_model_detail.yaml` / `v4_model_detail.png` draw the model after the direction
+change of 3 Dec 2026 with one noun phrase per box: camera views and instruction → VLM (starVLA, gold) → our interaction
+head and the interaction plan (orange wash) → action head → actions; the VLM's image features also reach the action head.
+The training-only band (red dashed) shows the simulator replay, the category-level 3D interaction labels that supervise
+the head, and the affordance counterfactuals that teach the action head to follow the plan. It replaces the 30 Nov
+version, which listed inputs, outputs, borrowed and new parts in every box (too much text). Crops: `v4_agent.png`;
+`v4d_knob.png`, a TurnOffStove touch with its contact, turning direction and turn axis (cut from
+`report/media/weekly_2026_11_23/label_followups/TurnOffStove_ep8.png`); `v4s_outcome.png`, the CoffeeSetupMug demonstration
+20 steps after the grasp (third panel of `report/media/weekly_2026_11_23/interaction_labels/CoffeeSetupMug_ep0.png`).
+`v4d_mug_map.png` is kept for the briefing notebook. Rendered with the skill's SVG step
+(`python <skill dir>/scripts/render.py v4_model_detail.yaml -o v4_model_detail -f svg,pptx`), fonts set to Arial, then
+`Google Chrome --headless=new --force-device-scale-factor=3 --screenshot=v4_model_detail.png` on a page holding the SVG at
+700 pt width, as for `v4_model.png`. Audit: 0 errors; the warnings are the 256 px simulator crops and three labels just
+over six words (the example instruction and the three parts of the representation).
 
 **Pipeline v4 (25 Nov 2026).** `v4_model.yaml` / `v4_model.png` draw `docs/vla/2026-11-25_VLA_branch_Pipeline_v4.md` (week-3 review, section 1), with the colours of
 `paper.yaml`; purple dashed = new in v4, designed, not built. `v4_agent.png` and `v4_wrist.png` are crops of
