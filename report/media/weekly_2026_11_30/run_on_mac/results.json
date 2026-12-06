@@ -155,5 +155,48 @@
    "PSNR 25.4 dB between report/media/weekly_2026_11_30/run_on_mac/sphere/pretrain_OpenDrawer_0000_0_r10_stills.png and report/media/weekly_2026_11_30/interaction_sphere/demo/pretrain_OpenDrawer_0000_0_r10_stills.png"
   ],
   "ran_at": "2026-12-06 15:36:26 GMT"
+ },
+ "m11": {
+  "section": "all",
+  "meaning": "are Mac, GitHub and server on the same main?",
+  "command": "bash scripts/local/sync_status.sh",
+  "exit_code": 1,
+  "seconds": 29.2,
+  "tail": [
+   "== agent/* branches on GitHub with commits that main does not have",
+   "  agent/vla-engineer/affo-20: 15 commit(s) ahead of main",
+   "  agent/vla-engineer/affo-21: 2 commit(s) ahead of main",
+   "  agent/vla-engineer/affo-34: 4 commit(s) ahead of main",
+   "  agent/vla-engineer/affo-36: 3 commit(s) ahead of main",
+   "  agent/vla-engineer/affo-41-weekly: 4 commit(s) ahead of main"
+  ],
+  "ran_at": "2026-12-06 15:42:09 GMT"
+ },
+ "m12": {
+  "section": "2",
+  "meaning": "pull the server's small results (AFFO-20 states)",
+  "command": "bash scripts/local/fetch_results.sh",
+  "exit_code": 1,
+  "seconds": 26.1,
+  "tail": [
+   "    raise SystemExit(main())",
+   "  File \"/Users/wf24018/multica_workspaces_desktop-api.multica.ai/affordance3-d2c47e20fb45/affo-41-c96fb733a589/worktree/scripts/local/fetch_results.py\", line 34, in main",
+   "    listing = fetch.list_server(server, remote_runs)",
+   "  File \"/Users/wf24018/multica_workspaces_desktop-api.multica.ai/affordance3-d2c47e20fb45/affo-41-c96fb733a589/worktree/affordance_vla/localsync/fetch.py\", line 81, in list_server",
+   "    raise RuntimeError(f\"listing {server}:{remote_runs} failed ({done.returncode}): {done.stderr.strip()[:300]}\")",
+   "RuntimeError: listing estar:/mnt/nas/xinyizheng/affordance_vla/runs failed (255): ssh: connect to host 122.227.190.22 port 5535: Operation timed out"
+  ],
+  "ran_at": "2026-12-06 15:42:35 GMT"
+ },
+ "m13": {
+  "section": "2",
+  "meaning": "which AFFO-20 rollouts can be played",
+  "command": "bash scripts/local/rc365.sh list runs/robocasa365_eval/affo20_R2_plan_A",
+  "exit_code": 1,
+  "seconds": 1.4,
+  "tail": [
+   "no recorded rollouts under runs/robocasa365_eval/affo20_R2_plan_A (an evaluation with record_states writes <run>/states/)"
+  ],
+  "ran_at": "2026-12-06 15:42:36 GMT"
  }
 }
