@@ -1,0 +1,99 @@
+{
+ "m1": {
+  "section": "6",
+  "meaning": "what demonstrations are on the Mac",
+  "command": "bash scripts/local/rc365.sh list-demos",
+  "exit_code": 0,
+  "seconds": 4.0,
+  "tail": [
+   "pretrain OpenDrawer                        102  /Users/wf24018/home/affordance-vla/data/robocasa365/v1.0/pretrain/atomic/OpenDrawer/20250819/lerobot",
+   "pretrain PickPlaceCounterToCabinet         108  /Users/wf24018/home/affordance-vla/data/robocasa365/v1.0/pretrain/atomic/PickPlaceCounterToCabinet/20250819/lerobot",
+   "pretrain PickPlaceCounterToStove           108  /Users/wf24018/home/affordance-vla/data/robocasa365/v1.0/pretrain/atomic/PickPlaceCounterToStove/20250819/lerobot",
+   "pretrain PickPlaceSinkToCounter            108  /Users/wf24018/home/affordance-vla/data/robocasa365/v1.0/pretrain/atomic/PickPlaceSinkToCounter/20250819/lerobot",
+   "pretrain TurnOffStove                      109  /Users/wf24018/home/affordance-vla/data/robocasa365/v1.0/pretrain/atomic/TurnOffStove/20250819/lerobot",
+   "pretrain TurnOnSinkFaucet                  107  /Users/wf24018/home/affordance-vla/data/robocasa365/v1.0/pretrain/atomic/TurnOnSinkFaucet/20250819/lerobot"
+  ],
+  "ran_at": "2026-12-06 15:12:42 GMT"
+ },
+ "m2": {
+  "section": "6",
+  "meaning": "a still: demonstration + interaction label (knob)",
+  "command": "bash scripts/local/rc365.sh shot --task TurnOffStove --episode 0 --out report/media/weekly_2026_11_30/run_on_mac/shot_TurnOffStove_0.png",
+  "exit_code": 0,
+  "seconds": 9.3,
+  "tail": [
+   "[shot] report/media/weekly_2026_11_30/run_on_mac/shot_TurnOffStove_0.png (1120x506); contact at step 137",
+   "  approach: the gripper goes for stovetop_left_group_knob_center: it comes in along (+0.00, -0.00, -1.00) (orange arrow)",
+   "  contact: fingers touch stovetop_left_group_knob_center at (+0.53, -4.33, +0.92) m (orange dot); closing line in blue",
+   "  motion: the knob turns about the purple axis (+0.00, +0.00, +1.00), sign -1 (joint value changes by -2.66, right-hand rule about the axis)"
+  ],
+  "ran_at": "2026-12-06 15:12:51 GMT"
+ },
+ "m3": {
+  "section": "6",
+  "meaning": "close-ups before / at / after the touch (drawer)",
+  "command": "bash scripts/local/rc365.sh shot --task OpenDrawer --episode 0 --strip --out report/media/weekly_2026_11_30/run_on_mac/strip_OpenDrawer_0.png",
+  "exit_code": 0,
+  "seconds": 10.3,
+  "tail": [
+   "[shot] report/media/weekly_2026_11_30/run_on_mac/strip_OpenDrawer_0.png (1920x532); contact at step 129",
+   "  approach: the gripper goes for stack_4_right_group_1_3_door_handle_main: it comes in along (+0.98, +0.03, -0.17) (orange arrow)",
+   "  contact: fingers touch stack_4_right_group_1_3_door_handle_main at (+2.40, -3.71, +0.80) m (orange dot); closing line in blue",
+   "  motion: the part slides along (-1.00, -0.00, -0.00) (green arrow), read from joint stack_4_right_group_1_3_slidejoint"
+  ],
+  "ran_at": "2026-12-06 15:13:01 GMT"
+ },
+ "m4": {
+  "section": "6",
+  "meaning": "Mac labels against the server's labels",
+  "command": "bash scripts/local/rc365.sh check-labels --task TurnOffStove --episode 0",
+  "exit_code": 0,
+  "seconds": 3.5,
+  "tail": [
+   "{\"task\": \"TurnOffStove\", \"split\": \"pretrain\", \"episode\": 0, \"identical_structure\": true, \"max_abs_diff\": 8.881784197001252e-16, \"worst_field\": \"events.0.ee_later\", \"differing\": [], \"contact_points_max_diff\": 0.001530524144559564}"
+  ],
+  "ran_at": "2026-12-06 15:13:05 GMT"
+ },
+ "m5": {
+  "section": "6",
+  "meaning": "rendered state against the recorded video",
+  "command": "bash scripts/local/rc365.sh check-render --task TurnOffStove --episode 0",
+  "exit_code": 0,
+  "seconds": 9.2,
+  "tail": [
+   "{\"task\": \"TurnOffStove\", \"split\": \"pretrain\", \"episode\": 0, \"steps\": [0, 74, 149, 224], \"robot0_agentview_left\": 36.433818757879095, \"robot0_agentview_right\": 36.48985630589493, \"robot0_eye_in_hand\": 38.22067754645806, \"min\": 35.952503540594634, \"mean\": 37.04811753674403}"
+  ],
+  "ran_at": "2026-12-06 15:13:14 GMT"
+ },
+ "m6": {
+  "section": "6",
+  "meaning": "which rollouts can be played (the FAKE one)",
+  "command": "bash scripts/local/rc365.sh list runs/rc365_rollout_fake",
+  "exit_code": 0,
+  "seconds": 1.8,
+  "tail": [
+   "run                       model                         task                        cond   plan   kind  ep steps  result",
+   "rc365_rollout_fake        FAKE (demonstration, no polic OpenDrawer                     A  moved  slide   0   185  success  [FAKE: no policy]",
+   "rc365_rollout_fake        FAKE (demonstration, no polic OpenDrawer                     A   true  slide   0   185  success  [FAKE: no policy]",
+   "rc365_rollout_fake        FAKE (demonstration, no polic TurnOffStove                   A  moved  hinge   0   300  success  [FAKE: no policy]",
+   "rc365_rollout_fake        FAKE (demonstration, no polic TurnOffStove                   A   true  hinge   0   300  success  [FAKE: no policy]"
+  ],
+  "ran_at": "2026-12-06 15:13:16 GMT"
+ },
+ "m7": {
+  "section": "6",
+  "meaning": "play a FAKE rollout into an mp4, no window",
+  "command": "bash scripts/local/rc365.sh rollout runs/rc365_rollout_fake --task OpenDrawer --episode 0 --given moved --out report/media/weekly_2026_11_30/run_on_mac/rollout_fake.mp4",
+  "exit_code": 0,
+  "seconds": 13.8,
+  "tail": [
+   "  step  136: policy query: no plan any more (the planned event has happened)",
+   "  step  140: gripper closes",
+   "  step  169: the task's own success check is met",
+   "[result] success after 185 steps; seed 606412991; \"Open the left drawer.\"",
+   "[plan] given: moved, moved 10 cm from the true contact",
+   "[FAKE] states and actions of the human demonstration OpenDrawer episode 0; the plan is its ORACLE interaction label; no policy ran"
+  ],
+  "ran_at": "2026-12-06 15:13:30 GMT"
+ }
+}
