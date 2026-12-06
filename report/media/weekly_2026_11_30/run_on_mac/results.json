@@ -95,5 +95,37 @@
    "[FAKE] states and actions of the human demonstration OpenDrawer episode 0; the plan is its ORACLE interaction label; no policy ran"
   ],
   "ran_at": "2026-12-06 15:13:30 GMT"
+ },
+ "m8": {
+  "section": "5",
+  "meaning": "closed loop on the desk, plan contact exact",
+  "command": "python scripts/local/closed_loop.py libero-grasp --suite libero_object_swap --task 2 --shift 0.0 --episodes 4",
+  "exit_code": 0,
+  "seconds": 13.1,
+  "tail": [
+   "task=2  shift_m=0.0: 4/4 = 100%  (95% 51%-100%)",
+   "shift_m=0.0: 4/4 = 100%  (95% 51%-100%)",
+   "[done] 4 episodes in /Users/wf24018/multica_workspaces_desktop-api.multica.ai/affordance3-d2c47e20fb45/affo-41-c96fb733a589/worktree/runs/closed_loop/libero-grasp_20261206T151337",
+   "Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.",
+   "Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.",
+   "See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information."
+  ],
+  "ran_at": "2026-12-06 15:13:49 GMT"
+ },
+ "m9": {
+  "section": "5",
+  "meaning": "closed loop on the desk, plan contact 4 cm off",
+  "command": "python scripts/local/closed_loop.py libero-grasp --suite libero_object_swap --task 2 --shift 0.04 --episodes 4",
+  "exit_code": 0,
+  "seconds": 13.1,
+  "tail": [
+   "task=2  shift_m=0.04: 0/4 = 0%  (95% 0%-49%)",
+   "shift_m=0.04: 0/4 = 0%  (95% 0%-49%)",
+   "[done] 4 episodes in /Users/wf24018/multica_workspaces_desktop-api.multica.ai/affordance3-d2c47e20fb45/affo-41-c96fb733a589/worktree/runs/closed_loop/libero-grasp_20261206T151349",
+   "Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.",
+   "Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.",
+   "See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information."
+  ],
+  "ran_at": "2026-12-06 15:14:02 GMT"
  }
 }
