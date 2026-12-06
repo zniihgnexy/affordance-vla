@@ -101,31 +101,59 @@
   "meaning": "closed loop on the desk, plan contact exact",
   "command": "python scripts/local/closed_loop.py libero-grasp --suite libero_object_swap --task 2 --shift 0.0 --episodes 4",
   "exit_code": 0,
-  "seconds": 13.1,
+  "seconds": 12.3,
   "tail": [
+   "task 2 shift 0 cm episode 1: success (124 steps, held=True)",
+   "task 2 shift 0 cm episode 2: success (116 steps, held=True)",
+   "task 2 shift 0 cm episode 3: success (115 steps, held=True)",
+   "[libero_object_swap] scripted grasp to the plan's contact point, closed loop, task goal check:",
    "task=2  shift_m=0.0: 4/4 = 100%  (95% 51%-100%)",
-   "shift_m=0.0: 4/4 = 100%  (95% 51%-100%)",
-   "[done] 4 episodes in /Users/wf24018/multica_workspaces_desktop-api.multica.ai/affordance3-d2c47e20fb45/affo-41-c96fb733a589/worktree/runs/closed_loop/libero-grasp_20261206T151337",
-   "Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.",
-   "Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.",
-   "See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information."
+   "shift_m=0.0: 4/4 = 100%  (95% 51%-100%)"
   ],
-  "ran_at": "2026-12-06 15:13:49 GMT"
+  "ran_at": "2026-12-06 15:36:52 GMT"
  },
  "m9": {
   "section": "5",
   "meaning": "closed loop on the desk, plan contact 4 cm off",
   "command": "python scripts/local/closed_loop.py libero-grasp --suite libero_object_swap --task 2 --shift 0.04 --episodes 4",
   "exit_code": 0,
-  "seconds": 13.1,
+  "seconds": 12.7,
   "tail": [
+   "task 2 shift 4 cm episode 1: failure (230 steps, held=False)",
+   "task 2 shift 4 cm episode 2: failure (128 steps, held=False)",
+   "task 2 shift 4 cm episode 3: failure (233 steps, held=False)",
+   "[libero_object_swap] scripted grasp to the plan's contact point, closed loop, task goal check:",
    "task=2  shift_m=0.04: 0/4 = 0%  (95% 0%-49%)",
-   "shift_m=0.04: 0/4 = 0%  (95% 0%-49%)",
-   "[done] 4 episodes in /Users/wf24018/multica_workspaces_desktop-api.multica.ai/affordance3-d2c47e20fb45/affo-41-c96fb733a589/worktree/runs/closed_loop/libero-grasp_20261206T151349",
+   "shift_m=0.04: 0/4 = 0%  (95% 0%-49%)"
+  ],
+  "ran_at": "2026-12-06 15:37:05 GMT"
+ },
+ "m10": {
+  "section": "5",
+  "meaning": "the 96-episode success against shift curve",
+  "command": "python scripts/local/closed_loop.py libero-curve",
+  "exit_code": 0,
+  "seconds": 1212.9,
+  "tail": [
+   "shift_m=0.04: 0/24 = 0%  (95% 0%-14%)",
+   "shift_m=0.06: 0/24 = 0%  (95% 0%-14%)",
+   "[done] 96 episodes in /Users/wf24018/multica_workspaces_desktop-api.multica.ai/affordance3-d2c47e20fb45/affo-41-c96fb733a589/worktree/runs/closed_loop/libero-curve_20261206T151403",
    "Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.",
    "Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.",
    "See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information."
   ],
-  "ran_at": "2026-12-06 15:14:02 GMT"
+  "ran_at": "2026-12-06 15:34:15 GMT"
+ },
+ "m14": {
+  "section": "3",
+  "meaning": "the interaction sphere drawn on a replayed drawer demonstration, against the server's picture",
+  "command": "bash -c 'source envs/local/rc365_env.sh; export W=$RC365_MAIN PYTHONPATH=\"$RC365_PYTHONPATH:$PWD\"; \"$RC365_PYTHON\" scripts/data/rc365_interaction_overlay.py --task OpenDrawer --split pretrain --episode 0 --mode stills --out report/media/weekly_2026_11_30/run_on_mac/sphere' && python scripts/report/compare_stills.py report/media/weekly_2026_11_30/run_on_mac/sphere/pretrain_OpenDrawer_0000_0_r10_stills.png report/media/weekly_2026_11_30/interaction_sphere/demo/pretrain_OpenDrawer_0000_0_r10_stills.png",
+  "exit_code": 0,
+  "seconds": 12.8,
+  "tail": [
+   "report/media/weekly_2026_11_30/run_on_mac/sphere/pretrain_OpenDrawer_0000_0_r10_stills.png",
+   "PSNR 25.4 dB between report/media/weekly_2026_11_30/run_on_mac/sphere/pretrain_OpenDrawer_0000_0_r10_stills.png and report/media/weekly_2026_11_30/interaction_sphere/demo/pretrain_OpenDrawer_0000_0_r10_stills.png"
+  ],
+  "ran_at": "2026-12-06 15:36:26 GMT"
  }
 }

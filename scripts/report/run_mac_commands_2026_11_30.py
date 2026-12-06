@@ -10,6 +10,7 @@ reads. The commands that need the server (m11-m13) fail when it cannot be reache
 Window versions of these commands are NOT run here (an agent does not open windows); the notebook lists them for a person.
 """
 
+# ruff: noqa: E501  (the command table is data, one command per line)
 import argparse
 import json
 import subprocess
@@ -18,10 +19,12 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from weekly_2026_11_30_run_on_mac import NOISE  # noqa: E402
+
 OUT = ROOT / "report/media/weekly_2026_11_30/run_on_mac"
 RESULTS = OUT / "results.json"
 TAIL_LINES = 6
-NOISE = ("robosuite WARNING", "mimicgen environments not imported")
 SERVER_RUN = "runs/robocasa365_eval/affo20_R2_plan_A"  # AFFO-20's recorded states, fetched by m12
 
 # id, section of the notebook, one-line meaning, command (repository root), timeout in seconds
@@ -44,6 +47,11 @@ COMMANDS = (
     ("m11", "all", "are Mac, GitHub and server on the same main?", "bash scripts/local/sync_status.sh", 300),
     ("m12", "2", "pull the server's small results (AFFO-20 states)", "bash scripts/local/fetch_results.sh", 1800),
     ("m13", "2", "which AFFO-20 rollouts can be played", f"bash scripts/local/rc365.sh list {SERVER_RUN}", 120),
+    ("m14", "3", "the interaction sphere drawn on a replayed drawer demonstration, against the server's picture",
+     "bash -c 'source envs/local/rc365_env.sh; export W=$RC365_MAIN PYTHONPATH=\"$RC365_PYTHONPATH:$PWD\"; "
+     "\"$RC365_PYTHON\" scripts/data/rc365_interaction_overlay.py --task OpenDrawer --split pretrain --episode 0 --mode stills "
+     f"--out {OUT.relative_to(ROOT)}/sphere' && python scripts/report/compare_stills.py {OUT.relative_to(ROOT)}/sphere/pretrain_OpenDrawer_0000_0_r10_stills.png "
+     "report/media/weekly_2026_11_30/interaction_sphere/demo/pretrain_OpenDrawer_0000_0_r10_stills.png", 600),
 )
 
 

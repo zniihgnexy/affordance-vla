@@ -447,3 +447,22 @@ export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
 | `check_v1` | radii 5 / 10 cm; sets S1..S5 and plan-only controls; kNN / ridge / MLP | radius r10 (0.679 against 0.661, leave-one-kitchen-out); objects: 103 of 104 pretrain grasps are mug handles, not decidable; parts: geometry alone below point + direction (0.86 against 0.94 leave-one-kitchen-out), S1-S4 + plan 0.92 against 0.87 on target kitchens; closing line no gain |
 | `encoder_v1` | PointNet on S1 point set, supervised contrastive, 40 epochs, 3 seeds, variants `s1` and `s1_side` | parts: 0.91 [0.89, 0.93] on target kitchens (plan-only 0.87), closing line 16-17 deg (plan-only 11 deg) |
 | `rc365_labels/check_v1_affo32` | AFFO-15's label check, same config, rerun | `objects.json`, `parts.json` byte-identical to `check_v1`; `counts.json` only lists more tasks (17 to 72) |
+
+## 17. Weekly review of 30 Nov - 6 Dec 2026 and the Mac commands behind it (Mac, CPU; AFFO-41)
+
+The review assembles the sections of the week's tasks; images and clips are linked by path, so the executed notebook is below 100 KB. Every
+Mac command of the review is run, offscreen and without a window, by one script that records exit code, time and output in
+`report/media/weekly_2026_11_30/run_on_mac/results.json`; the notebook's section 8 shows that file. Env `affordance-vla-sim`, repository root.
+
+```bash
+export PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH
+python scripts/report/run_mac_commands_2026_11_30.py --list                 # the commands m1-m14
+python scripts/report/run_mac_commands_2026_11_30.py                        # all of them (~25 min, the 96-episode curve is most of it)
+python scripts/report/run_mac_commands_2026_11_30.py --only m3 m7           # some; the others' results are kept
+python scripts/report/weekly_2026_11_30_figure.py                           # the week's marks on the Pipeline v4 figure
+python scripts/report/build_weekly_2026_11_30.py report/2026-11-30_weekly_review.ipynb
+python -m jupyter nbconvert --to notebook --execute --inplace report/2026-11-30_weekly_review.ipynb   # ~6 s, no simulator
+```
+
+m11-m13 (three-way check, pulling the server's small results, listing AFFO-20's recorded rollouts) need the server (`ssh estar`).
+`scripts/data/rc365_interaction_overlay.py` now loads only the states of an episode (`actions=False`), so it also runs on the Mac (m14).

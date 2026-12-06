@@ -94,7 +94,7 @@ def main() -> None:
     work = Path(os.environ.get("W", DEFAULT_WORK_DIR))
     event = find_event(work, args.task, args.split, args.episode, args.event)
     ds = rc.dataset_dir(work / "data/robocasa365", args.task, args.split)
-    env, episode = rc.make_env(ds), rc.load_episode(ds, args.episode)
+    env, episode = rc.make_env(ds), rc.load_episode(ds, args.episode, actions=False)  # states only: no lerobot
     rc.reset_to_episode(env, episode)
     root = env.objects[event["object"]].root_body if event["kind"] == "object" else event["part"]
     body = env.sim.model.body_name2id(root)
