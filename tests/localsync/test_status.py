@@ -1,7 +1,19 @@
+import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from affordance_vla.localsync import status
+
+
+@pytest.fixture(autouse=True)
+def _no_inherited_git_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A git hook (e.g. pre-push run from a worktree) exports GIT_DIR and friends; inherited, they point the git
+    commands here at the enclosing repository instead of the throwaway clone (seen 2026-12-07: `init` and `config`
+    rewrote the shared bare repo's config and every linked worktree became "bare")."""
+    for name in [k for k in os.environ if k.startswith("GIT_")]:
+        monkeypatch.delenv(name)
 
 
 def _git(cwd: Path, *args: str) -> str:
