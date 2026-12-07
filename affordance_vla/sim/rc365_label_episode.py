@@ -1,5 +1,6 @@
 """The labels of one replayed RoboCasa365 demonstration: the held grasps of the tracked objects (`kind: object`) or the
-first touch of a handle or knob with the motion that follows (`kind: part`). One function for the server extraction
+first touch of a handle or knob with the motion that follows (`kind: part`; the spec may name the
+`joint_suffix` of the joint to record, AFFO-20). One function for the server extraction
 (`scripts/data/rc365_extract.py`) and the Mac demo (`scripts/local/rc365.py`), so both produce the same record.
 
 Needs the robocasa365 env (envs/server/robocasa365_env.sh on the server, envs/local/rc365_env.sh on the Mac).
@@ -46,7 +47,7 @@ def process(env, ds: Path, spec: dict, split: str, task: str, ep: int, out: Path
                 out / "surfaces" / f"{info['instance'].replace('/', '__')}.npz", scan.object_surface(env, name)
             )
     else:
-        event = scan.scan_part_touch(env, episode)
+        event = scan.scan_part_touch(env, episode, spec.get("joint_suffix"))
         result["events"] = [event] if event else []
     result["steps"] = len(episode["states"])
     return result
