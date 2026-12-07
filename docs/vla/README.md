@@ -151,7 +151,8 @@
 22. [第 1 步 ④a：底座检查（2026-11-28）](2026-11-27_VLA_branch_第1步_底座检查.md)：成功率随训练步数怎么变；两个贴地板的任务为什么停（逐步探针）；见过和没见过的实例加回合后差不差。
 23. [服务器环境合并（2026-11-30，AFFO-33 第一段）](2026-11-30_VLA_branch_服务器环境合并.md)：4 个服务器环境合成一个 ，starvla 的包版本不变；RoboCasa365 的 numpy 2.2.5、mujoco 3.3.1 和 LIBERO 的 numpy 1.24.4 放在环境外的目录；新旧环境逐字节对比的结果。
 24. [第 1 步 (5)：3D 交互描述子 interaction sphere（2026-12-01，AFFO-32）](2026-12-01_VLA_branch_第1步_3D交互描述子.md)：夹爪球内表面、交互面、余量、接触、运动五部分的定义；检查 1–3 和小编码器 A2：物体族不能判（103/104 是 mug 把手），部件族几何单独不如“点+方向”，加 plan 后检查 2 里 0.92 对 0.87，闭合线没有增益。只用 CPU。
-25. [3D affordance memory 与 VLA demo 设计（2026-12-07）](2026-12-07_affordance-memory/README.md)：成员的设计目录（AFFO-43 第 0 步提交）：部件级 3D 交互记录，B 估计、交互球筛候选、A 让 VLA 响应记录、C 接触后跟踪、D 冻结 VLA 引导或独立规划器对照；按失败补数据参照 Agentic Data Curation；融合流程图在 `figures/integrated-pipeline.{svg,pdf,tex}`。目录里的四张论文原图没有提交（公开仓库，待成员定），综述引用其中三张，在仓库里显示不出来。
+25. [3D affordance memory 与 VLA demo 设计（2026-12-07）](2026-12-07_affordance-memory/README.md)：成员的设计目录（AFFO-43 第 0 步提交）：部件级 3D 交互记录，B 估计、交互球筛候选、A 让 VLA 响应记录、C 接触后跟踪、D 冻结 VLA 引导或独立规划器对照；按失败补数据参照 Agentic Data Curation；融合流程图在 `figures/integrated-pipeline.{svg,pdf,tex}`。别人论文的原图不放进这个公开仓库，综述里的三张改成了指向论文页面的外链（成员 12-07 在 AFFO-44 选 2B）。
+26. [Demo 准备说明 v2：环形把手抽屉（2026-12-07，AFFO-43）](2026-12-07_VLA_branch_demo准备说明_环形把手抽屉.md)：一个完整回合里各模块的输入输出、按分支和行号列出的已有实现、OpenDrawer 把手普查、仿真真值版的最小补齐项、验收现象和待确认项；AFFO-45、AFFO-47 的依据。
 
 后续检索结果、选型和实验记录都放在本目录，文件名以日期开头。
 

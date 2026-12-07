@@ -6,7 +6,7 @@
 
 ## 1. 文献里已经做到哪里
 
-![Afford-VLA 原文图 2](figures/afford-vla-fig2.png)
+[Afford-VLA 原文图 2（外链，第 4 页）](https://www.alphaxiv.org/pdf/2605.24203?page=4)
 
 Afford-VLA 的 AFF token 解码任务条件下的 **2D affordance mask**，取 top-k 视觉 patch 后池化成 embedding，并直接条件化 action expert。可以借用它的掩码监督与 top-k 选择。这个接口的可读对象是图像区域，动作专家实际读的是池化后的特征。[Afford-VLA，图 2，第 4 页](https://www.alphaxiv.org/pdf/2605.24203?page=4)
 
@@ -17,13 +17,13 @@ Afford-VLA 的 AFF token 解码任务条件下的 **2D affordance mask**，取 t
 - **VLAff（IROS 2026）** 同时输出交互热图、抓持姿态和轨迹，用 3D 场景信息转成机器人可执行动作，也演示用这些信息辅助机器人学习。仅靠「where + grasp pose + how to move」三类输出，和它重叠很大。[VLAff，§III–V](https://www.alphaxiv.org/pdf/2608.05215)
 - **Affordance Field Intervention（2025-12）** 从 RGB-D 把目标分割和障碍投影到工作空间体素，构造目标吸引、障碍惩罚两个标量场。冻结 VLA 卡住时，系统回退、采样候选 waypoint，再用场对 VLA 轨迹排序。它直接覆盖「3D affordance field 干预 VLA」的宽泛主张，也提供外部打分对照。[AFI，图 3，第 4 页](https://www.alphaxiv.org/pdf/2512.07472?page=4)
 
-![COMPASS 原文图 2](figures/compass-fig2.png)
+[COMPASS 原文图 2（外链，第 3 页）](https://www.alphaxiv.org/pdf/2611.37941?page=3)
 
 **COMPASS（2026-11）** 是 A+C 最紧的系统近邻。VLM agent 将语义目标和避让对象编译进有状态的 3D task field，运行时按阶段检查冻结策略的 action chunks，并能替换不合要求的 chunk。它的阶段状态由观测更新，示例包含真机。最有区分度的地方在图右侧：进入每一阶段的政策工作区后，COMPASS 把接触动作交给底层策略。我们拟验证的是部件上同一份表示能继续约束夹持后的滑动、转动与进度，并且直接改变 **VLA 自己提出的** 动作。[COMPASS，图 2，第 3 页](https://www.alphaxiv.org/pdf/2611.37941?page=3)
 
 **实际 3D 几何里融合语义与功能的做法**
 
-![IAAO 原文图 2](figures/iaao-fig2.png)
+[IAAO 原文图 2（外链，第 4 页）](https://www.alphaxiv.org/pdf/2504.06827?page=4)
 
 - **IAAO（2025）** 从两个状态的带位姿多视角图像构建 3D Gaussian 语义/标签场，利用物体/部件查询、跨状态匹配估计旋转或平移关节，再融合两状态。它已经证明「真实采集的几何、部件语义及关节参数」可以共存。它适合作为重建和对齐参考，两个关节状态的观测条件需与我们的单状态预测或在线更新条件区分。[IAAO，图 2，第 4 页](https://www.alphaxiv.org/pdf/2504.06827?page=4)
 - **RoboSeg（2026-08）** 用手眼 RGB-D 在线做 TSDF 融合，并将 VLM 提出的功能部件以跨帧投票写进持久点云，用部件标签筛选 AnyGrasp 的 6D 抓持候选。有摄像机、连续帧和夹爪的 demo 可以从这个思路起步。[RoboSeg，§III–IV](https://www.alphaxiv.org/pdf/2608.09778)
