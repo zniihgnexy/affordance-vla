@@ -62,7 +62,7 @@ def main() -> None:
              "| interface | file differs from R2's in | key outside plan |\n| --- | --- | --- |\n"]
     lines += [f"| {k} | {', '.join(v['differs_in']) or '-'} | {', '.join(v['outside_plan']) or '-'} |\n"
               for k, v in report["files_vs_R2"].items()]
-    lines += ["\n| run | recorded config_source.yaml differs from R2's recorded one in | outside plan |\n| --- | --- | --- |\n"]
+    lines += ["\n| run | recorded config differs from R2's recorded one in | outside plan |\n| --- | --- | --- |\n"]
     lines += [f"| {k} | {', '.join(v['differs_in']) or '-'} | {', '.join(v['outside_plan']) or '-'} |\n"
               for k, v in report["recorded_vs_recorded_R2"].items()]
     lines += ["\n| run | recorded config differs from its file in |\n| --- | --- |\n"]
