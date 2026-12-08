@@ -120,7 +120,7 @@ def attach_injection(model: nn.Module, mode: str, hidden: int, settings: dict | 
     grid = int(settings.get("grid", GRID))
     topk = int(settings.get("topk", 4))
     model.plan_interface = FiLMInterface(hidden) if mode == "F" else MapTokenInterface(hidden, topk, grid)
-    model._plan_batch, model._plan_grid = {}, grid
+    model._injection_batch, model._injection_grid = {}, grid
     cls = type(model)
     if getattr(cls, "_injection_hooked", False):
         return model.plan_interface
@@ -131,22 +131,22 @@ def attach_injection(model: nn.Module, mode: str, hidden: int, settings: dict | 
         def wrapped(self, examples=None, **kwargs):
             items = examples if isinstance(examples, list) else [examples]
             device = next(self.parameters()).device
-            self._plan_batch = {key: examples_entry(items, key, device) for key in ("plan", "plan_map")}
+            self._injection_batch = {key: examples_entry(items, key, device) for key in ("plan", "plan_map")}
             try:
                 return method(self, examples, **kwargs)
             finally:
-                self._plan_batch = {}
+                self._injection_batch = {}
         return wrapped
 
     @functools.wraps(gather)
     def gather_with_injection(self, last_hidden, input_ids, *args, **kwargs):
         queries = gather(self, last_hidden, input_ids, *args, **kwargs)
-        interface, batch = getattr(self, "plan_interface", None), getattr(self, "_plan_batch", {})
+        interface, batch = getattr(self, "plan_interface", None), getattr(self, "_injection_batch", {})
         if isinstance(interface, FiLMInterface):
             return modulate(queries, interface, batch.get("plan"))
         if isinstance(interface, MapTokenInterface) and batch.get("plan_map") is not None:
             token_id = self.qwen_vl_interface.model.config.image_token_id
-            visual = image_tokens(last_hidden, input_ids, token_id, self._plan_grid)
+            visual = image_tokens(last_hidden, input_ids, token_id, self._injection_grid)
             return queries + interface(queries, visual, batch["plan_map"]).to(queries.dtype)
         return queries
 

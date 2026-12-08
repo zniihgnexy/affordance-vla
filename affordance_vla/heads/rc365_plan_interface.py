@@ -44,8 +44,12 @@ def examples_plan(examples: list[dict], device: torch.device) -> torch.Tensor | 
 
 
 def add_plan(queries: torch.Tensor, interface: nn.Module | None, plan: torch.Tensor | None) -> torch.Tensor:
-    """`queries` (B, L, H) plus the interface's embedding of `plan`; unchanged when either is missing."""
-    if interface is None or plan is None:
+    """`queries` (B, L, H) plus the interface's embedding of `plan`; unchanged when either is missing.
+
+    AFFO-55: only route A's own `PlanInterface` is applied here; the FiLM and map-token interfaces of S2-2 have their
+    own hook (rc365_injection.py), and several routes can be loaded in one process (the open-loop job).
+    """
+    if not isinstance(interface, PlanInterface) or plan is None:
         return queries
     return queries + interface(plan).to(queries.dtype)
 

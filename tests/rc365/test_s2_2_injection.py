@@ -13,6 +13,7 @@ from affordance_vla.heads.rc365_injection import (
     image_tokens,
     modulate,
 )
+from affordance_vla.heads.rc365_plan_interface import attach_interface
 from affordance_vla.plan.rc365_plan import PLAN_DIM, PlanEvent, plan_vector
 from affordance_vla.plan.rc365_plan_map import GRID, cell_centres, plan_map_grids
 from affordance_vla.sim.rc365_plan_draw import DRAWN_CAMERAS, load_cameras, project
@@ -96,6 +97,14 @@ class TinyOFT(torch.nn.Module):
         return self.forward(examples)
 
 
+_PRISTINE = {name: TinyOFT.__dict__[name] for name in ("_gather_action_token_embeddings", "forward", "predict_action")}
+
+
+def fresh_oft():
+    """A new class with the original entry points: the hooks patch the class, so each case needs its own."""
+    return type("FreshOFT", (TinyOFT,), {**_PRISTINE, "_injection_hooked": False, "_plan_hooked": False})
+
+
 @pytest.mark.parametrize("mode,key,value", [("F", "plan", np.ones(PLAN_DIM, np.float32)),
                                             ("M", "plan_map", np.ones((2, GRID * GRID), np.float32))])
 def test_attached_model_matches_the_base_until_the_interface_is_trained(mode, key, value):
@@ -127,3 +136,27 @@ def test_plan_map_peaks_at_the_projected_contact_and_is_zero_without_a_plan():
         nearest = np.argmin(((cell_centres() - [u, v]) ** 2).sum(axis=1))
         assert np.argmax(maps[view]) == nearest
     assert not plan_map_grids(np.zeros(PLAN_DIM, np.float32), gripper, cameras).any()
+
+
+def build_routed(cls, mode):
+    torch.manual_seed(0)
+    model = cls()
+    if mode == "A":
+        attach_interface(model, HIDDEN)
+    else:
+        attach_injection(model, mode, HIDDEN, {"topk": 2})
+    torch.manual_seed(1)
+    for parameter in model.plan_interface.parameters():
+        parameter.data.normal_(0, 0.1)
+    return model
+
+
+@pytest.mark.parametrize("order", ["AFM", "MFA", "FAM"])
+def test_routes_loaded_in_one_process_give_the_output_they_give_alone(order):
+    examples = [{"plan": np.ones(PLAN_DIM, np.float32), "plan_map": np.ones((2, GRID * GRID), np.float32)}] * 2
+    alone = {mode: build_routed(fresh_oft(), mode)(examples).detach() for mode in "AFM"}
+    shared = fresh_oft()
+    models = {mode: build_routed(shared, mode) for mode in order}  # every hook is on the class before the first call
+    for mode in order:
+        assert torch.allclose(models[mode](examples), alone[mode]), mode
+        assert torch.allclose(models[mode].predict_action(examples), alone[mode]), mode
