@@ -13,8 +13,16 @@ LAYERS = {
     "grid": ("score", "dir", "appr", "cdepth", "offset", "conf"),
     "dense": ("score", "dir", "appr", "cdepth", "offset", "conf"),
 }
-NAME = {"point": "contact point", "dir": "closing line", "appr": "approach", "visible": "target in view", "conf": "confidence",
-        "score": "score", "cdepth": "contact depth", "offset": "offset in cell"}
+NAME = {
+    "point": "contact point",
+    "dir": "closing line",
+    "appr": "approach",
+    "visible": "target in view",
+    "conf": "confidence",
+    "score": "score",
+    "cdepth": "contact depth",
+    "offset": "offset in cell",
+}
 
 
 def _series(history: list[dict], key: str) -> np.ndarray:
@@ -37,7 +45,9 @@ def curves_figure(b: Bundle):
                 h = b.history(head, seed)
                 for kind, ls in (("train", "--"), ("val", "-")):
                     y = _series(h, f"{kind}_{layer}")
-                    ax.plot(np.arange(len(y)), y, ls, color=HEAD_COLOR[head], lw=1.0, alpha=0.8 if kind == "val" else 0.5)
+                    ax.plot(
+                        np.arange(len(y)), y, ls, color=HEAD_COLOR[head], lw=1.0, alpha=0.8 if kind == "val" else 0.5
+                    )
                 ax.axvline(best[(head, seed)], color=MUTE, lw=0.6, alpha=0.5)
             ax.set_title(NAME[layer], fontsize=9, loc="left")
             ax.tick_params(labelsize=7)
@@ -45,8 +55,15 @@ def curves_figure(b: Bundle):
             if i == len(HEADS) - 1:
                 ax.set_xlabel("epoch", fontsize=8)
         axes[i, 0].set_ylabel(HEAD_LABEL[head], color=HEAD_COLOR[head], fontweight="bold", fontsize=10)
-    fig.text(0.075, 0.97, "solid = validation loss (99 frames), dashed = training loss (654 frames, dropout on), one line per seed; "
-             "grey verticals = the epoch kept for each seed", fontsize=8.5, color=INK, va="center")
+    fig.text(
+        0.075,
+        0.97,
+        "solid = validation loss (99 frames), dashed = training loss (654 frames, dropout on), one line per seed; "
+        "grey verticals = the epoch kept for each seed",
+        fontsize=8.5,
+        color=INK,
+        va="center",
+    )
     return fig
 
 

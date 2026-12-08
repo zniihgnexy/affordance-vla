@@ -12,12 +12,30 @@ from affordance_vla.viz import draw
 from affordance_vla.viz.bundle import Frame
 from affordance_vla.viz.style import INK, MUTE, PAPER, SUPERVISION, bare
 
-FIELDS = ("score", "contact position\n(offset, depth)", "closing line", "approach", "confidence", "instruction\nselection")
+FIELDS = (
+    "score",
+    "contact position\n(offset, depth)",
+    "closing line",
+    "approach",
+    "confidence",
+    "instruction\nselection",
+)
 # per cell class: which fields it supervises (2 = positive label, 1 = trained as a negative, 0 = not supervised)
-MATRIX = {"demo": (2, 2, 2, 2, 2, 2), "template": (2, 2, 0, 0, 2, 1), "background": (1, 0, 0, 0, 0, 1),
-          "left_out": (0, 0, 0, 0, 0, 0), "ignore": (0, 0, 0, 0, 0, 0)}
+MATRIX = {
+    "demo": (2, 2, 2, 2, 2, 2),
+    "template": (2, 2, 0, 0, 2, 1),
+    "background": (1, 0, 0, 0, 0, 1),
+    "left_out": (0, 0, 0, 0, 0, 0),
+    "ignore": (0, 0, 0, 0, 0, 0),
+}
 CLASSES = tuple(SUPERVISION)
-SHORT = {"demo": "demonstrated", "template": "template", "background": "background", "left_out": "left out", "ignore": "IGNORE"}
+SHORT = {
+    "demo": "demo target",
+    "template": "template",
+    "background": "background",
+    "left_out": "left out",
+    "ignore": "IGNORE",
+}
 
 
 def cell_classes(frame: Frame) -> np.ndarray:
@@ -60,12 +78,27 @@ def supervision_figure(frame: Frame):
     colour = {2: "#1f9d6b", 1: "#9db8cf", 0: "#ece8e0"}
     for i, name in enumerate(rows):
         axm.barh(i, 1.05, left=-1.15, height=0.8, color=SUPERVISION[name][0], alpha=0.85)
-        axm.text(-0.62, i, SHORT[name], ha="center", va="center", fontsize=7.6, fontweight="bold",
-                 color="white" if name != "background" else INK)
+        axm.text(
+            -0.62,
+            i,
+            SHORT[name],
+            ha="center",
+            va="center",
+            fontsize=7.2,
+            fontweight="bold",
+            color="white" if name != "background" else INK,
+        )
         for j, state in enumerate(MATRIX[name]):
             axm.add_patch(plt.Rectangle((j, i - 0.4), 0.92, 0.8, color=colour[state]))
-            axm.text(j + 0.46, i, {2: "label", 1: "negative", 0: "-"}[state], ha="center", va="center", fontsize=7.5,
-                     color="white" if state == 2 else INK)
+            axm.text(
+                j + 0.46,
+                i,
+                {2: "label", 1: "negative", 0: "-"}[state],
+                ha="center",
+                va="center",
+                fontsize=7.5,
+                color="white" if state == 2 else INK,
+            )
     axm.set_xlim(-1.2, len(FIELDS))
     axm.set_ylim(len(rows) - 0.4, -0.9)
     axm.set_xticks([])
@@ -76,11 +109,23 @@ def supervision_figure(frame: Frame):
     axm.set_title("What each kind of cell supervises", loc="left", fontsize=9)
     handles = [Patch(color=SUPERVISION[n][0], label=SUPERVISION[n][1]) for n in CLASSES]
     fig.legend(handles=handles, loc="lower left", ncol=2, frameon=False, fontsize=8, bbox_to_anchor=(0.01, 0.0))
-    fig.text(0.62, 0.02, "green marker = demonstrated record, yellow = template records, drawn by the module's overlay code",
-             fontsize=7.5, color=MUTE)
+    fig.text(
+        0.62,
+        0.02,
+        "green marker = demonstrated record, yellow = template records, drawn by the module's overlay code",
+        fontsize=7.5,
+        color=MUTE,
+    )
     n = {name: int((cls == i).sum()) for i, name in enumerate(CLASSES)}
-    fig.suptitle(f"{frame.meta['sample']}  ·  \"{frame.lang}\"  ·  cells of the 16x16 grid, both views: "
-                 + ", ".join(f"{k} {v}" for k, v in n.items()), x=0.01, ha="left", y=0.99, fontsize=9.5,
-                 fontweight="bold", color=INK)
+    fig.suptitle(
+        f'{frame.meta["sample"]}  ·  "{frame.lang}"  ·  cells of the 16x16 grid, both views: '
+        + ", ".join(f"{k} {v}" for k, v in n.items()),
+        x=0.01,
+        ha="left",
+        y=0.99,
+        fontsize=9.5,
+        fontweight="bold",
+        color=INK,
+    )
     fig.patch.set_facecolor(PAPER)
     return fig

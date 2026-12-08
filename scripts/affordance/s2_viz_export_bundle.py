@@ -6,7 +6,8 @@ snapshots (all read only) and writes `<repo>/<bundle>/` (see `configs/affordance
 `samples/<id>/` (two RGB images, cameras, depth, labels on the dense and grid cells, the three heads' raw outputs of all
 seeds, a PCA picture of the frozen features, the targets), `tables/`, `curves/`, `q7/`. No GPU, no simulator.
 
-  source envs/server/project_env.sh; python scripts/affordance/s2_viz_export_bundle.py --config configs/affordance/s2_viz.yaml
+  source envs/server/project_env.sh
+  python scripts/affordance/s2_viz_export_bundle.py --config configs/affordance/s2_viz.yaml
 """
 
 from __future__ import annotations
@@ -28,9 +29,34 @@ from affordance_vla.viz.selection import failure_type, select_samples
 REPO = Path(__file__).resolve().parents[2]
 HEADS = ("regression", "grid", "dense")
 CAMS = ("robot0_agentview_left", "robot0_agentview_right")
-KEEP_COLS = ["head", "seed", "sample", "frame", "split", "part", "task", "frame_kind", "kind", "source", "named",
-             "decoded", "found", "contact_m", "closing_deg", "approach_deg", "conf", "pixel_px", "depth_along_ray_m",
-             "views_on_target", "named_found", "named_top", "named_top_hit", "n_candidates", "n_targets", "chance_top"]
+KEEP_COLS = [
+    "head",
+    "seed",
+    "sample",
+    "frame",
+    "split",
+    "part",
+    "task",
+    "frame_kind",
+    "kind",
+    "source",
+    "named",
+    "decoded",
+    "found",
+    "contact_m",
+    "closing_deg",
+    "approach_deg",
+    "conf",
+    "pixel_px",
+    "depth_along_ray_m",
+    "views_on_target",
+    "named_found",
+    "named_top",
+    "named_top_hit",
+    "n_candidates",
+    "n_targets",
+    "chance_top",
+]
 
 
 def pca_image(feats: np.ndarray, grid: int) -> np.ndarray:
@@ -60,7 +86,9 @@ def export_sample(root: Path, cache: dict, i: int, out: Path, seeds: list[int], 
     for (h, s), preds in cache["preds"].items():
         np.savez_compressed(out / f"preds_{h}_s{s}.npz", **{k: v[i] for k, v in preds.items()})
     shutil.copy(d / "targets.json", out / "targets.json")
-    meta = {k: f.get(k) for k in ("sample", "frame", "task", "split", "part", "kind", "lang", "frame_step", "event_step")}
+    meta = {
+        k: f.get(k) for k in ("sample", "frame", "task", "split", "part", "kind", "lang", "frame_step", "event_step")
+    }
     meta |= {"lang": json.loads((d / "targets.json").read_text())["frame"].get("lang"), "head_params": head_params}
     (out / "meta.json").write_text(json.dumps(meta, indent=1, default=str))
 
@@ -79,12 +107,24 @@ def export_q7(cfg: dict, w: Path, out: Path) -> None:
         pick.append(int(rng.choice(idx)))
     pick = sorted(pick)[: cfg["q7_snapshots"]]
     out.mkdir(parents=True, exist_ok=True)
-    cols = {k: z[k][pick] for k in ("images", "chunk", "gripper", "plan_demo", "plan", "contact", "label_change", "mask")}
+    cols = {
+        k: z[k][pick] for k in ("images", "chunk", "gripper", "plan_demo", "plan", "contact", "label_change", "mask")
+    }
     np.savez_compressed(out / "snapshots.npz", pred=pred["pred"][pick], variants=pred["variants"], **cols)
     summ = json.loads((src / "q7_summary.json").read_text())
-    (out / "meta.json").write_text(json.dumps({"snapshots": [meta["snapshots"][k] for k in pick], "pick": pick,
-                                               "ckpt": cfg["q7_ckpt"], "edits": meta["edits"],
-                                               "commit": meta["commit"]}, indent=1, default=str))
+    (out / "meta.json").write_text(
+        json.dumps(
+            {
+                "snapshots": [meta["snapshots"][k] for k in pick],
+                "pick": pick,
+                "ckpt": cfg["q7_ckpt"],
+                "edits": meta["edits"],
+                "commit": meta["commit"],
+            },
+            indent=1,
+            default=str,
+        )
+    )
     (out / "q7_summary.json").write_text(json.dumps(summ, default=str))
     shutil.copy(src / "q7_tables.md", out / "q7_tables.md")
 
@@ -101,21 +141,33 @@ def main() -> None:
     frames = json.loads((c / "frames.json").read_text())
     rec = json.loads((root / "train_record.json").read_text())
     seeds = sorted({r["seed"] for r in rec["runs"]})
-    cache = {"frames": frames, "cams": dict(np.load(c / "cameras.npz")),
-             "labels": {g: dict(np.load(c / f"labels_{g}.npz")) for g in ("dense", "grid")},
-             "preds": {(h, s): dict(np.load(root / "preds" / f"{h}_s{s}.npz")) for h in HEADS for s in seeds}}
+    cache = {
+        "frames": frames,
+        "cams": dict(np.load(c / "cameras.npz")),
+        "labels": {g: dict(np.load(c / f"labels_{g}.npz")) for g in ("dense", "grid")},
+        "preds": {(h, s): dict(np.load(root / "preds" / f"{h}_s{s}.npz")) for h in HEADS for s in seeds},
+    }
     tr = pd.read_csv(root / "eval" / "target_rows.csv")
     fr = pd.read_csv(root / "eval" / "frame_rows.csv")
     keys = ["head", "seed", "sample", "frame"]
-    rows = tr.merge(fr[keys + ["named_found", "named_top", "named_top_hit", "n_candidates", "n_targets", "chance_top"]],
-                    on=keys, how="left")
+    rows = tr.merge(
+        fr[keys + ["named_found", "named_top", "named_top_hit", "n_candidates", "n_targets", "chance_top"]],
+        on=keys,
+        how="left",
+    )
     rows = rows[rows["frame"] == cfg["frame"]][KEEP_COLS]
     picks = select_samples(rows, cfg)
     out.mkdir(parents=True, exist_ok=True)
     params = {r["head"]: r["params"] for r in rec["runs"]}
-    index = {"samples": [], "config": cfg, "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO,
-             capture_output=True, text=True).stdout.strip(), "source": {"heads_run": cfg["heads_run"],
-             "train_commit": rec["commit"], "seeds": seeds}, "head_params": params}
+    index = {
+        "samples": [],
+        "config": cfg,
+        "commit": subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True
+        ).stdout.strip(),
+        "source": {"heads_run": cfg["heads_run"], "train_commit": rec["commit"], "seeds": seeds},
+        "head_params": params,
+    }
     lookup = {(f["sample"], f["frame"]): k for k, f in enumerate(frames)}
     for p in picks:
         i = lookup[(p["sample"], cfg["frame"])]

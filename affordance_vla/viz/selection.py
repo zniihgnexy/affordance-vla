@@ -33,8 +33,14 @@ def failure_type(r: dict) -> str:
 
 
 def pool_of(rows: pd.DataFrame, cfg: dict) -> pd.DataFrame:
-    p = rows[(rows["head"] == "dense") & (rows["seed"] == cfg["seed"]) & (rows["split"] == cfg["split"])
-             & (rows["named"] == 1) & (rows["source"] == "demo") & (rows["views_on_target"] == 2)]
+    p = rows[
+        (rows["head"] == "dense")
+        & (rows["seed"] == cfg["seed"])
+        & (rows["split"] == cfg["split"])
+        & (rows["named"] == 1)
+        & (rows["source"] == "demo")
+        & (rows["views_on_target"] == 2)
+    ]
     p = p.assign(type=[type_of(k) for k in p["kind"]], failure=[failure_type(r) for r in p.to_dict("records")])
     return p.sort_values("sample").reset_index(drop=True)
 
@@ -51,18 +57,29 @@ def select_samples(rows: pd.DataFrame, cfg: dict) -> list[dict]:
                     p["roles"].append(role)
             return
         seen.add(r["sample"])
-        picks.append({"sample": r["sample"], "roles": [role], "type": r["type"], "kind": r["kind"], "task": r["task"],
-                      "failure": r["failure"], "contact_m": None if pd.isna(r["contact_m"]) else float(r["contact_m"]),
-                      "along_ray_m": None if pd.isna(r["depth_along_ray_m"]) else float(r["depth_along_ray_m"]),
-                      "pixel_px": None if pd.isna(r["pixel_px"]) else float(r["pixel_px"])})
+        picks.append(
+            {
+                "sample": r["sample"],
+                "roles": [role],
+                "type": r["type"],
+                "kind": r["kind"],
+                "task": r["task"],
+                "failure": r["failure"],
+                "contact_m": None if pd.isna(r["contact_m"]) else float(r["contact_m"]),
+                "along_ray_m": None if pd.isna(r["depth_along_ray_m"]) else float(r["depth_along_ray_m"]),
+                "pixel_px": None if pd.isna(r["pixel_px"]) else float(r["pixel_px"]),
+            }
+        )
 
     for t in cfg["types"]:
         cand = pool[(pool["type"] == t) & pool["decoded"].astype(bool)]
         if len(cand):
             add(cand.iloc[0], f"type:{t}")
     rng = np.random.default_rng(cfg["gallery"]["rng_seed"])
-    for name, mask, n in (("hit", pool["failure"] == "hit", cfg["gallery"]["hits"]),
-                          ("fail", pool["failure"] != "hit", cfg["gallery"]["fails"])):
+    for name, mask, n in (
+        ("hit", pool["failure"] == "hit", cfg["gallery"]["hits"]),
+        ("fail", pool["failure"] != "hit", cfg["gallery"]["fails"]),
+    ):
         sub = pool[mask]
         for k in rng.choice(len(sub), size=min(n, len(sub)), replace=False):
             add(sub.iloc[int(k)], f"gallery:{name}")

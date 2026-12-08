@@ -23,18 +23,36 @@ SUPERVISION = {  # what a cell of the label map is for the loss (figure 2)
 }
 LAYERS = ("score", "closing", "approach", "contact_depth", "confidence", "instruction")
 LAYER_TITLE = {
-    "score": "Score", "closing": "Closing line", "approach": "Approach", "contact_depth": "Contact depth",
-    "confidence": "Confidence", "instruction": "Instruction",
+    "score": "Score",
+    "closing": "Closing line",
+    "approach": "Approach",
+    "contact_depth": "Contact depth",
+    "confidence": "Confidence",
+    "instruction": "Instruction",
 }
 
 
 def setup() -> None:
-    plt.rcParams.update({
-        "figure.facecolor": PAPER, "axes.facecolor": PAPER, "savefig.facecolor": PAPER, "text.color": INK,
-        "axes.labelcolor": INK, "axes.edgecolor": MUTE, "xtick.color": MUTE, "ytick.color": MUTE,
-        "font.family": "DejaVu Sans", "font.size": 9, "axes.titlesize": 9.5, "axes.titleweight": "bold",
-        "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 110, "savefig.dpi": 160,
-    })
+    plt.rcParams.update(
+        {
+            "figure.facecolor": PAPER,
+            "axes.facecolor": PAPER,
+            "savefig.facecolor": PAPER,
+            "text.color": INK,
+            "axes.labelcolor": INK,
+            "axes.edgecolor": MUTE,
+            "xtick.color": MUTE,
+            "ytick.color": MUTE,
+            "font.family": "DejaVu Sans",
+            "font.size": 9,
+            "axes.titlesize": 9.5,
+            "axes.titleweight": "bold",
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "figure.dpi": 110,
+            "savefig.dpi": 160,
+        }
+    )
 
 
 def save(fig, path: Path | str, close: bool = True) -> Path:

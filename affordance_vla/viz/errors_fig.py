@@ -16,10 +16,22 @@ from affordance_vla.viz.style import HEAD_COLOR, HEAD_LABEL, INK, MUTE, TRUTH
 
 GRID_CM = np.linspace(0, 15, 301)
 LINES_CM = (1, 2, 3)
-PANELS = (("all targets", None), ("drawer handles", "drawer_handle"), ("door handles", "door_handle"),
-          ("knobs", "knob"), ("objects", "object"), ("faucet handles", "faucet_handle"))
+PANELS = (
+    ("all targets", None),
+    ("drawer handles", "drawer_handle"),
+    ("door handles", "door_handle"),
+    ("knobs", "knob"),
+    ("objects", "object"),
+    ("faucet handles", "faucet_handle"),
+)
 FAIL_ORDER = ("hit", "position off", "depth wrong", "wrong target", "target missed")
-FAIL_COLOR = {"hit": TRUTH, "position off": "#e0a82e", "depth wrong": "#d6432f", "wrong target": "#5668a8", "target missed": "#8d8d8d"}
+FAIL_COLOR = {
+    "hit": TRUTH,
+    "position off": "#e0a82e",
+    "depth wrong": "#d6432f",
+    "wrong target": "#5668a8",
+    "target missed": "#8d8d8d",
+}
 
 
 def split_rows(rows: pd.DataFrame, kind: str | None) -> pd.DataFrame:
@@ -61,9 +73,17 @@ def cdf_figure(rows: pd.DataFrame):
     for ax in axes[:, 0]:
         ax.set_ylabel("share of targets within the error")
     axes[0, 0].legend(frameon=False, fontsize=8, loc="upper left")
-    fig.suptitle("Contact-point error, unseen kitchens and instances (faucet: unseen kitchens); dotted lines at 1, 2, 3 cm; thin = seeds, "
-                 "thick = mean.\nEvery target counts; a candidate is matched to a target only within 10 cm, so a curve ends at the share "
-                 "of targets that got any candidate within 10 cm", x=0.06, ha="left", fontsize=9.5, color=INK)
+    fig.suptitle(
+        "Contact-point error, unseen kitchens and instances (faucet: unseen kitchens); dotted lines at 1, 2, 3 cm; "
+        "thin = seeds, "
+        "thick = mean.\nEvery target counts; a candidate is matched to a target only within 10 cm, "
+        "so a curve ends at the share "
+        "of targets that got any candidate within 10 cm",
+        x=0.06,
+        ha="left",
+        fontsize=9.5,
+        color=INK,
+    )
     return fig
 
 
@@ -75,13 +95,17 @@ def category_figure(rows: pd.DataFrame, top: int = 10):
     w = 0.26
     for k, head in enumerate(HEADS):
         h = sub[sub["head"] == head]
-        vals = [100 * (h[h["kind"] == c].groupby("seed")["found"].apply(lambda s: s.fillna(0).mean())).mean() for c in cats]
+        vals = [
+            100 * (h[h["kind"] == c].groupby("seed")["found"].apply(lambda s: s.fillna(0).mean())).mean() for c in cats
+        ]
         ax.bar(np.arange(len(cats)) + (k - 1) * w, vals, w, color=HEAD_COLOR[head], label=HEAD_LABEL[head])
     ax.set_xticks(np.arange(len(cats)))
     ax.set_xticklabels([f"{c.split(':')[1]}\n(n={cat[c]})" for c in cats], fontsize=8)
     ax.set_ylabel("3 cm hit rate (%)")
     ax.legend(frameon=False, fontsize=8)
-    ax.set_title(f"Objects: the {top} most frequent categories in the test split, mean of 3 seeds", loc="left", fontsize=9.5)
+    ax.set_title(
+        f"Objects: the {top} most frequent categories in the test split, mean of 3 seeds", loc="left", fontsize=9.5
+    )
     ax.grid(axis="y", alpha=0.2)
     return fig
 
@@ -137,23 +161,40 @@ def gallery_figure(b: Bundle, seed: int = 0):
                 near = int(np.argmin([np.linalg.norm(x.point - g.point) for x in cands]))
                 for k, color in ((near, "#e0a82e"), (top, HEAD_COLOR["dense"])):
                     x = cands[k]
-                    draw.draw_candidate(ax, f.cameras[v], x.point, x.closing, x.approach, color, f"{x.confidence:.2f}",
-                                        marker_size=44)
+                    draw.draw_candidate(
+                        ax, f.cameras[v], x.point, x.closing, x.approach, color, f"{x.confidence:.2f}", marker_size=44
+                    )
             ax.set_xlim(uv[0] - CROP_PX, uv[0] + CROP_PX)
             ax.set_ylim(uv[1] + CROP_PX, uv[1] - CROP_PX)
             info = f.role
-            err = "no candidate within 10 cm" if info["contact_m"] is None else (
-                f"{100 * info['contact_m']:.1f} cm (along ray {100 * abs(info['along_ray_m']):.1f}, "
-                f"px {info['pixel_px']:.1f})")
-            ax.set_title(f"{info['failure']}\n{err}\n{info['sample'].replace('target_', '')}", fontsize=7.6, loc="left",
-                         color=INK, linespacing=1.25)
+            err = (
+                "no candidate within 10 cm"
+                if info["contact_m"] is None
+                else (
+                    f"{100 * info['contact_m']:.1f} cm (along ray {100 * abs(info['along_ray_m']):.1f}, "
+                    f"px {info['pixel_px']:.1f})"
+                )
+            )
+            ax.set_title(
+                f"{info['failure']}\n{err}\n{info['sample'].replace('target_', '')}",
+                fontsize=7.6,
+                loc="left",
+                color=INK,
+                linespacing=1.25,
+            )
             ax.axis("on")
             ax.set_xticks([])
             ax.set_yticks([])
             for s in ax.spines.values():
                 s.set_color(FAIL_COLOR[info["failure"]])
                 s.set_linewidth(2.4)
-    fig.suptitle("Dense head, seed 0, zoom on the true contact: top row hits (within 3 cm), bottom row misses.\n"
-                 "green = truth, red = the candidate the instruction picks, amber = the candidate nearest to the truth "
-                 "(numbers: confidence)", x=0.02, ha="left", fontsize=9, color=INK)
+    fig.suptitle(
+        "Dense head, seed 0, zoom on the true contact: top row hits (within 3 cm), bottom row misses.\n"
+        "green = truth, red = the candidate the instruction picks, amber = the candidate nearest to the truth "
+        "(numbers: confidence)",
+        x=0.02,
+        ha="left",
+        fontsize=9,
+        color=INK,
+    )
     return fig

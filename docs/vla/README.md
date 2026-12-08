@@ -263,3 +263,4 @@
   2. `bash scripts/report/download_vla_report_images.sh`，下载官方图片；
   3. `bash scripts/data/download_libero_demo.sh`，下载约 664MB 的任务文件和它的 BDDL，存到本仓库的 `data/libero/` 下（不进 git）。
 - 对应代码：`affordance_vla/sim/libero_io.py`（读取 LIBERO 文件）、`affordance_vla/plan/caw_labels.py`（从末端路径和夹爪指令生成 CAW 标签，检查动作积分）、`report/vla_report_helpers.py`（表格和图）。
+29. [affordance 模块 S2 可视化（2026-12-08，AFFO-57）](2026-12-08_VLA_branch_affordance模块_S2可视化.md)：阶段 2 训练内容和结果的图（总览、监督信号、逐层对比、3D、误差 CDF 和失败类型、训练曲线、注入路线、编辑效果）和可复用 notebook；只读 4.3 MB 的数据包，Mac 上约 20 秒重跑，不需要 NAS。S2-2 尚未交付，编辑效果用 S1-2 的 R2 输出，换数据包即可加上 S2-2。只用 CPU。分支 `agent/vla-engineer/affo-57`。

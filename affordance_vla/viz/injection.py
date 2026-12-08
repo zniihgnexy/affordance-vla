@@ -22,13 +22,34 @@ V_DEMO, V_REAL, V_CTRL0, V_CTRL1 = 0, 1, 2, 3  # the prediction variants of the 
 
 def _box(ax, x, y, w, h, text, color="#ffffff", ec=MUTE, fs=8.2, bold=False, lw=1.0, tc=INK):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.01,rounding_size=0.012", fc=color, ec=ec, lw=lw))
-    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, fontweight="bold" if bold else None,
-            color=tc, linespacing=1.2)
+    ax.text(
+        x + w / 2,
+        y + h / 2,
+        text,
+        ha="center",
+        va="center",
+        fontsize=fs,
+        fontweight="bold" if bold else None,
+        color=tc,
+        linespacing=1.2,
+    )
 
 
 def _arrow(ax, p, q, color=MUTE, lw=1.4, style="-|>", rad=0.0, ls="-"):
-    ax.add_patch(FancyArrowPatch(p, q, arrowstyle=style, mutation_scale=11, color=color, lw=lw, ls=ls,
-                                 connectionstyle=f"arc3,rad={rad}", shrinkA=0, shrinkB=0))
+    ax.add_patch(
+        FancyArrowPatch(
+            p,
+            q,
+            arrowstyle=style,
+            mutation_scale=11,
+            color=color,
+            lw=lw,
+            ls=ls,
+            connectionstyle=f"arc3,rad={rad}",
+            shrinkA=0,
+            shrinkB=0,
+        )
+    )
 
 
 def routes_figure():
@@ -39,48 +60,166 @@ def routes_figure():
     ax.axis("off")
     ytok = 0.46
     _box(ax, 0.02, ytok, 0.13, 0.18, "3 camera images\n+ instruction", "#ffffff", fs=8.5)
-    _box(ax, 0.19, ytok, 0.19, 0.18, "Qwen3-VL-4B\nvision tower + language\nmodel (LoRA adapters)", FROZEN, fs=8.2, bold=True)
-    _box(ax, 0.43, ytok, 0.18, 0.18, "hidden states of the\n16 action tokens\n[B, 16, H]", "#ffffff", fs=8.5, bold=True, lw=1.8)
+    _box(
+        ax,
+        0.19,
+        ytok,
+        0.19,
+        0.18,
+        "Qwen3-VL-4B\nvision tower + language\nmodel (LoRA adapters)",
+        FROZEN,
+        fs=8.2,
+        bold=True,
+    )
+    _box(
+        ax,
+        0.43,
+        ytok,
+        0.18,
+        0.18,
+        "hidden states of the\n16 action tokens\n[B, 16, H]",
+        "#ffffff",
+        fs=8.5,
+        bold=True,
+        lw=1.8,
+    )
     _box(ax, 0.68, ytok, 0.12, 0.18, "MLP action head", TRAINED, fs=8.5, bold=True)
     _box(ax, 0.86, ytok, 0.12, 0.18, "action chunk\n16 steps x 12", "#ffffff", fs=8.5)
     for a_, b_ in ((0.15, 0.19), (0.38, 0.43), (0.61, 0.68), (0.80, 0.86)):
         _arrow(ax, (a_, ytok + 0.09), (b_, ytok + 0.09))
-    _box(ax, 0.26, 0.9, 0.46, 0.085, "record or plan: 21 numbers in the base frame (contact, approach, closing line, motion, kind)",
-         "#fff3d6", ec="#c9a227", fs=8.2)
+    _box(
+        ax,
+        0.26,
+        0.9,
+        0.46,
+        0.085,
+        "record or plan: 21 numbers in the base frame (contact, approach, closing line, motion, kind)",
+        "#fff3d6",
+        ec="#c9a227",
+        fs=8.2,
+    )
     # D: the plan drawn on the images
-    _box(ax, 0.02, 0.72, 0.17, 0.13, "D  draw\nthe plan as a marker on the\ninput images", "#ffffff", ec=ROUTE_COLOR["D"], fs=7.9, lw=1.8, tc=ROUTE_COLOR["D"])
+    _box(
+        ax,
+        0.02,
+        0.72,
+        0.17,
+        0.13,
+        "D  draw\nthe plan as a marker on the\ninput images",
+        "#ffffff",
+        ec=ROUTE_COLOR["D"],
+        fs=7.9,
+        lw=1.8,
+        tc=ROUTE_COLOR["D"],
+    )
     _arrow(ax, (0.26, 0.93), (0.19, 0.80), ROUTE_COLOR["D"], 1.8)
     _arrow(ax, (0.085, 0.72), (0.085, ytok + 0.18), ROUTE_COLOR["D"], 1.8)
     ax.text(0.10, 0.675, "changes pixels,\nbefore the vision tower", fontsize=7.2, color=ROUTE_COLOR["D"], va="center")
     # A and F: on the 16 action-token states
-    _box(ax, 0.44, 0.72, 0.075, 0.1, "A  add\nMLP(plan)", "#ffffff", ec=ROUTE_COLOR["A"], fs=7.9, lw=1.8, tc=ROUTE_COLOR["A"])
-    _box(ax, 0.535, 0.72, 0.1, 0.1, "F  FiLM\n(1+\u03b3)\u00b7h + \u03b2", "#ffffff", ec=ROUTE_COLOR["F"], fs=7.9, lw=1.8, tc=ROUTE_COLOR["F"])
+    _box(
+        ax,
+        0.44,
+        0.72,
+        0.075,
+        0.1,
+        "A  add\nMLP(plan)",
+        "#ffffff",
+        ec=ROUTE_COLOR["A"],
+        fs=7.9,
+        lw=1.8,
+        tc=ROUTE_COLOR["A"],
+    )
+    _box(
+        ax,
+        0.535,
+        0.72,
+        0.1,
+        0.1,
+        "F  FiLM\n(1+\u03b3)\u00b7h + \u03b2",
+        "#ffffff",
+        ec=ROUTE_COLOR["F"],
+        fs=7.9,
+        lw=1.8,
+        tc=ROUTE_COLOR["F"],
+    )
     for x, c in ((0.4775, "A"), (0.585, "F")):
         _arrow(ax, (x, 0.9), (x, 0.82), ROUTE_COLOR[c], 1.6)
         _arrow(ax, (x, 0.72), (x - (0.4775 - 0.50 if c == "A" else 0.0), ytok + 0.18), ROUTE_COLOR[c], 1.8)
-    ax.text(0.655, 0.77, "A: one vector per sample added to every token;\nF: a scale and a shift per channel.\nBoth from the plan; the last layer starts at\n"
-            "zero, so the model starts as the base model", fontsize=7.2, color=MUTE, va="center")
+    ax.text(
+        0.655,
+        0.77,
+        "A: one vector per sample added to every token;\nF: a scale and a shift per channel.\n"
+        "Both from the plan; the last layer starts at\n"
+        "zero, so the model starts as the base model",
+        fontsize=7.2,
+        color=MUTE,
+        va="center",
+    )
     # M: map tokens
-    _box(ax, 0.29, 0.14, 0.19, 0.2, "M  map token\nplan -> Gaussian maps on the 8x8\nvisual-token grid of each view\n-> top-4 tokens per view", "#ffffff", ec=ROUTE_COLOR["M"], fs=7.7, lw=1.8, tc=ROUTE_COLOR["M"])
-    _box(ax, 0.54, 0.14, 0.19, 0.2, "cross-attention from the\n16 action tokens to the\nchosen tokens\n(output layer starts at zero)", "#ffffff", ec=ROUTE_COLOR["M"], fs=7.7, lw=1.8, tc=ROUTE_COLOR["M"])
+    _box(
+        ax,
+        0.29,
+        0.14,
+        0.19,
+        0.2,
+        "M  map token\nplan -> Gaussian maps on the 8x8\nvisual-token grid of each view\n-> top-4 tokens per view",
+        "#ffffff",
+        ec=ROUTE_COLOR["M"],
+        fs=7.7,
+        lw=1.8,
+        tc=ROUTE_COLOR["M"],
+    )
+    _box(
+        ax,
+        0.54,
+        0.14,
+        0.19,
+        0.2,
+        "cross-attention from the\n16 action tokens to the\nchosen tokens\n(output layer starts at zero)",
+        "#ffffff",
+        ec=ROUTE_COLOR["M"],
+        fs=7.7,
+        lw=1.8,
+        tc=ROUTE_COLOR["M"],
+    )
     _arrow(ax, (0.405, 0.9), (0.405, 0.34), ROUTE_COLOR["M"], 1.5, ls="--")
     _arrow(ax, (0.27, ytok), (0.33, 0.34), ROUTE_COLOR["M"], 1.5)
-    ax.text(0.255, 0.40, "last-layer\nvisual-token states", ha="right", va="center", fontsize=7.2, color=ROUTE_COLOR["M"])
+    ax.text(
+        0.255, 0.40, "last-layer\nvisual-token states", ha="right", va="center", fontsize=7.2, color=ROUTE_COLOR["M"]
+    )
     _arrow(ax, (0.48, 0.24), (0.54, 0.24), ROUTE_COLOR["M"], 1.6)
     _arrow(ax, (0.60, 0.34), (0.55, ytok), ROUTE_COLOR["M"], 1.8)
-    ax.text(0.745, 0.24, "no plan vector reaches the model:\nonly the map path is measured", fontsize=7.2, color=ROUTE_COLOR["M"], va="center")
-    ax.text(0.02, 0.02, "A, F and M change the 16 action-token states where the head reads them (last layer); D changes the pixels. "
-            "Sources: affordance_vla/heads/rc365_plan_interface.py (A), rc365_injection.py (F, M); D = the plan drawn by the AFFO-20 projection code.",
-            fontsize=7.4, color=MUTE, va="bottom")
+    ax.text(
+        0.745,
+        0.24,
+        "no plan vector reaches the model:\nonly the map path is measured",
+        fontsize=7.2,
+        color=ROUTE_COLOR["M"],
+        va="center",
+    )
+    ax.text(
+        0.02,
+        0.02,
+        "A, F and M change the 16 action-token states where the head reads them (last layer); D changes the pixels. "
+        "Sources: affordance_vla/heads/rc365_plan_interface.py (A), rc365_injection.py (F, M); "
+        "D = the plan drawn by the AFFO-20 projection code.",
+        fontsize=7.4,
+        color=MUTE,
+        va="bottom",
+    )
     return fig
 
 
 def chunk_path(start: np.ndarray, chunk: np.ndarray) -> np.ndarray:
-    """(17, 3) the gripper positions a normalised action chunk's translation asks for, from `start` (base frame, metres)."""
-    return np.asarray(start, float) + np.vstack([np.zeros(3), np.cumsum(np.asarray(chunk, float)[:, :3] * MOTION_SCALE_M, axis=0)])
+    """(17, 3) the gripper positions a normalised chunk's translation asks for, from `start` (base frame, metres)."""
+    return np.asarray(start, float) + np.vstack(
+        [np.zeros(3), np.cumsum(np.asarray(chunk, float)[:, :3] * MOTION_SCALE_M, axis=0)]
+    )
 
 
-def snapshot_gamma(pred: np.ndarray, label_change: np.ndarray, mask: np.ndarray, edit: int, after: int) -> tuple[float, float]:
+def snapshot_gamma(
+    pred: np.ndarray, label_change: np.ndarray, mask: np.ndarray, edit: int, after: int
+) -> tuple[float, float]:
     """(gamma, cosine) of one snapshot: the share of the intended change that the policy's change realises."""
     dp = (pred[after] - pred[V_DEMO])[mask[edit]]
     dl = label_change[edit][mask[edit]]
@@ -107,7 +246,7 @@ def _zoom(ax, seen: list, size: int, margin: float = 0.35, min_half: float = 22.
 
 def edit_effect_figure(q7: dict, cams: list[Camera], picks: list[int] | None = None, run_label: str = "R2 (S1-2)"):
     """Rows: snapshots; columns: view 0 / view 1 of the policy's images. In each: grey dotted = the demonstrated chunk,
-    blue = the policy given the demonstrated plan, red = the policy given the plan edited to another real target (dashed:
+    blue = the policy given the demonstrated plan, red = the policy given the plan edited to another target (dashed:
     what the edit should give), orange = the policy given a random-direction edit of the same size (the control)."""
     a, meta = q7["arrays"], q7["meta"]
     picks = picks if picks is not None else list(range(min(3, len(a["chunk"]))))
@@ -122,13 +261,24 @@ def edit_effect_figure(q7: dict, cams: list[Camera], picks: list[int] | None = N
             ax = axes[r, v]
             draw.show_image(ax, a["images"][k, v])
             cam, seen = cams[v], []
-            _plot(ax, cam, chunk_path(g0, a["chunk"][k]), seen, color="#e8e8e8", ls=":", lw=1.6, label="demonstrated chunk")
+            _plot(
+                ax,
+                cam,
+                chunk_path(g0, a["chunk"][k]),
+                seen,
+                color="#e8e8e8",
+                ls=":",
+                lw=1.6,
+                label="demonstrated chunk",
+            )
             for e, c in enumerate(a["contact"][k][1:]):
                 _plot(ax, cam, chunk_path(g0, pred[V_CTRL0 + e]), seen, color="#e8a13a", lw=1.4, alpha=0.95)
                 uv = project(cam, c[None])[0][0]
                 ax.scatter(*uv, marker="x", s=36, color="#e8a13a", zorder=6)
                 seen.append(uv[None])
-            _plot(ax, cam, chunk_path(g0, pred[V_DEMO]), seen, color="#6fa8ff", lw=2.0, label="policy, demonstrated plan")
+            _plot(
+                ax, cam, chunk_path(g0, pred[V_DEMO]), seen, color="#6fa8ff", lw=2.0, label="policy, demonstrated plan"
+            )
             _plot(ax, cam, label_path, seen, color="#ff5a4a", ls="--", lw=1.4, label="what the edit should give")
             _plot(ax, cam, chunk_path(g0, pred[V_REAL]), seen, color="#ff5a4a", lw=2.2, label="policy, edited plan")
             uv = project(cam, a["contact"][k, 0][None])[0][0]
@@ -138,33 +288,57 @@ def edit_effect_figure(q7: dict, cams: list[Camera], picks: list[int] | None = N
             seen += [uv[None], uv0[None]]
             _zoom(ax, seen, a["images"].shape[2])
         s = meta["snapshots"][k]
-        axes[r, 0].set_title(f"{s['task']}, episode {s['episode']}, step {s['step']}\nview {'LR'[0]}", loc="left", fontsize=8.2)
-        axes[r, 1].set_title(f"gamma {gam:.2f}, cosine {cos:.2f}  (controls: {cgam[0]:.2f}, {cgam[1]:.2f})\nview R",
-                             loc="left", fontsize=8.2)
+        axes[r, 0].set_title(
+            f"{s['task']}, episode {s['episode']}, step {s['step']}\nview {'LR'[0]}", loc="left", fontsize=8.2
+        )
+        axes[r, 1].set_title(
+            f"gamma {gam:.2f}, cosine {cos:.2f}  (controls: {cgam[0]:.2f}, {cgam[1]:.2f})\nview R",
+            loc="left",
+            fontsize=8.2,
+        )
     h, lab = axes[0, 0].get_legend_handles_labels()
     fig.legend(h, lab, loc="upper center", ncol=4, frameon=False, fontsize=7.6, bbox_to_anchor=(0.5, 1.005))
-    fig.suptitle(f"{run_label}: the same snapshot, the plan edited; cyan ring = gripper now, X = the plan's new contact "
-                 f"(orange x = control contacts)", y=1.04, fontsize=8.5, color=INK)
+    fig.suptitle(
+        f"{run_label}: the same snapshot, the plan edited; cyan ring = gripper now, X = the plan's new contact "
+        f"(orange x = control contacts)",
+        y=1.04,
+        fontsize=8.5,
+        color=INK,
+    )
     return fig
 
 
 def gain_figure(q7: dict, step: int = 12000):
-    """The summary of Q7: share of the intended change realised (gamma), real edit against random control and blank images."""
+    """The summary of Q7: share of the intended change realised (gamma): real edit, random control, blank images."""
     runs = {k: v for k, v in q7["summary"]["checkpoints"].items() if k.endswith(f"_{step}")}
     fig, ax = plt.subplots(figsize=(6.2, 2.9))
     names = list(runs)
-    for i, (key, label, color) in enumerate((("real", "real edit", "#d6432f"), ("control", "random control", "#e8a13a"),
-                                             ("blank_real", "real edit, images grey", "#9aa3b5"))):
+    for i, (key, label, color) in enumerate(
+        (
+            ("real", "real edit", "#d6432f"),
+            ("control", "random control", "#e8a13a"),
+            ("blank_real", "real edit, images grey", "#9aa3b5"),
+        )
+    ):
         vals = [runs[n]["gain"][key]["gamma"] for n in names]
         lo = [v["value"] - v["low"] for v in (runs[n]["gain"][key]["gamma"] for n in names)]
         hi = [v["high"] - v["value"] for v in (runs[n]["gain"][key]["gamma"] for n in names)]
-        ax.bar(np.arange(len(names)) + (i - 1) * 0.26, [v["value"] for v in vals], 0.26, color=color, label=label,
-               yerr=[lo, hi], error_kw={"lw": 0.9, "capsize": 2})
+        ax.bar(
+            np.arange(len(names)) + (i - 1) * 0.26,
+            [v["value"] for v in vals],
+            0.26,
+            color=color,
+            label=label,
+            yerr=[lo, hi],
+            error_kw={"lw": 0.9, "capsize": 2},
+        )
     ax.set_xticks(range(len(names)))
     ax.set_xticklabels([n.replace("affo20_", "").replace(f"_{step}", "") for n in names])
     ax.set_ylabel("gamma (share of the intended change)")
     ax.set_ylim(0, 0.8)
     ax.legend(frameon=False, fontsize=7.5)
     ax.grid(axis="y", alpha=0.2)
-    ax.set_title(f"S1-2 Q7, 93 snapshots, checkpoint at {step} steps, 95% interval over episodes", loc="left", fontsize=8.5)
+    ax.set_title(
+        f"S1-2 Q7, 93 snapshots, checkpoint at {step} steps, 95% interval over episodes", loc="left", fontsize=8.5
+    )
     return fig
