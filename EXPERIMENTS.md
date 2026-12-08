@@ -473,3 +473,38 @@ source envs/server/project_env.sh rc365; export PYTHONPATH="$PYTHONPATH:$W/repos
 curves; `scene_table.csv` (one row per scene), `handles.csv` (one row per handle model), `summary.json`, `picks.json`, `clearance_distribution.png` and
 `overlays/` are the report; the small ones are copied to `report/media/weekly_2026_12_07/ring_drawer_demo/sweep/`. Nothing is random (the geometry is
 read from the replayed initial state); the seed in the config is 0 and unused.
+
+## 19. Affordance module: dense map labels, decoding and the round trip (AFFO-52, S1-1 of AFFO-49; server, CPU only)
+
+> Section number to be fixed by VLA Lead when this and S1-2 are merged. Record: `docs/vla/2026-12-08_VLA_branch_affordance模块_S1-1.md`.
+
+The module is `affordance_vla/affordance/` (numpy only; no starVLA, RoboCasa, robosuite or MuJoCo: a test imports it in a fresh interpreter and checks).
+The RoboCasa side is an adapter outside it (`affordance_vla/sim/rc365_afford_*.py`). CPU only, at most 12 simulator processes. Settings:
+`configs/affordance/{s1_1_labels_v2,splits_v1}.yaml`. Outputs: `$W/runs/affordance_module/s1_1_labels_v2/` (`samples/`, `roundtrip_v1/`, `overlays/`,
+`overlays_pixel/`, `scene_demo/`), each with its resolved configuration and git commit; nothing is overwritten (a new run takes a new `name`/`out`).
+`s1_1_labels_v1` is an aborted partial run (clipped-heatmap labels, replaced by the ray labels of v2 after the first checks); it is not used.
+
+```bash
+source envs/server/project_env.sh rc365; export PYTHONPATH="$PWD:$PYTHONPATH"; R=$W/runs/affordance_module/s1_1_labels_v2
+# 1. labels: replay the demonstrations, render the two cameras, paint the dense maps, write the true records (871 samples, ~25 min, 12 processes)
+"$RC365_PYTHON" scripts/affordance/gen_labels.py --config configs/affordance/s1_1_labels_v2.yaml
+# 2. splits: fill the unseen-kitchen layouts and held-out part models into configs/affordance/splits_v1.yaml (rule in the script; commit the result)
+"$RC365_PYTHON" scripts/affordance/make_splits.py --run $R --write
+# 3. round trip: true maps -> decode -> record vs the true record, six variants, tables by part type / category / split   (~5 min, 12 processes)
+"$RC365_PYTHON" scripts/affordance/roundtrip.py --run $R                 # -> $R/roundtrip_v1/{rows.csv,tables.json,templates.json}
+"$RC365_PYTHON" scripts/affordance/report_tables.py --run $R --out $R/roundtrip_v1/report   # Markdown / CSV tables
+"$RC365_PYTHON" scripts/affordance/make_figures.py --run $R --out $R/roundtrip_v1/report    # two charts
+"$RC365_PYTHON" scripts/affordance/closing_diagnosis.py --run $R         # why 2D angle + depth loses the 3D closing line -> roundtrip_v1/closing_diagnosis.csv
+# 4. overlays: 2 per part type and per object category (12 most frequent); pixel_3d by default, --variant pixel for the 2D-only decode
+"$RC365_PYTHON" scripts/affordance/draw_overlays.py --run $R --per 2
+# one scene: dense map, decoded record JSON (with provenance and decode log) and overlay (from a generated sample; no simulator needed) ...
+python scripts/affordance/scene_demo.py --sample $R/samples/pretrain_OpenDrawer_0001 --templates $R/roundtrip_v1/templates.json --out $R/scene_demo/OpenDrawer_0001
+# ... or straight from a demonstration (replays it)
+"$RC365_PYTHON" scripts/affordance/scene_demo.py --task OpenDrawer --split pretrain --episode 1 --out $R/scene_demo/OpenDrawer_0001_replay
+# tests (the module's tests need no simulator)
+pytest tests/affordance -q
+```
+
+Nothing random: the sample selection is evenly spaced over sorted (layout, episode) lists, surface points use seed 0 (`seed` in the config). The simulator's
+rendering is software OpenGL (deterministic on one machine, not guaranteed across machines). The small outputs (overlays, charts, tables) are copied to
+`report/media/weekly_2026_12_07/affordance_module/`.
