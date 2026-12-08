@@ -1,0 +1,29 @@
+# AFFO-54 (S2-1): the three map heads on frozen Qwen3-VL features. Paths are relative to the work directory $W (NAS) unless absolute.
+name: s2_1_heads_v1
+labels: runs/affordance_module/s2_1_labels_v1        # frames: samples/<name>/{far30,far15,lead30}/
+out: runs/affordance_module/s2_1_heads_v1            # cache (labels, features), trained heads, predictions, tables, figures
+splits_config: configs/affordance/splits_v1.yaml
+frames: [far30, far15, lead30]
+main_frame: far30            # trained and tested on this; far15 and lead30 are extra test sets (the shortcut check)
+templates: configs/affordance/instance_templates_v1.json
+sigma_m: 0.02
+cameras: [robot0_agentview_left, robot0_agentview_right]
+# which of the `seen` samples (seen kitchen and instance) train, validate (pick the epoch) and test (a seen-kitchen test)
+seen_parts: {train: 70, val: 10}                      # percent by a hash of the sample name; the rest is `seen_test`
+vlm: models/Qwen3-VL-4B-Instruct                      # AFFO-16's merged checkpoint has the identical vision tower (checked)
+features: {batch_images: 32, dtype: bfloat16}
+heads: [regression, grid, dense]
+seeds: [0, 1, 2]
+train:
+  epochs: 60
+  batch_size: 32
+  lr: 5.0e-4
+  weight_decay: 0.05
+  model: {dim: 256, dropout: 0.1}
+  loss:
+    regression: {point: 1.0, dir: 2.0, appr: 1.0, visible: 0.2, conf: 0.3}
+    grid: &cell {score: 1.0, sel: 1.0, sel_ce: 0.5, dir: 2.0, appr: 1.0, cdepth: 1.0, offset: 1.0, conf: 0.3}
+    dense: *cell
+eval:
+  frames_per_table: 0                                   # 0 = all test frames
+  overlays_per_group: 2
