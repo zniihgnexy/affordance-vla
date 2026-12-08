@@ -2,13 +2,14 @@
 
 Imported by the script that assembles the notebook (AFFO-22), which provides `ROOT`, `Image` and `display`.
 Every number is copied from docs/vla/2026-12-08_VLA_branch_affordance模块_S1-1.md, which cites the run folder on the NAS
-(runs/affordance_module/s1_1_labels_v2/). Figures: report/media/weekly_2026_12_07/affordance_module/, made by
-scripts/affordance/draw_overlays.py, make_figures.py, report_tables.py and scene_demo.py.
+(runs/affordance_module/s1_1_labels_v2/ and, for the v3 update, s1_1_labels_v3/). Figures: report/media/weekly_2026_12_07/affordance_module/ (v3/ for the update), made by
+scripts/affordance/draw_overlays.py, make_figures.py, report_tables.py and scene_demo.py (v3: draw_overlays_scene.py, report_tables_scene.py).
 """
 
 MEDIA = "report/media/weekly_2026_12_07/affordance_module"
 PARTS = ("drawer_handle", "door_handle", "knob", "faucet_handle")
 OBJECTS = ("apple", "banana", "corn", "cucumber", "dish_brush", "egg")
+V3_OVERLAYS = ("far_door_handle_0", "far_drawer_handle_0", "far_knob_0", "far_faucet_handle_0", "far_object_apple_0", "lead30_door_handle_0")
 
 
 def affordance_module_cells(md, code) -> None:
@@ -47,8 +48,29 @@ def affordance_module_cells(md, code) -> None:
 - **Interpretability properties testable here:** readable and traceable yes; faithful half (the record follows the map; not whether the policy follows the record); calibrated no (confidence 0.995 whether or not the decode is right, labels are certain); attributable half (which view / rule decided a field).
 """)
     md(r"""
+### Update after review (v3): every labelled instance, a contact-depth layer, a "far" main frame
+
+The first version labelled only the demonstrated instance and one frame (30 steps before contact). Review asked for three changes, all done (871 samples, two frames each, 1742 frames):
+(1) **every instance in view that can be labelled is labelled**: the four part kinds (>= 16 pixels in one view) and the objects of the 65 categories that have a template; the demonstrated one keeps its demonstrated truth (green), the others get the kind's template (yellow; fitted on `pretrain` events only; the template is a placeholder, 2-6 cm scatter of the contact, 62° for knob approach);
+(2) **a contact-depth layer** (depth of the contact point along the view ray, optional), because the contact is behind the visible surface: median 0.33 cm for parts but 3.3 cm for objects, p90 24-28 cm for the demonstrated target;
+(3) **a "far" main frame**: the last step before the grasp with the fingertips >= 15 cm from the contact (median 44 steps before it, 0.150-0.165 m), next to the 30-steps-before frame.
+
+*Overlays, both cameras: green = demonstrated truth, yellow = template truth, red = decoded (3D layers + contact-depth layer).*
+""")
+    for name in V3_OVERLAYS:
+        code(f'display(Image(filename=str(ROOT / "{MEDIA}/v3/overlays/{name}.jpg"), width=900))')
+    md(r"""
+**What the update found.**
+- **The demonstrated target is not worse for the extra labels:** contact 0.51 cm and closing 10.8° at the 30-steps frame (v2: 0.51 cm, 10.6°); 0.43 cm and 13.2° at the far frame.
+- **Contact depth:** single view, contact error 1.73 cm (far frame, demonstrated targets) -> 0.05 cm when the decoder reads the layer; by how far the contact is behind the visible surface: <= 1 cm 0.46 cm, 3-10 cm **3.91 cm** (only 19% within 3 cm) -> 0.04 cm with the layer. The layer in the round trip is the true one, so this is an upper bound, not what a model will predict.
+- **Several targets per frame (7.5, p10-p90 4-11):** 7.3 candidates decoded, recall 86% (94% of the targets whose contact is inside the silhouette in a view), precision 89%; with the layer 93% / 99% / 99%.
+- **Which target the instruction means is not in the map:** the named target is decoded 93% of the time (79% without the layer) but ranked first only 13-15% (chance 16%), since every candidate has confidence about 1. The choice has to come from the instruction.
+- **Visible fraction of the demonstrated contact:** 45% (far) vs 38% (30 steps before), both views 15% vs 10%. The far frame is only about 14 steps earlier than the other (fingertips 0.15 m away); a farther frame needs a larger distance threshold (re-run, ~30 min).
+- **Template targets** (5659 per group): contact 0.31 cm, but that only says the format keeps them; the template truth itself is a placeholder.
+""")
+    md(r"""
 ```bash
-# repository root of the A6000 server, branch agent/vla-engineer/affo-52; W=/mnt/nas/xinyizheng/affordance_vla; R=$W/runs/affordance_module/s1_1_labels_v2
+# repository root of the A6000 server, branch agent/vla-engineer/affo-52; W=/mnt/nas/xinyizheng/affordance_vla; R=$W/runs/affordance_module/s1_1_labels_v2   # v3: see EXPERIMENTS.md 19b
 source envs/server/project_env.sh rc365; export PYTHONPATH="$PWD:$PYTHONPATH"
 "$RC365_PYTHON" scripts/affordance/gen_labels.py --config configs/affordance/s1_1_labels_v2.yaml       # 871 samples, ~25 min, 12 processes
 "$RC365_PYTHON" scripts/affordance/make_splits.py --run $R --write
