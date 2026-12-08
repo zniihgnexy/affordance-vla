@@ -51,7 +51,7 @@ def main() -> None:
             torch.save(model.state_dict(), root / "heads" / f"{head}_s{seed}.pt")
             (root / "heads" / f"{head}_s{seed}_history.json").write_text(json.dumps(history))
             np.savez(root / "preds" / f"{head}_s{seed}.npz", **predict_all(model, head, data, "cuda"))
-            best = min(history, key=lambda r: r["val"])
+            best = min((r for r in history if "epoch" in r), key=lambda r: r["val"])
             record["runs"].append(
                 {
                     "head": head,

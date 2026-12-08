@@ -20,9 +20,14 @@ train:
   lr: 5.0e-4
   weight_decay: 0.05
   model: {dim: 256, dropout: 0.1}
+  select_parts:                  # the epoch is chosen on these parts of the validation loss (the instruction's parts overfit first)
+    grid: [score, dir, appr, cdepth, offset, conf]
+    dense: [score, dir, appr, cdepth, offset, conf]
+  sel_epochs: 40                 # then the instruction's projection trains alone on the frozen trunk, with its own epoch
+  sel_lr: 1.0e-3
   loss:
     regression: {point: 1.0, dir: 2.0, appr: 1.0, visible: 0.2, conf: 0.3}
-    grid: &cell {score: 1.0, sel: 1.0, sel_ce: 0.5, dir: 2.0, appr: 1.0, cdepth: 1.0, offset: 1.0, conf: 0.3}
+    grid: &cell {score: 1.0, sel: 0.3, sel_ce: 0.15, dir: 2.0, appr: 1.0, cdepth: 1.0, offset: 1.0, conf: 0.3}
     dense: *cell
 eval:
   frames_per_table: 0                                   # 0 = all test frames

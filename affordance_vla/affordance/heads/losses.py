@@ -38,22 +38,36 @@ def _sym6_matrix_loss(pred6: torch.Tensor, target6: torch.Tensor) -> torch.Tenso
     return ((pred6 - target6) ** 2 * w).sum(-1)
 
 
+def _selection_terms(out: dict, t: dict):
+    """The instruction's selection loss terms: per-cell BCE against the named target's heat, and a softmax over
+    every valid cell of both views against the normalised named heat (which cell the instruction picks)."""
+    valid, yn = t["valid"].float(), t["named"]
+    sel = F.binary_cross_entropy_with_logits(out["sel"], yn, reduction="none") * (1 + HEAT_WEIGHT * yn)
+    flat_logit = out["sel"].masked_fill(valid == 0, -1e4).flatten(1)
+    flat_t = (yn * valid).flatten(1)
+    has = flat_t.sum(1) > 1e-3
+    ce = -(flat_t / flat_t.sum(1, keepdim=True).clamp(min=1e-6) * F.log_softmax(flat_logit, 1)).sum(1)
+    return sel, ce, has
+
+
+def selection_loss(out: dict, t: dict, weights: dict) -> torch.Tensor:
+    sel, ce, has = _selection_terms(out, t)
+    return weights["sel"] * _mean(sel, t["valid"].float()) + weights["sel_ce"] * (ce * has).sum() / has.sum().clamp(
+        min=1
+    )
+
+
 def cell_loss(out: dict, t: dict, patch: int, weights: dict) -> tuple[torch.Tensor, dict[str, float]]:
     """Total loss of a `CellHead` batch and its parts. `t` holds (B, V, g, g) `score`, `named`, `valid`, `field_ok`,
     `cdepth`, `K`, `T` and (B, V, C, g, g) `offset`, `dir3d`, `appr3d` (offset in pixels)."""
     valid = t["valid"].float()
-    y, yn = t["score"], t["named"]
+    y = t["score"]
     # the contact position (offset, depth) is supervised for every labelled target whose depth is plausible
     near = (y > FIELD_MIN).float() * valid * ((t["cdepth"] > 0.2) & (t["cdepth"] < 3.5)).float()
     full = near * t["field_ok"].float() * y  # direction and approach only where the demonstrated target owns the cell
     pos_w = near * y
     s = F.binary_cross_entropy_with_logits(out["score"], y, reduction="none") * (1 + HEAT_WEIGHT * y)
-    sel = F.binary_cross_entropy_with_logits(out["sel"], yn, reduction="none") * (1 + HEAT_WEIGHT * yn)
-    # which cell the instruction picks: a softmax over every valid cell of both views against the normalised named heat
-    flat_logit = out["sel"].masked_fill(valid == 0, -1e4).flatten(1)
-    flat_t = (yn * valid).flatten(1)
-    has = flat_t.sum(1) > 1e-3
-    ce = -(flat_t / flat_t.sum(1, keepdim=True).clamp(min=1e-6) * F.log_softmax(flat_logit, 1)).sum(1)
+    sel, ce, has = _selection_terms(out, t)
     d = _sym6_matrix_loss(out["dir"].movedim(2, -1), t["dir3d"].movedim(2, -1))
     a = 1 - F.cosine_similarity(out["appr"], t["appr3d"], dim=2, eps=1e-6)
     z = F.smooth_l1_loss((out["cdepth"] - t["cdepth"]) / 0.05, torch.zeros_like(out["cdepth"]), reduction="none")

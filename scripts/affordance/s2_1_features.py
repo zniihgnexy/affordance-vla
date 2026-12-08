@@ -44,22 +44,27 @@ def vision_tower_matches(work: Path, base_dir: Path) -> dict:
     return {"tensors": len(keys), "max_abs_difference": worst}
 
 
-def position_check(fx: QwenFeatures) -> dict:
-    """A grey image with a white square over patch rows 2-4, columns 10-12: the patch features must change there."""
-    img = np.full((224, 224, 3), 120, np.uint8)
-    base, _ = fx.images([img])
-    img[2 * 14 : 5 * 14, 10 * 14 : 13 * 14] = 255
-    patch, _ = fx.images([img])
-    delta = (patch.float() - base.float()).norm(dim=-1)[0].reshape(GRID, GRID).numpy()
-    r, c = np.unravel_index(int(delta.argmax()), delta.shape)
-    inside = delta[1:6, 9:14].sum() / delta.sum()  # the square and a one-cell margin
-    return {
-        "square_rows": [2, 4],
-        "square_cols": [10, 12],
-        "largest_change_at": [int(r), int(c)],
-        "share_of_change_in_square_plus_margin": float(inside),
-        "ok": bool(1 <= r <= 5 and 9 <= c <= 13 and inside > 0.5),
+def ordering_check(dense: np.ndarray) -> dict:
+    """Are the patch features in raster order? Neighbouring patches must be more alike than distant ones (cosine of the
+    mean-removed features, 40 frames): a wrong token order would make the two equal."""
+    x = np.asarray(dense[: min(len(dense), 200 * 5) : 5], np.float32).reshape(-1, GRID, GRID, dense.shape[-1])
+    x = x - x.mean((0, 1, 2))
+    x /= np.linalg.norm(x, axis=-1, keepdims=True)
+
+    def sim(dr: int, dc: int) -> float:
+        return float((x[:, : GRID - dr, : GRID - dc] * x[:, dr:, dc:]).sum(-1).mean())
+
+    out = {
+        "right_neighbour": sim(0, 1),
+        "below_neighbour": sim(1, 0),
+        "3_apart": sim(0, 3),
+        "6_apart": sim(6, 6),
+        "10_apart": sim(0, 10),
     }
+    out["ok"] = bool(
+        out["right_neighbour"] > out["3_apart"] > out["10_apart"] and out["below_neighbour"] > out["6_apart"]
+    )
+    return out
 
 
 def main() -> None:
@@ -78,7 +83,6 @@ def main() -> None:
     record = {
         "vlm": cfg["vlm"],
         "vision_tower_vs_affo16": vision_tower_matches(work, work / cfg["vlm"]),
-        "position_check": position_check(fx),
         "frames": n,
     }
     print(record, flush=True)
@@ -96,6 +100,7 @@ def main() -> None:
         if (k // bs) % 20 == 0:
             print(f"{k + len(part)}/{n} frames {time.time() - began:.0f}s", flush=True)
     dense.flush(), grid.flush()
+    record["ordering_check"] = ordering_check(dense)
     langs = json.loads((cache / "langs.json").read_text())
     text = fx.instructions(langs)
     text = (text - text.mean(0)) / (text.std(0) + 1e-6)

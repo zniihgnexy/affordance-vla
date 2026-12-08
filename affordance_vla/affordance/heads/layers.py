@@ -28,7 +28,17 @@ N_REG_OUT = 3 + 6 + 3 + 1 + 1  # point, dir, approach, "named target in view" lo
 class CellHead(nn.Module):
     """Per-cell maps of one grid. `feats` (B, V, g*g, in_dim), `text` (B, text_dim) -> dict of (B, V, ..., g, g)."""
 
-    def __init__(self, in_dim: int, grid: int, text_dim: int, dim: int = 256, n_views: int = 2, dropout: float = 0.1):
+    def __init__(
+        self,
+        in_dim: int,
+        grid: int,
+        text_dim: int,
+        dim: int = 256,
+        n_views: int = 2,
+        dropout: float = 0.1,
+        query_dim: int = 64,
+        text_dropout: float = 0.3,
+    ):
         super().__init__()
         self.grid, self.dim = grid, dim
         self.norm = nn.LayerNorm(in_dim)
@@ -39,7 +49,10 @@ class CellHead(nn.Module):
             nn.Sequential(nn.Conv2d(dim, dim, 3, padding=1), nn.GroupNorm(8, dim), nn.GELU()) for _ in range(2)
         )
         self.out = nn.Conv2d(dim, N_CELL_OUT, 1)
-        self.query = nn.Linear(text_dim, dim)  # the learned projection of the instruction onto the cell features
+        # the learned projection of the instruction onto the cell features: both go to a small shared space
+        self.text_drop = nn.Dropout(text_dropout)
+        self.query = nn.Linear(text_dim, query_dim)
+        self.key = nn.Linear(dim, query_dim, bias=False)
         self.sel_bias = nn.Parameter(torch.zeros(1))
 
     def forward(self, feats: torch.Tensor, text: torch.Tensor) -> dict[str, torch.Tensor]:
@@ -50,8 +63,9 @@ class CellHead(nn.Module):
         for conv in self.convs:
             x = x + conv(x)
         o = self.out(x).reshape(b, v, N_CELL_OUT, g, g)
-        q = self.query(text)  # (B, D)
-        sel = torch.einsum("bvdhw,bd->bvhw", x.reshape(b, v, self.dim, g, g), q) / math.sqrt(self.dim) + self.sel_bias
+        q = self.query(self.text_drop(text))  # (B, Q)
+        k = torch.einsum("bvdhw,qd->bvqhw", x.reshape(b, v, self.dim, g, g), self.key.weight)
+        sel = torch.einsum("bvqhw,bq->bvhw", k, q) / math.sqrt(q.shape[-1]) + self.sel_bias
         return {
             "score": o[:, :, 0],
             "dir": o[:, :, 1:7],
