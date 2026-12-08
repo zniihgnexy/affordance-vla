@@ -474,6 +474,69 @@ curves; `scene_table.csv` (one row per scene), `handles.csv` (one row per handle
 `overlays/` are the report; the small ones are copied to `report/media/weekly_2026_12_07/ring_drawer_demo/sweep/`. Nothing is random (the geometry is
 read from the replayed initial state); the seed in the config is 0 and unused.
 
+## 19. Affordance module: dense map labels, decoding and the round trip (AFFO-52, S1-1 of AFFO-49; server, CPU only)
+
+> Merged into `main` with its code by VLA Lead on 2026-12-08, after the second review of AFFO-52; S1-2 (AFFO-53) is section 20. Record: `docs/vla/2026-12-08_VLA_branch_affordance模块_S1-1.md`.
+
+The module is `affordance_vla/affordance/` (numpy only; no starVLA, RoboCasa, robosuite or MuJoCo: a test imports it in a fresh interpreter and checks).
+The RoboCasa side is an adapter outside it (`affordance_vla/sim/rc365_afford_*.py`). CPU only, at most 12 simulator processes. Settings:
+`configs/affordance/{s1_1_labels_v2,s1_1_labels_v3,splits_v1}.yaml`. Outputs: `$W/runs/affordance_module/s1_1_labels_v2/` (v2) and `s1_1_labels_v3/` (v3, below) (`samples/`, `roundtrip_v1/`, `overlays/`,
+`overlays_pixel/`, `scene_demo/`), each with its resolved configuration and git commit; nothing is overwritten (a new run takes a new `name`/`out`).
+`s1_1_labels_v1` is an aborted partial run (clipped-heatmap labels, replaced by the ray labels of v2 after the first checks); it is not used.
+
+```bash
+source envs/server/project_env.sh rc365; export PYTHONPATH="$PWD:$PYTHONPATH"; R=$W/runs/affordance_module/s1_1_labels_v2
+# 1. labels: replay the demonstrations, render the two cameras, paint the dense maps, write the true records (871 samples, ~25 min, 12 processes)
+"$RC365_PYTHON" scripts/affordance/gen_labels.py --config configs/affordance/s1_1_labels_v2.yaml
+# 2. splits: fill the unseen-kitchen layouts and held-out part models into configs/affordance/splits_v1.yaml (rule in the script; commit the result)
+"$RC365_PYTHON" scripts/affordance/make_splits.py --run $R --write
+# 3. round trip: true maps -> decode -> record vs the true record, six variants, tables by part type / category / split   (~5 min, 12 processes)
+"$RC365_PYTHON" scripts/affordance/roundtrip.py --run $R                 # -> $R/roundtrip_v1/{rows.csv,tables.json,templates.json}
+"$RC365_PYTHON" scripts/affordance/report_tables.py --run $R --out $R/roundtrip_v1/report   # Markdown / CSV tables
+"$RC365_PYTHON" scripts/affordance/make_figures.py --run $R --out $R/roundtrip_v1/report    # two charts
+"$RC365_PYTHON" scripts/affordance/closing_diagnosis.py --run $R         # why 2D angle + depth loses the 3D closing line -> roundtrip_v1/closing_diagnosis.csv
+# 4. overlays: 2 per part type and per object category (12 most frequent); pixel_3d by default, --variant pixel for the 2D-only decode
+"$RC365_PYTHON" scripts/affordance/draw_overlays.py --run $R --per 2
+# one scene: dense map, decoded record JSON (with provenance and decode log) and overlay (from a generated sample; no simulator needed) ...
+python scripts/affordance/scene_demo.py --sample $R/samples/pretrain_OpenDrawer_0001 --templates $R/roundtrip_v1/templates.json --out $R/scene_demo/OpenDrawer_0001
+# ... or straight from a demonstration (replays it)
+"$RC365_PYTHON" scripts/affordance/scene_demo.py --task OpenDrawer --split pretrain --episode 1 --out $R/scene_demo/OpenDrawer_0001_replay
+# tests (the module's tests need no simulator)
+pytest tests/affordance -q
+```
+
+Nothing random: the sample selection is evenly spaced over sorted (layout, episode) lists, surface points use seed 0 (`seed` in the config). The simulator's
+rendering is software OpenGL (deterministic on one machine, not guaranteed across machines). The small outputs (overlays, charts, tables) are copied to
+`report/media/weekly_2026_12_07/affordance_module/`.
+
+### 19b. v3 (after the AFFO-52 review): every labelled instance in the frame, contact-depth layer, a "far" main frame
+
+Record: `docs/vla/2026-12-08_VLA_branch_affordance模块_S1-1.md` §11. Same 871 samples as v2, two frames each (`far`: last step before the grasp event with the fingertip
+midpoint >= 15 cm from the demonstrated contact; `lead30`: 30 steps before the event, as v2), 1742 frames. `all_instances`, `cdepth` and the frame list are config switches,
+default off: `s1_1_labels_v2.yaml` still reproduces v2. The templates for the instances that are not the demonstrated one are fitted on `pretrain` events only
+(`instance_templates_v1.json`, committed). Output: `$W/runs/affordance_module/s1_1_labels_v3/` (`samples/<name>/{far,lead30}/`, `roundtrip/`, `overlays/`); logs `$W/logs/affo52_*_v3.log`.
+Use `"$RC365_PYTHON"` for the generator (plain `python` has no robocasa).
+
+```bash
+source envs/server/project_env.sh rc365; export PYTHONPATH="$PWD:$PYTHONPATH"; R=$W/runs/affordance_module/s1_1_labels_v3
+# 0. templates (no simulator; already committed as configs/affordance/instance_templates_v1.json; refit only to change the rule)
+python scripts/affordance/fit_instance_templates.py
+# 1. labels: 871 samples x 2 frames, ~29 min, 12 processes (resumable: a frame with targets.json is skipped)
+"$RC365_PYTHON" scripts/affordance/gen_labels.py --config configs/affordance/s1_1_labels_v3.yaml
+# 2. round trip: 12 variants (pixel / 1 view / 3D layers / 16 px, each also reading the contact-depth layer *_cd), per target and per frame   (~2 min, 12 processes)
+python scripts/affordance/roundtrip_scene.py --run $R --workers 12      # -> $R/roundtrip/{target_rows,frame_rows,summary}.csv, templates.json
+python scripts/affordance/report_tables_scene.py --run $R               # -> $R/roundtrip/tables.md
+# 3. overlays: green = demo truth, yellow = template truth, red = decoded (pixel_3d_cd); 2 per part type and per object category, both frames
+python scripts/affordance/draw_overlays_scene.py --run $R --per 2 --objects 6
+# 4. one frame: maps, decoded records (JSON) and overlays; the v2 script reads a v3 frame folder (checked by VLA Lead at the review)
+python scripts/affordance/scene_demo.py --sample $R/samples/pretrain_OpenDrawer_0097/far --templates $R/roundtrip/templates.json --variant pixel_3d --out $R/scene_demo_v3/OpenDrawer_0097_far
+# tests (no simulator)
+pytest tests/affordance -q
+```
+
+Nothing random. The first launch of step 1 used a python without robocasa and failed on every sample without writing data (`errors_first_launch_no_robocasa/`); the run in `samples/` is the second launch.
+The v2 scripts (`roundtrip.py`, `report_tables.py`, `draw_overlays.py`, `scene_demo.py`, `make_figures.py`) read the v2 sample layout and are unchanged; `roundtrip_scene.py` imports `tags` from `roundtrip.py`.
+
 ## 20. Interface diagnostics: Q1 re-score and Q7 open-loop gain (AFFO-53, S1-2 of AFFO-49; server)
 
 > On `main` this section has only the record, figures and commands (VLA Lead, 2026-12-08). The code it runs is on branch `agent/vla-engineer/affo-53`, which also carries AFFO-20 (section 17 there, still under review); both come to `main` together once AFFO-20 is accepted. Section 13 on that branch is this section. Section 19 is reserved for AFFO-52 (S1-1).

@@ -1,0 +1,123 @@
+{
+ "part": {
+  "id": "decoded_1",
+  "role": "drawer_handle",
+  "parent_frame": "base",
+  "source": "estimate",
+  "confidence": 0.9989983707020994,
+  "model": ""
+ },
+ "grasps": [
+  {
+   "id": "c0",
+   "kind": "drawer_handle",
+   "point": [
+    0.3336723453599685,
+    0.5622385587883789,
+    0.7526370798722606
+   ],
+   "approach": [
+    0.9591994395777615,
+    -0.20500026240219987,
+    -0.19470831396922253
+   ],
+   "closing": [
+    0.19996798135315388,
+    0.0050538170686169614,
+    0.9797893984763163
+   ],
+   "width": 0.09617574677138986,
+   "hold_width": 0.06489442985967216,
+   "target_pose": {},
+   "contact_patch": {}
+  }
+ ],
+ "motion": {
+  "joint_type": "slide",
+  "joint": "",
+  "axis": [
+   -0.9591994395777615,
+   0.20500026240219987,
+   0.19470831396922253
+  ],
+  "point": [
+   0.3336723453599685,
+   0.5622385587883789,
+   0.7526370798722606
+  ],
+  "open_sign": 1.0,
+  "q": 0.0,
+  "q_target": 0.4909683767663258,
+  "q_range": [
+   -0.6,
+   0.0
+  ],
+  "success_threshold": 0.0,
+  "target_progress": 0.0
+ },
+ "feasibility": [],
+ "selected": "c0",
+ "version": 1,
+ "schema": "interaction_record/v1",
+ "meta": {
+  "variant": "pixel_3d"
+ },
+ "frame": "base",
+ "provenance": {
+  "point": "map: layer 1 score peak + depth (lifted with the camera calibration)",
+  "closing": "map: layer 1 dir2 at the peak (+ second view or depth normal for the 3D line)",
+  "approach": "map: depth surface normal at the peak, made perpendicular to the closing line",
+  "confidence": "map: score at the peak x direction coherence x conf layer",
+  "width": "template:drawer_handle",
+  "hold_width": "template:drawer_handle",
+  "motion.joint_type": "template:drawer_handle",
+  "motion.axis": "template:drawer_handle rule '-a' (a, l = decoded approach, closing line)",
+  "motion.point": "not in the map: set to the contact point p (the hinge position is not recoverable)",
+  "motion.travel": "template:drawer_handle",
+  "motion.q_range": "template:drawer_handle"
+ },
+ "decode_log": [
+  {
+   "kind": "drawer_handle",
+   "inst": 1,
+   "rules": {
+    "closing": "layer dir3d",
+    "approach": "layer appr3d",
+    "point": "triangulation of the two views' peak rays"
+   },
+   "confidence": 0.9989983707020994,
+   "peaks": [
+    {
+     "view": 0,
+     "cell": [
+      206,
+      55
+     ],
+     "score": 0.9990234375,
+     "coherence": 0.9999749086988756,
+     "p": [
+      0.32303320211776154,
+      0.5591713173314965,
+      0.7683174111093211
+     ],
+     "theta_deg": 79.5640150369145
+    },
+    {
+     "view": 1,
+     "cell": [
+      177,
+      13
+     ],
+     "score": 0.99169921875,
+     "coherence": 0.9999742426519689,
+     "p": [
+      0.3281661038719756,
+      0.5578048707708552,
+      0.7562433994977594
+     ],
+     "theta_deg": 79.26095186121645
+    }
+   ]
+  }
+ ]
+}
