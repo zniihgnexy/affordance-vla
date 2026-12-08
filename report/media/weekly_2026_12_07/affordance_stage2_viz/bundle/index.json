@@ -10,6 +10,8 @@
    "task": "OpenDrawer",
    "failure": "position off",
    "contact_m": 0.0505463244315865,
+   "along_ray_m": -0.0150442874695373,
+   "pixel_px": 8.017124455274558,
    "id": "target_OpenDrawer_0015_far30",
    "cache_index": 3462
   },
@@ -23,6 +25,8 @@
    "task": "OpenCabinet",
    "failure": "position off",
    "contact_m": 0.0399032126571194,
+   "along_ray_m": -0.0067807633201133,
+   "pixel_px": 8.724294912995184,
    "id": "target_OpenCabinet_0001_far30",
    "cache_index": 3081
   },
@@ -36,6 +40,8 @@
    "task": "TurnOffStove",
    "failure": "depth wrong",
    "contact_m": 0.0572166432786689,
+   "along_ray_m": 0.0434083748843647,
+   "pixel_px": 3.8289017840198767,
    "id": "target_TurnOffStove_0017_far30",
    "cache_index": 5238
   },
@@ -49,6 +55,8 @@
    "task": "PickPlaceCounterToCabinet",
    "failure": "wrong target",
    "contact_m": 0.0901151932725571,
+   "along_ray_m": -0.0824439378377479,
+   "pixel_px": 8.38561823759877,
    "id": "target_PickPlaceCounterToCabinet_0004_far30",
    "cache_index": 3810
   },
@@ -62,6 +70,8 @@
    "task": "PickPlaceCounterToCabinet",
    "failure": "hit",
    "contact_m": 0.0253049615041011,
+   "along_ray_m": 0.0009720823164078,
+   "pixel_px": 4.141038970621495,
    "id": "target_PickPlaceCounterToCabinet_0095_far30",
    "cache_index": 4059
   },
@@ -75,6 +85,8 @@
    "task": "PickPlaceCounterToStove",
    "failure": "hit",
    "contact_m": 0.0179440245685958,
+   "along_ray_m": 0.0112329679158655,
+   "pixel_px": 2.582703420703245,
    "id": "target_PickPlaceCounterToStove_0043_far30",
    "cache_index": 4326
   },
@@ -88,6 +100,8 @@
    "task": "PickPlaceSinkToCounter",
    "failure": "hit",
    "contact_m": 0.0212948205785002,
+   "along_ray_m": 0.0060341153947476,
+   "pixel_px": 2.4281086293168626,
    "id": "target_PickPlaceSinkToCounter_0081_far30",
    "cache_index": 4983
   },
@@ -101,6 +115,8 @@
    "task": "PickPlaceCounterToStove",
    "failure": "hit",
    "contact_m": 0.0114154126496655,
+   "along_ray_m": -0.001331360773519,
+   "pixel_px": 1.7665002028796497,
    "id": "target_PickPlaceCounterToStove_0121_far30",
    "cache_index": 4509
   },
@@ -114,6 +130,8 @@
    "task": "OpenCabinet",
    "failure": "depth wrong",
    "contact_m": 0.0352333457685854,
+   "along_ray_m": 0.0347483118383251,
+   "pixel_px": 3.659688575882433,
    "id": "target_OpenCabinet_0017_far30",
    "cache_index": 3117
   },
@@ -127,6 +145,8 @@
    "task": "PickPlaceSinkToCounter",
    "failure": "depth wrong",
    "contact_m": 0.0967166044961808,
+   "along_ray_m": -0.0791931419218963,
+   "pixel_px": 5.957567414135895,
    "id": "target_PickPlaceSinkToCounter_0094_far30",
    "cache_index": 5022
   },
@@ -140,6 +160,8 @@
    "task": "PickPlaceCounterToCabinet",
    "failure": "target missed",
    "contact_m": null,
+   "along_ray_m": null,
+   "pixel_px": null,
    "id": "target_PickPlaceCounterToCabinet_0038_far30",
    "cache_index": 3906
   },
@@ -153,6 +175,8 @@
    "task": "PickPlaceSinkToCounter",
    "failure": "position off",
    "contact_m": 0.0697682324532056,
+   "along_ray_m": 0.034776530203231,
+   "pixel_px": 6.652619361605011,
    "id": "target_PickPlaceSinkToCounter_0007_far30",
    "cache_index": 4812
   }
@@ -182,7 +206,7 @@
   "q7_seed": 0,
   "max_mb": 20
  },
- "commit": "af74b95",
+ "commit": "2db2452",
  "source": {
   "heads_run": "runs/affordance_module/s2_1_heads_v1",
   "train_commit": "49ec0aa",
