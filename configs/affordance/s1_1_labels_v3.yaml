@@ -1,0 +1,40 @@
+# AFFO-52 (S1-1, v3): dense map labels + true records from RoboCasa365 demonstrations, and the round trip (true map -> decode -> record).
+# v3 over v2: every labelled instance in view is painted (the demonstrated one `demo`, the others from templates), a
+# contact-depth layer, and two frames per demonstration (`far`: the arm is not near the target yet; `lead30`: as v2).
+# Paths are relative to the work directory $W (the NAS) unless absolute. CPU only; at most 12 simulator processes.
+name: s1_1_labels_v3
+seed: 0
+data_root: data/robocasa365
+events:                       # the extraction runs that found the grasps and touches (AFFO-15 / AFFO-18)
+  parts: runs/rc365_labels/extract_v1
+  objects: runs/rc365_labels/extract_objects_v1
+out: runs/affordance_module/s1_1_labels_v3
+workers: 12
+image_size: 256               # the two training cameras are rendered square at this size
+cameras: [robot0_agentview_left, robot0_agentview_right]
+frames:                       # the label frames of each demonstration, each written as its own sample folder
+  - name: far                 # the main frame: the last step before the contact at which the gripper centre is still
+    rule: far                 # at least `min_dist_m` from the demonstrated contact point (step 0 if it never is)
+    min_dist_m: 0.15
+  - name: lead30              # the second group: a fixed number of steps (20 Hz) before the first contact, as in v2
+    rule: lead
+    lead_steps: 30
+all_instances: true           # paint every instance of the labelled kinds that is in view; false: only the demonstrated one
+templates: configs/affordance/instance_templates_v1.json   # where to act on the instances nobody demonstrated
+cdepth: true                  # also write the contact-depth layer
+min_pixels: 16                # an instance is labelled in a frame if it has this many pixels in at least one view
+label_mode: ray               # ray: Gaussian of the pixel distance to the contact's projection; surface: of the 3D distance
+sigma_m: 0.02                 # physical width of the score Gaussian (metres; in pixels it is sigma_m x focal / depth)
+surface_points: 3000          # object surface samples (the true contact of an object is the nearest one to the gripper centre)
+min_lift_m: 0.03              # an object grasp counts when the object rises this much (as AFFO-15)
+patch: 16                     # the cell size of the patch-resolution maps (the VLM encoder's patch before merging)
+sampling:                     # evenly spaced over (layout, episode), per task and bundle split / per category and split
+  part_per_task_split: 40
+  object_per_category_split: 4
+  splits: [pretrain, target]
+parts:                        # task -> kind
+  OpenDrawer: drawer_handle
+  OpenCabinet: door_handle
+  TurnOffStove: knob
+  TurnOnSinkFaucet: faucet_handle
+splits_config: configs/affordance/splits_v1.yaml

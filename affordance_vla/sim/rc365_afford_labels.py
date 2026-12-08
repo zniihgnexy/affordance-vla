@@ -80,10 +80,10 @@ def _subtree_bodies(model, root: int) -> np.ndarray:
     return np.array(out)
 
 
-def surface_in_frame(env, bodies: np.ndarray, frame_body: int, count: int) -> np.ndarray | None:
-    """Points on the visual meshes of `bodies` (current state) in the frame of `frame_body`; None if none has one."""
+def surface_world(env, bodies: np.ndarray, count: int) -> np.ndarray | None:
+    """`count` points per body on the visual meshes of `bodies` (current state), in the world frame (seeded: the same
+    points every time); None if no body has a mesh."""
     m = env.sim.model
-    rot, pos = _body_pose(env, frame_body)
     chunks = []
     for b in bodies:
         try:
@@ -98,13 +98,19 @@ def surface_in_frame(env, bodies: np.ndarray, frame_body: int, count: int) -> np
         u, v = rng.random((2, count))
         out = u + v > 1
         u, v = np.where(out, 1 - u, u), np.where(out, 1 - v, v)
-        pts = (
+        chunks.append(
             tri[pick][:, 0]
             + u[:, None] * (tri[pick][:, 1] - tri[pick][:, 0])
             + v[:, None] * (tri[pick][:, 2] - tri[pick][:, 0])
         )
-        chunks.append(pts)
-    return (np.concatenate(chunks) - pos) @ rot if chunks else None
+    return np.concatenate(chunks) if chunks else None
+
+
+def surface_in_frame(env, bodies: np.ndarray, frame_body: int, count: int) -> np.ndarray | None:
+    """Points on the visual meshes of `bodies` (current state) in the frame of `frame_body`; None if none has one."""
+    rot, pos = _body_pose(env, frame_body)
+    pts = surface_world(env, bodies, count)
+    return None if pts is None else (pts - pos) @ rot
 
 
 def tip_gap(env) -> float:
@@ -244,19 +250,19 @@ def _motion(env, event: dict, rb, tb) -> Motion | None:
     )
 
 
-def _visibility(cams, rend, p: np.ndarray) -> dict:
+def _visibility(cams, rend, p: np.ndarray, inst_id: int = 1) -> dict:
     """Per view: pixels of the target; whether the contact point is seen (depth at its pixel matches its depth);
     whether its projection falls inside the target's silhouette (then two views can triangulate it even if it is on
     the far side)."""
     info: dict = {"target_pixels": [], "contact_visible": [], "contact_depth_gap_m": [], "contact_on_target": []}
     for cam, r in zip(cams, rend):
-        info["target_pixels"].append(int((r["inst"] == 1).sum()))
+        info["target_pixels"].append(int((r["inst"] == inst_id).sum()))
         uv, z = project(cam, p)
         ok = bool(np.isfinite(uv).all() and z[0] > 0 and 0 <= uv[0, 0] < cam.size[1] and 0 <= uv[0, 1] < cam.size[0])
         seen = float(r["depth"][int(uv[0, 1]), int(uv[0, 0])]) if ok else 0.0
         gap = abs(seen - float(z[0])) if ok and seen > 0 else None
         info["contact_depth_gap_m"].append(gap)
-        info["contact_on_target"].append(bool(ok and r["inst"][int(uv[0, 1]), int(uv[0, 0])] == 1))
+        info["contact_on_target"].append(bool(ok and r["inst"][int(uv[0, 1]), int(uv[0, 0])] == inst_id))
         info["contact_visible"].append(bool(gap is not None and gap <= DEPTH_TOLERANCE_M))
     return info
 

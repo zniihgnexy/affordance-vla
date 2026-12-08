@@ -9,7 +9,8 @@ import numpy as np
 
 from affordance_vla.affordance.schema import Camera, ViewMap
 
-_OPT = ("dir3d", "appr3d", "offset")
+_OPT = ("dir3d", "appr3d", "offset")  # saved as float16
+_OPT32 = ("cdepth",)  # metres: kept as float32
 
 
 def save_view(vm: ViewMap, path: Path | str) -> None:
@@ -21,6 +22,7 @@ def save_view(vm: ViewMap, path: Path | str) -> None:
         "conf": vm.conf.astype(np.float16),
     }
     arrays |= {k: getattr(vm, k).astype(np.float16) for k in _OPT if getattr(vm, k) is not None}
+    arrays |= {k: getattr(vm, k).astype(np.float32) for k in _OPT32 if getattr(vm, k) is not None}
     meta = {"camera": vm.camera.to_dict(), "kinds": {str(k): v for k, v in vm.kinds.items()}, "patch": vm.patch}
     np.savez_compressed(path, meta=np.array(json.dumps(meta)), **arrays)
 
@@ -28,7 +30,7 @@ def save_view(vm: ViewMap, path: Path | str) -> None:
 def load_view(path: Path | str) -> ViewMap:
     with np.load(path, allow_pickle=False) as z:
         meta = json.loads(str(z["meta"]))
-        opt = {k: z[k].astype(np.float32) for k in _OPT if k in z.files}
+        opt = {k: z[k].astype(np.float32) for k in _OPT + _OPT32 if k in z.files}
         return ViewMap(
             Camera.from_dict(meta["camera"]),
             z["score"].astype(np.float32),

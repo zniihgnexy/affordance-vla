@@ -16,7 +16,11 @@ this module only does the geometry. The label definition (one possible choice, w
 - inst: the ids the adapter gives (target ids >= 1; IGNORE for anything the adapter knows may be interactable but has
   no label; BACKGROUND for the rest).
 - conf: 1 on labelled cells (a label is certain), 0 on IGNORE.
-- optional: dir3d (l l^T on the target's pixels) and appr3d (the approach direction on the target's pixels).
+- optional: dir3d (l l^T on the target's pixels) and appr3d (the approach direction on the target's pixels), and cdepth
+  (the camera z-depth of the target's contact point on those same pixels: the contact itself, which can be behind the
+  surface the camera sees, not the depth map).
+- several targets: where heat overlaps, every field follows the target with the larger score. `require_pixels`: a target
+  with no pixel in a view is not painted in that view (it is not seen there).
 """
 
 from __future__ import annotations
@@ -41,13 +45,21 @@ class Target:
     closing: np.ndarray
     approach: np.ndarray
     sigma_m: float = 0.02
+    source: str = "demo"  # where the adapter got the target: "demo" (the demonstration) or "template" (the kind's)
 
 
 MIN_FIELD_SCORE = 1e-3  # ray mode: direction fields are painted where the score is above this
 
 
 def paint_view(
-    camera: Camera, depth: np.ndarray, inst: np.ndarray, targets: list[Target], with_3d: bool = False, mode: str = "ray"
+    camera: Camera,
+    depth: np.ndarray,
+    inst: np.ndarray,
+    targets: list[Target],
+    with_3d: bool = False,
+    mode: str = "ray",
+    with_cdepth: bool = False,
+    require_pixels: bool = False,
 ) -> ViewMap:
     """The pixel-resolution map of one view. `inst` (H, W) holds the ids; pixels with depth <= 0 get no score."""
     h, w = depth.shape
@@ -56,9 +68,12 @@ def paint_view(
     dir2 = np.zeros((2, h, w), np.float32)
     dir3d = np.zeros((6, h, w), np.float32) if with_3d else None
     appr3d = np.zeros((3, h, w), np.float32) if with_3d else None
+    cdepth = np.zeros((h, w), np.float32) if with_cdepth else None
     for t in targets:
         seen = (inst != IGNORE) & (depth > 0)
         on = (inst == t.inst) & (depth > 0)
+        if require_pixels and not on.any():
+            continue
         if mode == "surface":
             s = np.exp(-0.5 * np.where(on, ((pts - np.asarray(t.point)) ** 2).sum(-1), np.inf) / t.sigma_m**2)
         elif mode == "ray":
@@ -74,14 +89,17 @@ def paint_view(
         better = on & (s >= score)
         score = np.where(better, s, score).astype(np.float32)
         theta = geo.image_angle_of_line(camera, np.where(np.isfinite(pts), pts, 1.0), t.closing)
-        good = on & np.isfinite(theta)
+        good = better & np.isfinite(theta)
         dir2[0] = np.where(good, np.cos(2 * theta), dir2[0])
         dir2[1] = np.where(good, np.sin(2 * theta), dir2[1])
         if with_3d:
             for k in range(6):
-                dir3d[k] = np.where(on, sym6(unit(t.closing))[k], dir3d[k])
+                dir3d[k] = np.where(better, sym6(unit(t.closing))[k], dir3d[k])
             for k in range(3):
-                appr3d[k] = np.where(on, unit(t.approach)[k], appr3d[k])
+                appr3d[k] = np.where(better, unit(t.approach)[k], appr3d[k])
+        if with_cdepth:
+            _, zc = project(camera, t.point)
+            cdepth = np.where(better, np.float32(zc[0]), cdepth).astype(np.float32)
     conf = np.where(inst != IGNORE, 1.0, 0.0).astype(np.float32)
     kinds = {t.inst: t.kind for t in targets}
     return ViewMap(
@@ -95,6 +113,8 @@ def paint_view(
         1,
         dir3d,
         appr3d,
+        None,
+        cdepth,
     )
 
 
@@ -140,6 +160,7 @@ def patchify(vm: ViewMap, patch: int = 16, with_offset: bool = False) -> ViewMap
         off = np.where(sb.sum(-1)[None] > 0, off, patch / 2).astype(np.float32)
     d3 = None if vm.dir3d is None else (blocks(vm.dir3d) * wt[None]).sum(-1).astype(np.float32)
     a3 = None if vm.appr3d is None else (blocks(vm.appr3d) * wt[None]).sum(-1).astype(np.float32)
+    cd = None if vm.cdepth is None else (blocks(vm.cdepth) * wt).sum(-1).astype(np.float32)
     return ViewMap(
         vm.camera,
         score.astype(np.float32),
@@ -152,4 +173,5 @@ def patchify(vm: ViewMap, patch: int = 16, with_offset: bool = False) -> ViewMap
         d3,
         a3,
         off,
+        cd,
     )

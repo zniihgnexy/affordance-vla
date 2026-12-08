@@ -6,7 +6,9 @@ of which view, what score, which rule was used for each field), so a record can 
 
 Where each field of a candidate comes from (also written to `Record.provenance`):
 
-  point p         layer 1 score (peak + score-weighted centre) + depth, lifted with the camera calibration
+  point p         layer 1 score (peak + score-weighted centre) + depth, lifted with the camera calibration; with the
+                  optional `cdepth` layer (the contact's own depth along the view ray, which can be behind the
+                  visible surface) that depth instead, the views averaged
   closing line l  layer 1 `dir2` read at the peak. 3D: two views -> the line where their back-projected planes meet;
                   one view (or planes too alike) -> the plane of the image line cut with the plane perpendicular to
                   the approach direction; with the optional `dir3d` layer: read directly
@@ -43,6 +45,7 @@ class DecodeConfig:
     normal_radius_m: float = 0.05  # the surface normal is fitted to the points this close to the contact
     min_plane_deg: float = 15.0  # two views fix the 3D line only if their back-projected planes differ by this much
     use_3d_layers: bool = False  # read dir3d / appr3d if the maps have them, instead of the 2D + depth rules
+    use_contact_depth: bool = False  # read cdepth if the maps have it, instead of the visible surface's depth
 
     @classmethod
     def for_patch(cls, patch: int, **kw) -> DecodeConfig:
@@ -70,6 +73,7 @@ class ViewPeak:
     conf_layer: float
     ray: np.ndarray  # unit vector from the camera centre through the refined peak pixel, base frame
     cam_centre: np.ndarray  # the camera centre, base frame
+    cdepth_used: bool = False  # p is lifted with the contact-depth layer, not with the depth map
 
 
 def find_peaks(vm: ViewMap, cfg: DecodeConfig) -> list[tuple[int, int]]:
@@ -122,20 +126,27 @@ def decode_peak(
     uc, vc = float((u * wts).sum() / wts.sum()), float((v * wts).sum() / wts.sum())  # score-weighted pixel centre
     on = ids == inst0  # the depth is that of the instance's own surface, not of the door behind a thin handle
     z = float((vm.depth[rows, cols][on] * wts[on]).sum() / wts[on].sum())
+    z_contact = None
+    if cfg.use_contact_depth and vm.cdepth is not None:
+        has = vm.cdepth[rows, cols] > 0
+        if has.any():
+            z_contact = float((vm.cdepth[rows, cols][has] * wts[has]).sum() / wts[has].sum())
     rows, cols, wts = rows[on], cols[on], wts[on]
     K = np.asarray(vm.camera.K, float)
     ray = geo.unit(vm.camera.R @ np.array([(uc - K[0, 2]) / K[0, 0], (vc - K[1, 2]) / K[1, 1], 1.0]))
-    p = vm.camera.centre + ray * z * np.linalg.norm([(uc - K[0, 2]) / K[0, 0], (vc - K[1, 2]) / K[1, 1], 1.0])
+    to_z = np.linalg.norm([(uc - K[0, 2]) / K[0, 0], (vc - K[1, 2]) / K[1, 1], 1.0])  # ray length per unit z-depth
+    p_surface = vm.camera.centre + ray * z * to_z
+    p = p_surface if z_contact is None else vm.camera.centre + ray * z_contact * to_z
     d2 = vm.dir2[:, rows, cols]
     vec = (d2 * wts).sum(1) / wts.sum()
     coherence = float(np.linalg.norm(vec) / max(1e-9, (np.linalg.norm(d2, axis=0) * wts).sum() / wts.sum()))
     theta = float(0.5 * np.arctan2(vec[1], vec[0])) if np.linalg.norm(vec) > 1e-6 else None
     plane_n = geo.image_line_plane_normal(vm.camera, p, theta) if theta is not None else None
-    # the surface normal: PCA of the lifted cells of the whole map within normal_radius_m of p
+    # the surface normal: PCA of the lifted cells of the whole map within normal_radius_m of the visible surface point
     flat = full_points.reshape(-1, 3)
     cell_m = vm.patch * float(np.linalg.norm(p - vm.camera.centre)) / float(vm.camera.K[0, 0])  # a cell's width at p
     radius = max(cfg.normal_radius_m, 2.5 * cell_m)  # a patch grid needs a neighbourhood of a few cells
-    near = np.isfinite(flat).all(1) & (np.linalg.norm(flat - p, axis=1) <= radius)
+    near = np.isfinite(flat).all(1) & (np.linalg.norm(flat - p_surface, axis=1) <= radius)
     normal = geo.fit_normal(flat[near], vm.camera.centre)
     line3d = approach3d = None
     if cfg.use_3d_layers and vm.dir3d is not None:
@@ -158,6 +169,7 @@ def decode_peak(
         float(vm.conf[rows, cols].mean()),
         ray,
         vm.camera.centre,
+        z_contact is not None,
     )
 
 
@@ -255,7 +267,8 @@ def decode_maps(views: list[ViewMap], cfg: DecodeConfig | None = None) -> list[C
     for g in merge_views(peaks, cfg):
         w = np.array([q.score for q in g])
         p = (np.stack([q.p for q in g]) * w[:, None]).sum(0) / w.sum()
-        tri = triangulate(g, cfg.merge_m)
+        by_depth = all(q.cdepth_used for q in g)  # every view has the contact's own depth: no triangulation needed
+        tri = None if by_depth else triangulate(g, cfg.merge_m)
         if tri is not None:
             p = tri
         try:
@@ -263,7 +276,11 @@ def decode_maps(views: list[ViewMap], cfg: DecodeConfig | None = None) -> list[C
         except ValueError:
             continue
         rules["point"] = (
-            "triangulation of the two views' peak rays" if tri is not None else "peak ray at the depth map (one view)"
+            "peak ray at the contact-depth layer (views averaged)"
+            if by_depth
+            else "triangulation of the two views' peak rays"
+            if tri is not None
+            else "peak ray at the depth map (one view)"
         )
         conf = float(max(q.score * q.coherence * q.conf_layer for q in g))
         out.append(Candidate(g[0].kind, g[0].inst, p, a, line, conf, g, rules))

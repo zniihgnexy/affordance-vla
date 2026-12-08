@@ -43,6 +43,33 @@ def summarise(rows: list[dict]) -> dict:
     return out
 
 
+FRAME_COLS = (
+    "n_targets",
+    "n_template",
+    "n_candidates",
+    "n_findable",
+    "recall",
+    "recall_findable",
+    "precision",
+    "named_found",
+    "named_top",
+    "chance_top",
+)
+
+
+def summarise_frames(rows: list[dict]) -> dict:
+    """The frame rows of `evaluate_scene` as means over frames (NaN entries skipped), and the median rank of the named
+    target's candidate among all candidates (by confidence) where it was found."""
+    out: dict = {"n": len(rows)}
+    for key in FRAME_COLS:
+        v = np.array([r[key] for r in rows if r.get(key) is not None], float)
+        v = v[~np.isnan(v)]
+        out[f"{key} mean"] = float(v.mean()) if len(v) else None
+    ranks = [r["named_rank"] for r in rows if r.get("named_rank") is not None]
+    out["named_rank median"] = float(np.median(ranks)) if ranks else None
+    return out
+
+
 def group_by(rows: list[dict], keys: tuple[str, ...]) -> dict[tuple, list[dict]]:
     out: dict[tuple, list[dict]] = {}
     for r in rows:

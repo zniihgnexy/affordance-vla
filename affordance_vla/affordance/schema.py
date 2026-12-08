@@ -17,7 +17,9 @@ Conventions
   Ids >= 1 name labelled instances; `ViewMap.kinds` maps each to its kind ("drawer_handle", "object:mug", ...).
 - Optional layers, off by default, added only when the 2D layers lose too much 3D (see the S1-1 note):
   `dir3d` (6, H, W): the closing line as the symmetric matrix l l^T (xx, yy, zz, xy, xz, yz) in the base frame, an
-  undirected 3D field; `appr3d` (3, H, W): the approach direction (a unit vector, base frame).
+  undirected 3D field; `appr3d` (3, H, W): the approach direction (a unit vector, base frame); `cdepth` (H, W): the
+  z-depth, in this camera, of the contact point the cell belongs to (the contact, not the visible surface: it can be
+  behind it), where the score is above a small threshold.
 """
 
 from __future__ import annotations
@@ -83,6 +85,9 @@ class ViewMap:
     offset: np.ndarray | None = (
         None  # (2, H, W) optional: where inside the cell the score is centred (pixels, 0..patch)
     )
+    cdepth: np.ndarray | None = (
+        None  # (H, W) optional: z-depth of the contact point, metres (0 where there is no score)
+    )
 
     def __post_init__(self) -> None:
         h, w = self.score.shape
@@ -95,6 +100,8 @@ class ViewMap:
             raise ValueError(f"dir3d must be (6, {h}, {w}), got {self.dir3d.shape}")
         if self.appr3d is not None and self.appr3d.shape != (3, h, w):
             raise ValueError(f"appr3d must be (3, {h}, {w}), got {self.appr3d.shape}")
+        if self.cdepth is not None and self.cdepth.shape != (h, w):
+            raise ValueError(f"cdepth must be ({h}, {w}), got {self.cdepth.shape}")
 
     @property
     def shape(self) -> tuple[int, int]:

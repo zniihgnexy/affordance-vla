@@ -52,8 +52,9 @@ def region(points: np.ndarray, centre, half_y, half_z) -> np.ndarray:
     return (np.abs(points[..., 1] - c[1]) < half_y) & (np.abs(points[..., 2] - c[2]) < half_z)
 
 
-def scene(targets_spec, ignore_centre=None, with_3d=False, cams=None):
-    """Views of the wall with one handle region per spec dict(inst, kind, point, closing, approach, half_y, half_z)."""
+def scene(targets_spec, ignore_centre=None, with_3d=False, cams=None, **paint):
+    """Views of the wall with one handle region per spec dict(inst, kind, point, closing, approach, half_y, half_z);
+    `paint`: more arguments for `paint_view` (with_cdepth, require_pixels, mode)."""
     cams = cams or two_cameras()
     views = []
     for cam in cams:
@@ -70,7 +71,7 @@ def scene(targets_spec, ignore_centre=None, with_3d=False, cams=None):
             )
         if ignore_centre is not None:
             inst[region(pts, ignore_centre, 0.10, 0.10) & (inst == BACKGROUND)] = IGNORE
-        views.append(paint_view(cam, depth, inst, targets, with_3d))
+        views.append(paint_view(cam, depth, inst, targets, with_3d, **paint))
     return views
 
 

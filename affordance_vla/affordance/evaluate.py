@@ -25,6 +25,9 @@ VARIANTS = {
     "patch16_offset": {"patch": 16, "use_3d": False, "views": "all", "offset": True},
     "patch16_offset_3d": {"patch": 16, "use_3d": True, "views": "all", "offset": True},
 }
+# the same settings reading the contact-depth layer `cdepth` (the contact's own depth along the view ray)
+VARIANTS_CD = {f"{k}_cd": v | {"use_cd": True} for k, v in VARIANTS.items()}
+ALL_VARIANTS = VARIANTS | VARIANTS_CD
 HIT_M = 0.02  # a candidate counts as right for calibration if its contact is within this of the truth
 
 
@@ -40,8 +43,10 @@ def variant_views(pixel_views: list[ViewMap], variant: dict) -> list[ViewMap]:
 def decode_variant(pixel_views: list[ViewMap], variant: dict, templates: dict, meta: dict | None = None):
     """(candidates, records) decoded from the views of one variant."""
     views = variant_views(pixel_views, variant)
-    cfg = DecodeConfig.for_patch(variant["patch"], use_3d_layers=variant["use_3d"])
-    cands = decode_maps(views, cfg)
+    kw = {"use_3d_layers": variant["use_3d"], "use_contact_depth": variant.get("use_cd", False)}
+    if "max_candidates" in variant:
+        kw["max_candidates"] = variant["max_candidates"]
+    cands = decode_maps(views, DecodeConfig.for_patch(variant["patch"], **kw))
     return cands, record_from_candidates(cands, templates, meta)
 
 
