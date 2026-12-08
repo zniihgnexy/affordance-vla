@@ -109,7 +109,7 @@ def figure(df: pd.DataFrame, names: list[str], path: Path) -> None:
     ax.set_xlabel("smallest clearance over the whole travel (cm); values beyond ±10 cm drawn at the edge")
     ax.set_ylabel("scenes")
     ax.legend(fontsize=8)
-    ax.set_title(f"{len(loops)} closed-loop-bar scenes")
+    ax.set_title(f"{len(loops)} closed-loop-bar scenes (g1 and g2_post_* coincide)", fontsize=10)
     ax = axes[1]
     for n in names:
         v = np.sort(loops[f"{n}_static_min_cm"].to_numpy())
@@ -129,7 +129,7 @@ def figure(df: pd.DataFrame, names: list[str], path: Path) -> None:
         ax.bar(names, vals, bottom=bottom, color=shade, label=kind.replace("_", " "))
         bottom += vals
     ax.set_ylabel("scenes")
-    ax.set_title("feasible along the whole travel / blocked part-way / blocked from the start")
+    ax.set_title("whole travel feasible / blocked mid-travel / blocked at start", fontsize=10)
     ax.legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(path, dpi=120)
