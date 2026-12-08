@@ -1,0 +1,15 @@
+# AFFO-57: the data bundle for the stage-2 visualisation notebook. Paths are relative to $W (NAS) unless absolute.
+name: s2_viz_v1
+heads_run: runs/affordance_module/s2_1_heads_v1      # S2-1 outputs (read only)
+labels_run: runs/affordance_module/s2_1_labels_v1    # S2-1 labels (read only)
+q7_run: runs/affordance_module/s1_2_diag_v1/q7       # S1-2 Q7 snapshots and predictions (read only)
+q7_ckpt: affo20_R2_12000                             # the run whose edit effect is drawn ("R2 (S1-2)")
+bundle: report/media/weekly_2026_12_07/affordance_stage2_viz/bundle   # relative to the repository root
+frame: far30
+split: unseen_both                                   # unseen kitchen and unseen instance
+seed: 0                                              # the seed whose maps are drawn; curves and error tables use all
+types: [drawer_handle, door_handle, knob, object]    # first sample in name order of each type (decoded and seen in both views)
+gallery: {hits: 4, fails: 4, rng_seed: 0}            # seeded random picks among the dense head's hits / misses
+q7_snapshots: 6                                      # snapshots exported for the edit-effect figure (seeded pick per task)
+q7_seed: 0
+max_mb: 20
