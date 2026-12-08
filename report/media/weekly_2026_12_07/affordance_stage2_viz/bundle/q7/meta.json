@@ -81,5 +81,6 @@
   "control0",
   "control1"
  ],
+ "frame": "rc365_base",
  "commit": "06c6b55"
 }
