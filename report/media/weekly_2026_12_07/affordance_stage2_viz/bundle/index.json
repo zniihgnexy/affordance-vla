@@ -182,7 +182,7 @@
   "q7_seed": 0,
   "max_mb": 20
  },
- "commit": "121b5ac",
+ "commit": "af74b95",
  "source": {
   "heads_run": "runs/affordance_module/s2_1_heads_v1",
   "train_commit": "49ec0aa",
