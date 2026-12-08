@@ -30,6 +30,7 @@ select = ["E", "F", "W", "I"]
 # notebook builders hold the notebooks' Markdown as long string literals
 "scripts/report/build_*.py" = ["E501"]
 "scripts/report/weekly_*.py" = ["E501"]
+"scripts/report/stage2_viz_text.py" = ["E501"]  # the notebook captions
 
 [tool.ruff.lint.isort]
 known-first-party = ["affordance_vla"]

@@ -616,3 +616,31 @@ Cost: GPU 355 s (features) + 1538 s (training) = 0.53 h for the final runs; with
 0.8 h (budget 3 h). Result (far30 frame, unseen kitchen + instance, 541 frames, mean of 3 seeds): 3 cm hit rate 1.2 / 6.2 / 16.0 %
 (regression / grid / dense), named target ranked first 20.3 / 44.5 / 62.7 % (chance 14.8 %). Protocol O pass line **not passed**:
 dense beats regression by 14.8 points but the 8 x 8 grid by only 9.8 points (threshold 10).
+
+## 21b. Stage 2 in pictures: visualisation bundle and notebook (AFFO-57, sub-issue of AFFO-49; server CPU for the bundle, Mac for the notebook; no GPU)
+
+> Merged into `main` by VLA Lead on 2026-12-08 after the project lead confirmed the figures on AFFO-57 (choice A, with the
+> figure 1 and figure 17 fixes of `dde033d`); numbered 21b, next to the S2-1 run it draws, so that section 22 stays for S2-2 (AFFO-55).
+
+Record: `docs/vla/2026-12-08_VLA_branch_affordance模块_S2可视化.md`. Figures of what stage 2 trained (overview, supervision signals) and
+learned (layer-by-layer maps, 3D scenes, error plots, a gallery of dense-head hits and misses, training curves) on the real data of
+S2-1 (AFFO-54, read only), plus the interface part of S2-2: a schematic of the four injection routes and the edit-effect figure from
+S1-2's R2 run (labelled "R2 (S1-2)", read only; AFFO-55 had not delivered). Config: `configs/affordance/s2_viz.yaml`. Code:
+`affordance_vla/viz/` (matplotlib/plotly, numpy-only module untouched), `scripts/affordance/s2_viz_export_bundle.py`,
+`scripts/report/build_affordance_stage2_viz.py` (+ `stage2_viz_text.py`, the captions), weekly section
+`scripts/report/weekly_2026_12_07_affordance_stage2_viz.py`. Outputs: `report/media/weekly_2026_12_07/affordance_stage2_viz/`
+(PNG figures, `scene3d_drawer_interactive.html`, `bundle/` = 4.3 MB of data) and `report/experiments/2026-12-08_affordance_stage2_viz.ipynb`.
+
+```bash
+# 1. the bundle (server, CPU, reads $W/runs/affordance_module/{s2_1_heads_v1,s2_1_labels_v1,s1_2_diag_v1/q7}; git add the bundle afterwards)
+source envs/server/project_env.sh; export W=/mnt/nas/xinyizheng/affordance_vla PYTHONPATH="$PWD:$PYTHONPATH"
+python scripts/affordance/s2_viz_export_bundle.py --config configs/affordance/s2_viz.yaml
+# 2. the figures and the executed notebook (Mac, env affordance-vla-sim, reads only the bundle, ~20 s)
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/report/build_affordance_stage2_viz.py
+# later, S2-2's edit effect: export a bundle of its Q7-format run, then build from it (the figures take any Q7 bundle)
+python scripts/affordance/s2_viz_export_bundle.py --config configs/affordance/s2_viz.yaml --set q7_run=<S2-2 run dir> --set q7_ckpt=<checkpoint> --set bundle=<new bundle dir>
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/report/build_affordance_stage2_viz.py --bundle <new bundle dir>
+```
+
+Cost: no GPU. Not a result: the figures show the S2-1 numbers (3 cm hit rate 1.2 / 6.2 / 16.0 %, regression / grid / dense, far30, unseen
+kitchen + instance) and the S1-2 numbers (gamma 0.56 real edit, 0.51 random control, R2 12k) in pictures.

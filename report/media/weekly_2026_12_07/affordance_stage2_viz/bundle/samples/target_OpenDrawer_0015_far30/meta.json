@@ -1,0 +1,16 @@
+{
+ "sample": "target_OpenDrawer_0015",
+ "frame": "far30",
+ "task": "OpenDrawer",
+ "split": "unseen_both",
+ "part": "test",
+ "kind": "drawer_handle",
+ "lang": "Open the right drawer.",
+ "frame_step": null,
+ "event_step": null,
+ "head_params": {
+  "regression": 2473230,
+  "grid": 2058575,
+  "dense": 1760591
+ }
+}

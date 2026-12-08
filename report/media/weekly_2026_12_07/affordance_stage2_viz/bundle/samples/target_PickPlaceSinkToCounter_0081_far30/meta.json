@@ -1,0 +1,16 @@
+{
+ "sample": "target_PickPlaceSinkToCounter_0081",
+ "frame": "far30",
+ "task": "PickPlaceSinkToCounter",
+ "split": "unseen_both",
+ "part": "test",
+ "kind": "object:bell_pepper",
+ "lang": "Pick the bell pepper from the sink and place it on the plate located on the counter.",
+ "frame_step": null,
+ "event_step": null,
+ "head_params": {
+  "regression": 2473230,
+  "grid": 2058575,
+  "dense": 1760591
+ }
+}
