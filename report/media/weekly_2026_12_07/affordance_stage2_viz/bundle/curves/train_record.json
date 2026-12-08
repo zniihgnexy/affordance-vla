@@ -1,0 +1,101 @@
+{
+  "commit": "49ec0aa",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "runs": [
+    {
+      "head": "regression",
+      "seed": 0,
+      "train_frames": 654,
+      "val_frames": 99,
+      "best_epoch": 22,
+      "best_val": 2.422142540364329,
+      "params": 2473230,
+      "seconds": 155.18031406402588
+    },
+    {
+      "head": "regression",
+      "seed": 1,
+      "train_frames": 654,
+      "val_frames": 99,
+      "best_epoch": 14,
+      "best_val": 2.6513604704309444,
+      "params": 2473230,
+      "seconds": 95.14212727546692
+    },
+    {
+      "head": "regression",
+      "seed": 2,
+      "train_frames": 654,
+      "val_frames": 99,
+      "best_epoch": 31,
+      "best_val": 2.414068446916086,
+      "params": 2473230,
+      "seconds": 94.94052624702454
+    },
+    {
+      "head": "grid",
+      "seed": 0,
+      "train_frames": 654,
+      "val_frames": 99,
+      "best_epoch": 43,
+      "best_val": 3.276660291233448,
+      "params": 2058575,
+      "seconds": 146.14756989479065
+    },
+    {
+      "head": "grid",
+      "seed": 1,
+      "train_frames": 654,
+      "val_frames": 99,
+      "best_epoch": 40,
+      "best_val": 3.1896525457764815,
+      "params": 2058575,
+      "seconds": 143.55589532852173
+    },
+    {
+      "head": "grid",
+      "seed": 2,
+      "train_frames": 654,
+      "val_frames": 99,
+      "best_epoch": 39,
+      "best_val": 3.253800444034013,
+      "params": 2058575,
+      "seconds": 146.03100609779358
+    },
+    {
+      "head": "dense",
+      "seed": 0,
+      "train_frames": 654,
+      "val_frames": 99,
+      "best_epoch": 43,
+      "best_val": 2.850003792029439,
+      "params": 1760591,
+      "seconds": 318.27618932724
+    },
+    {
+      "head": "dense",
+      "seed": 1,
+      "train_frames": 654,
+      "val_frames": 99,
+      "best_epoch": 44,
+      "best_val": 2.867726307129017,
+      "params": 1760591,
+      "seconds": 220.32419157028198
+    },
+    {
+      "head": "dense",
+      "seed": 2,
+      "train_frames": 654,
+      "val_frames": 99,
+      "best_epoch": 50,
+      "best_val": 2.808552288747571,
+      "params": 1760591,
+      "seconds": 216.1687753200531
+    }
+  ],
+  "seconds_total": 1537.8271834850311
+}

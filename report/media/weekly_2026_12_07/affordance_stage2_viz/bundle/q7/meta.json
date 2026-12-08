@@ -1,0 +1,85 @@
+{
+ "snapshots": [
+  {
+   "task": "OpenDrawer",
+   "episode": 40,
+   "step": 75,
+   "lang": "Open the right drawer.",
+   "alternate": "stack_4_left_group_3_door_handle_main",
+   "category": null,
+   "distance_m": 0.6085560057185952,
+   "event_step": 126,
+   "kind": "slide"
+  },
+  {
+   "task": "OpenCabinet",
+   "episode": 50,
+   "step": 33,
+   "lang": "Open the cabinet doors.",
+   "alternate": "cab_1_right_group_left_door_handle_main",
+   "category": null,
+   "distance_m": 0.08186244931739858,
+   "event_step": 56,
+   "kind": "hinge"
+  },
+  {
+   "task": "TurnOffStove",
+   "episode": 37,
+   "step": 45,
+   "lang": "Turn off the front left burner of the stove.",
+   "alternate": "stove_main_group_1_knob_rear_left",
+   "category": null,
+   "distance_m": 0.09628461761860768,
+   "event_step": 153,
+   "kind": "hinge"
+  },
+  {
+   "task": "PickPlaceCounterToCabinet",
+   "episode": 33,
+   "step": 27,
+   "lang": "Pick the egg from the counter and place it in the cabinet.",
+   "alternate": "distr_counter",
+   "category": "mustard",
+   "distance_m": 0.08529692803055895,
+   "event_step": 92,
+   "kind": "grasp"
+  },
+  {
+   "task": "PickPlaceCounterToStove",
+   "episode": 26,
+   "step": 29,
+   "lang": "Pick the sweet potato from the plate and place it in the pan.",
+   "alternate": "obj_container",
+   "category": "plate",
+   "distance_m": 0.09400520547576799,
+   "event_step": 97,
+   "kind": "grasp"
+  },
+  {
+   "task": "PickPlaceSinkToCounter",
+   "episode": 12,
+   "step": 34,
+   "lang": "Pick the onion from the sink and place it on the plate located on the counter.",
+   "alternate": "distr_counter",
+   "category": "hotdog_bun",
+   "distance_m": 0.673791048993454,
+   "event_step": 114,
+   "kind": "grasp"
+  }
+ ],
+ "pick": [
+  7,
+  29,
+  32,
+  61,
+  71,
+  79
+ ],
+ "ckpt": "affo20_R2_12000",
+ "edits": [
+  "real",
+  "control0",
+  "control1"
+ ],
+ "commit": "06c6b55"
+}

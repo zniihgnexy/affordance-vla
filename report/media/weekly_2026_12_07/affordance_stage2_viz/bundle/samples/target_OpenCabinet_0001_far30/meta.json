@@ -1,0 +1,16 @@
+{
+ "sample": "target_OpenCabinet_0001",
+ "frame": "far30",
+ "task": "OpenCabinet",
+ "split": "unseen_both",
+ "part": "test",
+ "kind": "door_handle",
+ "lang": "Open the cabinet door.",
+ "frame_step": null,
+ "event_step": null,
+ "head_params": {
+  "regression": 2473230,
+  "grid": 2058575,
+  "dense": 1760591
+ }
+}

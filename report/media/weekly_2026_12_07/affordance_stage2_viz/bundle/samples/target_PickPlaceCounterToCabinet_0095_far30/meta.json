@@ -1,0 +1,16 @@
+{
+ "sample": "target_PickPlaceCounterToCabinet_0095",
+ "frame": "far30",
+ "task": "PickPlaceCounterToCabinet",
+ "split": "unseen_both",
+ "part": "test",
+ "kind": "object:sponge",
+ "lang": "Pick the sponge from the counter and place it in the cabinet.",
+ "frame_step": null,
+ "event_step": null,
+ "head_params": {
+  "regression": 2473230,
+  "grid": 2058575,
+  "dense": 1760591
+ }
+}
