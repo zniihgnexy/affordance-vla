@@ -569,3 +569,42 @@ Cost and result: Q1 about 10 minutes of CPU; Q7 alternates about 9 minutes on 6 
 `164_s1_2_q7` about 16 minutes on one card (0.27 GPU hours; budget 1 hour). The first alternates pass (8-30 cm, workspace margin
 5 cm) found no other target in OpenDrawer, SinkToCounter and CounterToStove; the config now has 8-70 cm and 15 cm, the first-pass
 files are kept in `q7/snapshots_first_try/`. `run_record.json` in the output folder holds the commit, seeds and queue times.
+
+## 21. Map heads on frozen VLM features: regression vs 8 x 8 grid vs 16 x 16 dense (AFFO-54, S2-1 of AFFO-49; server, CPU labels, GPU about 0.8 h)
+
+> Section number set by the author of AFFO-54; the VLA Lead may renumber it when it is merged (S2-2 also adds a section).
+
+Record: `docs/vla/2026-12-09_VLA_branch_affordance模块_S2-1_map头对比.md`. Three heads read the same cached, frozen Qwen3-VL-4B vision
+features (two third-person views) plus a frozen instruction embedding and output the interactable score, 3D closing line,
+approach direction, contact depth and confidence; every output is decoded by the module's decoder into `interaction_record/v1`.
+Labels: `configs/affordance/s2_1_labels_v1.yaml` (1973 samples, frames `far30` (main), `far15`, `lead30`, 224 px, the S1-1 adapter
+unchanged). Heads: `configs/affordance/s2_1_heads.yaml`. Code: `affordance_vla/affordance/heads/` (torch + numpy only, outside the
+module core), `scripts/affordance/s2_1_*.py`, queue wrappers `run_s2_1_{features,train}_gpu.sh`. Outputs:
+`$W/runs/affordance_module/s2_1_labels_v1/` (`samples/`, `roundtrip/`) and `$W/runs/affordance_module/s2_1_heads_v1/`
+(`cache/`, `heads/`, `preds/`, `eval/`, `overlays/`, `scenes/`; `cache_config.json`, `train_record.json`, `cache/features_record.json`
+hold the resolved config, commit and seeds). Logs: `$W/logs/affo54_*.log`, queue logs `164_s2_1_{features,train}.log`.
+
+```bash
+source envs/server/project_env.sh; export W=/mnt/nas/xinyizheng/affordance_vla PYTHONPATH="$PWD:$PYTHONPATH:$PWD/scripts/affordance"
+# 1. labels (CPU, 12 processes, ~85 min) and their round trip (CPU, ~8 min) with the S1-1 tools
+"$RC365_PYTHON" scripts/affordance/gen_labels.py --config configs/affordance/s2_1_labels_v1.yaml
+"$RC365_PYTHON" scripts/affordance/roundtrip_scene.py --run $W/runs/affordance_module/s2_1_labels_v1 --workers 10
+"$RC365_PYTHON" scripts/affordance/report_tables_scene.py --run $W/runs/affordance_module/s2_1_labels_v1   # -> roundtrip/tables.md
+# 2. cache (CPU), frozen features (GPU job, ~6 min), three heads x 3 seeds (GPU job, ~26 min)
+"$RC365_PYTHON" scripts/affordance/s2_1_build_cache.py --config configs/affordance/s2_1_heads.yaml --workers 12
+bash scripts/server/submit_queue_job.sh 164 s2_1_features 16000 1 "cards=0 2 3 1" -- bash $PWD/scripts/affordance/run_s2_1_features_gpu.sh
+bash scripts/server/submit_queue_job.sh 164 s2_1_train 16000 1 "cards=0 2 3 1" -- bash $PWD/scripts/affordance/run_s2_1_train_gpu.sh
+# 3. decode + score every head (CPU, under 15 min), tables with the Protocol O pass line, overlays, figures of the weekly section
+"$RC365_PYTHON" scripts/affordance/s2_1_eval.py --config configs/affordance/s2_1_heads.yaml --workers 12
+"$RC365_PYTHON" scripts/affordance/s2_1_tables.py --config configs/affordance/s2_1_heads.yaml      # -> eval/tables.md, eval/summary.json
+"$RC365_PYTHON" scripts/affordance/s2_1_overlays.py --config configs/affordance/s2_1_heads.yaml    # -> overlays/<head>/<type>_<k>.png
+"$RC365_PYTHON" scripts/affordance/s2_1_figures.py --config configs/affordance/s2_1_heads.yaml
+# 4. one scene end to end: learned map, decoded interaction_record/v1 JSON and overlay (CPU, seconds)
+"$RC365_PYTHON" scripts/affordance/s2_1_scene.py --config configs/affordance/s2_1_heads.yaml --sample target_OpenDrawer_0015 \
+    --frame far30 --head dense --seed 0 --out $W/runs/affordance_module/s2_1_heads_v1/scenes/OpenDrawer_0015_dense   # overlay.png, records.json, maps.npz
+```
+
+Cost: GPU 355 s (features) + 1538 s (training) = 0.53 h for the final runs; with the earlier small trial runs in the queue about
+0.8 h (budget 3 h). Result (far30 frame, unseen kitchen + instance, 541 frames, mean of 3 seeds): 3 cm hit rate 1.2 / 6.2 / 16.0 %
+(regression / grid / dense), named target ranked first 20.3 / 44.5 / 62.7 % (chance 14.8 %). Protocol O pass line **not passed**:
+dense beats regression by 14.8 points but the 8 x 8 grid by only 9.8 points (threshold 10).
