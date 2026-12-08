@@ -1,0 +1,12 @@
+# AFFO-55 (S2-2): the human TARGET-split demonstrations of the three pick-and-place tasks (the target kitchens and objects
+# are not in AFFO-20's training mixture), same extractor and output format as extract_picks.yaml (AFFO-20), so that the
+# open-loop gain can be measured on frames the interfaces never trained on. 40 episodes per task; 12 processes.
+name: extract_target_picks_v1
+data_root: data/robocasa365
+splits: [target]
+workers: 12
+tasks:
+  PickPlaceCounterToCabinet: {kind: object, names: [obj], limit: {target: 40}}
+  PickPlaceCounterToStove: {kind: object, names: [obj], limit: {target: 40}}
+  PickPlaceSinkToCounter: {kind: object, names: [obj], limit: {target: 40}}
+out: runs/rc365_plan/extract_target_picks_v1
