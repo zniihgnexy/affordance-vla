@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 
 from affordance_vla.config import load_config
+from affordance_vla.viz.framed import Q7_FRAME
 from affordance_vla.viz.selection import failure_type, select_samples
 
 REPO = Path(__file__).resolve().parents[2]
@@ -119,6 +120,7 @@ def export_q7(cfg: dict, w: Path, out: Path) -> None:
                 "pick": pick,
                 "ckpt": cfg["q7_ckpt"],
                 "edits": meta["edits"],
+                "frame": Q7_FRAME,
                 "commit": meta["commit"],
             },
             indent=1,
@@ -126,6 +128,11 @@ def export_q7(cfg: dict, w: Path, out: Path) -> None:
         )
     )
     (out / "q7_summary.json").write_text(json.dumps(summ, default=str))
+    # the cameras of the Q7 images: posed in the robot base frame of AFFO-20, the frame of gripper, contacts and chunks
+    cams = json.loads((w / cfg["q7_cameras"]).read_text())
+    (out / "cameras_base.json").write_text(
+        json.dumps({"frame": Q7_FRAME, "source": cfg["q7_cameras"], "cameras": cams}, indent=1)
+    )
     shutil.copy(src / "q7_tables.md", out / "q7_tables.md")
 
 

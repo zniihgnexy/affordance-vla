@@ -10,9 +10,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-from affordance_vla.affordance.lift import project
-from affordance_vla.affordance.schema import Camera
 from affordance_vla.viz import draw
+from affordance_vla.viz.framed import FramedCameras
 from affordance_vla.viz.style import FROZEN, INK, MUTE, TRAINED
 
 MOTION_SCALE_M = 0.0108  # base-frame gripper displacement per unit of a translation action (AFFO-20, measured)
@@ -227,8 +226,8 @@ def snapshot_gamma(
     return dot / max(float(dl @ dl), 1e-12), dot / max(float(np.linalg.norm(dp) * np.linalg.norm(dl)), 1e-12)
 
 
-def _plot(ax, cam: Camera, path: np.ndarray, seen: list, **kw) -> None:
-    uv, z = project(cam, path)
+def _plot(ax, proj, path: np.ndarray, seen: list, **kw) -> None:
+    uv, z = proj(path)
     ok = np.isfinite(uv).all(1) & (z > 0)
     ax.plot(uv[ok, 0], uv[ok, 1], **kw)
     seen.append(uv[ok])
@@ -244,11 +243,12 @@ def _zoom(ax, seen: list, size: int, margin: float = 0.35, min_half: float = 22.
     ax.set_ylim(c[1] + half, c[1] - half)
 
 
-def edit_effect_figure(q7: dict, cams: list[Camera], picks: list[int] | None = None, run_label: str = "R2 (S1-2)"):
+def edit_effect_figure(q7: dict, cams: FramedCameras, picks: list[int] | None = None, run_label: str = "R2 (S1-2)"):
     """Rows: snapshots; columns: view 0 / view 1 of the policy's images. In each: grey dotted = the demonstrated chunk,
     blue = the policy given the demonstrated plan, red = the policy given the plan edited to another target (dashed:
     what the edit should give), orange = the policy given a random-direction edit of the same size (the control)."""
     a, meta = q7["arrays"], q7["meta"]
+    frame = meta["frame"]  # the frame of gripper, contacts and chunks; `cams.project` refuses another frame
     picks = picks if picks is not None else list(range(min(3, len(a["chunk"]))))
     fig, axes = plt.subplots(len(picks), 2, figsize=(7.4, 3.65 * len(picks)), squeeze=False)
     fig.subplots_adjust(wspace=0.03, hspace=0.22, left=0.01, right=0.995, top=0.93, bottom=0.02)
@@ -260,10 +260,14 @@ def edit_effect_figure(q7: dict, cams: list[Camera], picks: list[int] | None = N
         for v in range(2):
             ax = axes[r, v]
             draw.show_image(ax, a["images"][k, v])
-            cam, seen = cams[v], []
+            seen = []
+
+            def proj(pts, v=v):
+                return cams.project(v, pts, frame)
+
             _plot(
                 ax,
-                cam,
+                proj,
                 chunk_path(g0, a["chunk"][k]),
                 seen,
                 color="#e8e8e8",
@@ -272,18 +276,18 @@ def edit_effect_figure(q7: dict, cams: list[Camera], picks: list[int] | None = N
                 label="demonstrated chunk",
             )
             for e, c in enumerate(a["contact"][k][1:]):
-                _plot(ax, cam, chunk_path(g0, pred[V_CTRL0 + e]), seen, color="#e8a13a", lw=1.4, alpha=0.95)
-                uv = project(cam, c[None])[0][0]
+                _plot(ax, proj, chunk_path(g0, pred[V_CTRL0 + e]), seen, color="#e8a13a", lw=1.4, alpha=0.95)
+                uv = proj(c[None])[0][0]
                 ax.scatter(*uv, marker="x", s=36, color="#e8a13a", zorder=6)
                 seen.append(uv[None])
             _plot(
-                ax, cam, chunk_path(g0, pred[V_DEMO]), seen, color="#6fa8ff", lw=2.0, label="policy, demonstrated plan"
+                ax, proj, chunk_path(g0, pred[V_DEMO]), seen, color="#6fa8ff", lw=2.0, label="policy, demonstrated plan"
             )
-            _plot(ax, cam, label_path, seen, color="#ff5a4a", ls="--", lw=1.4, label="what the edit should give")
-            _plot(ax, cam, chunk_path(g0, pred[V_REAL]), seen, color="#ff5a4a", lw=2.2, label="policy, edited plan")
-            uv = project(cam, a["contact"][k, 0][None])[0][0]
+            _plot(ax, proj, label_path, seen, color="#ff5a4a", ls="--", lw=1.4, label="what the edit should give")
+            _plot(ax, proj, chunk_path(g0, pred[V_REAL]), seen, color="#ff5a4a", lw=2.2, label="policy, edited plan")
+            uv = proj(a["contact"][k, 0][None])[0][0]
             ax.scatter(*uv, marker="X", s=70, color="#ff5a4a", edgecolors="white", linewidths=0.8, zorder=7)
-            uv0 = project(cam, g0[None])[0][0]
+            uv0 = proj(g0[None])[0][0]
             ax.scatter(*uv0, s=36, facecolors="none", edgecolors="cyan", linewidths=1.4, zorder=7)
             seen += [uv[None], uv0[None]]
             _zoom(ax, seen, a["images"].shape[2])

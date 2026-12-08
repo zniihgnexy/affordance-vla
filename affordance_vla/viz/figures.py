@@ -55,7 +55,7 @@ def registry(b: Bundle) -> dict:
         "curves": curves_figure,
         "curves_selection": selection_curves_figure,
         "routes": lambda b: routes_figure(),
-        "edit_effect": lambda b: edit_effect_figure(b.q7(), b.main_frames()[0].cameras, EDIT_PICKS),
+        "edit_effect": lambda b: edit_effect_figure(b.q7(), b.q7_cameras(), EDIT_PICKS),
         "edit_gain": lambda b: gain_figure(b.q7()),
     }
     return reg

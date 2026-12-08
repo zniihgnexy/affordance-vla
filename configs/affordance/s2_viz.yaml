@@ -12,4 +12,5 @@ types: [drawer_handle, door_handle, knob, object]    # first sample in name orde
 gallery: {hits: 4, fails: 4, rng_seed: 0}            # seeded random picks among the dense head's hits / misses
 q7_snapshots: 6                                      # snapshots exported for the edit-effect figure (seeded pick per task)
 q7_seed: 0
+q7_cameras: runs/rc365_plan/cameras_base.json         # cameras of the Q7 images, in the robot base frame (AFFO-20), read only
 max_mb: 20

@@ -14,6 +14,7 @@ matplotlib.use("Agg")
 
 from affordance_vla.viz.bundle import Bundle  # noqa: E402
 from affordance_vla.viz.figures import frame_of, make, registry, supervision_frame  # noqa: E402
+from affordance_vla.viz.framed import Q7_FRAME, S2_1_FRAME, FramedCameras  # noqa: E402
 from affordance_vla.viz.injection import MOTION_SCALE_M, V_DEMO, V_REAL, chunk_path, snapshot_gamma  # noqa: E402
 from affordance_vla.viz.selection import failure_type, select_samples, type_of  # noqa: E402
 from affordance_vla.viz.supervision import CLASSES, cell_classes  # noqa: E402
@@ -170,3 +171,32 @@ def test_registry_names_are_unique_and_cover_the_required_figures(bundle):
     for need in ("overview", "supervision", "error_cdf", "gallery", "curves", "routes", "edit_effect"):
         assert need in names
     assert sum(n.startswith("layers_") for n in names) == 4 and sum(n.startswith("scene_") for n in names) >= 2
+
+
+def test_projection_refuses_points_of_another_frame():
+    specs = {"cam": {"pos": [0.0, 0.0, 0.0], "rot": np.eye(3).tolist(), "focal": 200.0, "size": 224}}
+    cams = FramedCameras.from_mujoco(Q7_FRAME, specs)
+    uv, z = cams.project(0, np.array([[0.0, 0.0, -1.0]]), Q7_FRAME)  # a MuJoCo camera looks along -z
+    assert np.allclose(uv, [[112.0, 112.0]]) and z[0] == pytest.approx(1.0)
+    with pytest.raises(ValueError, match="frame"):
+        cams.project(0, np.array([[0.0, 0.0, -1.0]]), S2_1_FRAME)
+
+
+@needs_bundle
+def test_q7_points_and_cameras_are_in_the_same_labelled_frame(bundle):
+    q7 = bundle.q7()
+    assert q7["meta"]["frame"] == bundle.q7_cameras().frame == Q7_FRAME
+    with pytest.raises(ValueError, match="frame"):  # the S2-1 cameras are posed in another frame (0.7 m apart in z)
+        frame_of(bundle, "drawer_handle").framed_cameras.project(0, q7["arrays"]["gripper"][:1], Q7_FRAME)
+
+
+@needs_bundle
+def test_in_every_q7_snapshot_the_gripper_is_inside_the_image_in_at_least_one_view(bundle):
+    q7, cams = bundle.q7(), bundle.q7_cameras()
+    size = q7["arrays"]["images"].shape[2]
+    for k, g in enumerate(q7["arrays"]["gripper"]):
+        inside = []
+        for v in range(2):
+            uv, z = cams.project(v, g[None], Q7_FRAME)
+            inside.append(bool(z[0] > 0 and (uv[0] >= 0).all() and (uv[0] < size).all()))
+        assert any(inside), f"snapshot {k}: the gripper is outside both views"

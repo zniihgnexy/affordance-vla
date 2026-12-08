@@ -19,6 +19,7 @@ from affordance_vla.affordance import record as rec
 from affordance_vla.affordance.decode import Candidate
 from affordance_vla.affordance.heads.predict import decode_head_frame, regression_view_maps
 from affordance_vla.affordance.schema import Camera, ViewMap
+from affordance_vla.viz.framed import S2_1_FRAME, FramedCameras
 
 HEADS = ("regression", "grid", "dense")
 PATCH = {"dense": 14, "grid": 28, "regression": 28}  # pixels of the 224 px image per cell of the head's grid
@@ -50,6 +51,10 @@ class Frame:
     def cameras(self) -> list[Camera]:
         K, T = self.arrays["K"], self.arrays["T"]
         return [Camera(f"view{v}", K[v].astype(float), T[v].astype(float), (SIZE, SIZE)) for v in range(2)]
+
+    @cached_property
+    def framed_cameras(self) -> FramedCameras:
+        return FramedCameras(S2_1_FRAME, tuple(self.cameras))
 
     @cached_property
     def targets(self) -> list[dict]:
@@ -169,3 +174,8 @@ class Bundle:
             "meta": meta,
             "summary": json.loads((self.root / "q7" / "q7_summary.json").read_text()),
         }
+
+    def q7_cameras(self) -> FramedCameras:
+        """The cameras of the Q7 images, posed in the frame of the Q7 points (`meta["frame"]`); 224 px."""
+        spec = json.loads((self.root / "q7" / "cameras_base.json").read_text())
+        return FramedCameras.from_mujoco(spec["frame"], spec["cameras"], SIZE)
