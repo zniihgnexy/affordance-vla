@@ -572,7 +572,15 @@ files are kept in `q7/snapshots_first_try/`. `run_record.json` in the output fol
 
 ## 21. Map heads on frozen VLM features: regression vs 8 x 8 grid vs 16 x 16 dense (AFFO-54, S2-1 of AFFO-49; server, CPU labels, GPU about 0.8 h)
 
-> Section number set by the author of AFFO-54; the VLA Lead may renumber it when it is merged (S2-2 also adds a section).
+> Merged into `main` with its code by VLA Lead on 2026-12-08 after the review of AFFO-54; S2-2 (AFFO-55) will be section 22.
+> Review checks (VLA Lead, outputs in `$W/runs/affordance_module/affo54_accept/`): 6 label samples regenerated at the recorded
+> commit `a148540` are byte-identical (108 files); the S1-1 v3 round trip rerun with this code is byte-identical; the eval
+> rerun from the delivered predictions gives every number of `eval/tables.md` again (two cosmetic differences: one heading
+> was reworded before the commit, and the "12 most frequent object categories" table picks among categories tied at n = 10,
+> so its rows can change between runs; decoded confidences differ below 3e-4 in 1.8 % of rows, BLAS-level float noise).
+> With the true contact depth swapped in for the heads' own (`affo54_accept/oracle_depth/`), the 3 cm hit rate on the main
+> split goes from 16.0 to 46.9 % (dense) and from 6.2 to 18.1 % (grid): the contact depth along the ray, predicted from RGB
+> features alone (test error 4.8 cm, training frames 1.2 cm), is what limits the 3D numbers.
 
 Record: `docs/vla/2026-12-09_VLA_branch_affordance模块_S2-1_map头对比.md`. Three heads read the same cached, frozen Qwen3-VL-4B vision
 features (two third-person views) plus a frozen instruction embedding and output the interactable score, 3D closing line,
