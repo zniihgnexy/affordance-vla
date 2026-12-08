@@ -52,7 +52,9 @@ def select_samples(rows: pd.DataFrame, cfg: dict) -> list[dict]:
             return
         seen.add(r["sample"])
         picks.append({"sample": r["sample"], "roles": [role], "type": r["type"], "kind": r["kind"], "task": r["task"],
-                      "failure": r["failure"], "contact_m": None if pd.isna(r["contact_m"]) else float(r["contact_m"])})
+                      "failure": r["failure"], "contact_m": None if pd.isna(r["contact_m"]) else float(r["contact_m"]),
+                      "along_ray_m": None if pd.isna(r["depth_along_ray_m"]) else float(r["depth_along_ray_m"]),
+                      "pixel_px": None if pd.isna(r["pixel_px"]) else float(r["pixel_px"])})
 
     for t in cfg["types"]:
         cand = pool[(pool["type"] == t) & pool["decoded"].astype(bool)]
