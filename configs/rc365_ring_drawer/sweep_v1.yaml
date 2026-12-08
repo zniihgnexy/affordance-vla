@@ -1,0 +1,21 @@
+# AFFO-45: the interaction sphere swept along the whole travel of every closed-loop-bar drawer of OpenDrawer.
+# Paths are relative to $W (the NAS work directory). Candidate definitions: candidates.yaml.
+base: candidates.yaml
+name: sweep_v1
+data_root: data/robocasa365
+split: pretrain
+task: OpenDrawer
+out: runs/rc365_ring_drawer/sweep_v1
+workers: 8              # replay processes (the limit for this task is 12)
+seed: 0                 # nothing here is random: the geometry is read, not sampled; recorded for completeness
+travel:
+  success_threshold: 0.95   # RoboCasa kitchen_drawer.py:_check_success: Drawer.get_door_state() >= this (that is -q / (0.55 x depth))
+  target_progress: 0.97     # q*: the opened fraction the sweep goes to (the success line plus a margin of 0.02)
+  step_m: 0.01              # joint-value step of the sweep
+clearance:
+  threshold_m: 0.0          # a step is feasible when the smallest clearance of finger 1, finger 2 and palm is above this
+  cap_m: 0.10               # distances beyond this are not asked for
+record:                     # the record's grasps: record id -> candidate of candidates.yaml (the table reports every candidate)
+  g1: g1
+  g2: g2_post_pos
+selected: g1                # g* of the record: a record id

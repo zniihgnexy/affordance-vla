@@ -1,0 +1,31 @@
+# Candidate grasps on a closed-loop bar handle (AFFO-45). Read by affordance_vla/sim/ring_candidates.py; the axes are the
+# handle's own: `out` = the direction the drawer opens, `bar` = along the bar, `wid` = across it, in the panel plane.
+# A closing line is a line: turning the wrist by 180 degrees is the same grasp, so no candidate is listed twice.
+open_margin_m: 0.02     # the fingers open this much wider than the bar on each side before closing
+post_margin_m: 0.025    # `post_*` candidates sit this far inside the post (half a finger's width plus some room)
+candidates:
+  # pinch the bar from the front: fingers on the two sides of the bar in the panel plane (the demonstrators' choice: their
+  # closing line lies along `wid`, see the record), tips toward the panel
+  g1:
+    kind: bar_mid
+    at: middle
+    closing: wid
+    approach: {axis: out, sign: -1}
+  # g2, variant A: the same pinch next to a post, one variant per end of the loop
+  g2_post_pos:
+    kind: near_post
+    at: post_pos
+    closing: wid
+    approach: {axis: out, sign: -1}
+  g2_post_neg:
+    kind: near_post
+    at: post_neg
+    closing: wid
+    approach: {axis: out, sign: -1}
+  # g2, variant B: from above, one finger through the loop between the bar and the panel, closing line along the opening
+  # direction (u)
+  g2_over:
+    kind: through_loop
+    at: middle
+    closing: out
+    approach: {axis: wid, sign: down}

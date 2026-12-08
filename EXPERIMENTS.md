@@ -492,3 +492,27 @@ simulator states of the first three episodes of every cell under `<eval run>/sta
 (`env.sim.model.get_xml()`), `ep_meta.json`, `states.npz` (`states`: one flattened `sim.get_state()` per environment step, float32, row 0 =
 after reset), `actions.npy` (executed 12-d actions), `episode.json` (seed, result, the plan given at every policy query). Off by default
 (no `record_states`, no `plan` section: the records are those of AFFO-16/19).
+
+## 18. Closed-loop bar drawers: interaction record and interaction-sphere sweep (AFFO-45, first part of AFFO-43; server, CPU only)
+
+Record: `docs/vla/2026-12-07_VLA_branch_环形把手抽屉_记录与交互球.md`. The ground-truth record (part, two candidate grasps, motion, feasibility, g\*) of
+a closed-loop-bar drawer, and the clearance of an arm-less gripper proxy swept along the whole travel of every such drawer in the 102 OpenDrawer
+pretrain demonstrations (initial states only). CPU only, at most 12 processes (default 8). Settings: `configs/rc365_ring_drawer/{candidates,sweep_v1}.yaml`
+(candidates g1, g2\_post\_pos, g2\_post\_neg, g2\_over; q\* = opened fraction 0.97; step 1 cm; feasible above 0 cm clearance).
+
+```bash
+source envs/server/project_env.sh rc365; export PYTHONPATH="$PYTHONPATH:$W/repos/starVLA_rc365:."
+# 1. every scene: scene table, summary, distribution figure, recommended scenes with overlays  -> $W/runs/rc365_ring_drawer/sweep_v1/
+"$RC365_PYTHON" scripts/rc365/ring_sweep.py --config configs/rc365_ring_drawer/sweep_v1.yaml          # 102 scenes, 8 processes
+"$RC365_PYTHON" scripts/rc365/ring_sweep.py --config configs/rc365_ring_drawer/sweep_v1.yaml --table-only   # table, figure, overlays from the saved scenes/
+# 2. one scene: record JSON (+ overlay.png)    -> $W/runs/rc365_ring_drawer/sweep_v1/scenes/ep0043/{record.json,overlay.png}
+"$RC365_PYTHON" scripts/rc365/ring_record.py --episode 43
+# checks: the handle model can be chosen (one scene rebuilt with other handles), the merge did not change the oracle plan
+"$RC365_PYTHON" scripts/rc365/ring_handle_control.py --episode 43 --models CabinetHandle004 CabinetHandle016 CabinetHandle012
+"$RC365_PYTHON" scripts/rc365/dump_oracle_plan.py --out $W/runs/rc365_ring_drawer/merge_check/after   # then cmp with the same call on origin/main
+```
+
+`sweep_config.yaml` in the output folder is the resolved configuration (with the git commit); `scenes/ep*.json` hold the per-scene rows, records and
+curves; `scene_table.csv` (one row per scene), `handles.csv` (one row per handle model), `summary.json`, `picks.json`, `clearance_distribution.png` and
+`overlays/` are the report; the small ones are copied to `report/media/weekly_2026_12_07/ring_drawer_demo/sweep/`. Nothing is random (the geometry is
+read from the replayed initial state); the seed in the config is 0 and unused.
