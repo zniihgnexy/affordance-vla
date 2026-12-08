@@ -16,6 +16,7 @@ from affordance_vla.viz.style import FROZEN, HEAD_COLOR, INK, LAYER_TITLE, LAYER
 
 FIXED = "#cfe3c8"  # fixed code, no learning
 FIG_W, FIG_H = 16.0, 8.6
+TITLE_H = 0.035  # height of a small title above an image slot, in axes units
 ZOOM = 45  # half-width in pixels of the zoomed record overlay
 ASPECT = FIG_W / FIG_H  # an axes-fraction width w is ASPECT * w taller than wide in axes units
 
@@ -226,7 +227,8 @@ def overview_figure(frame: Frame, params: dict[str, int], seed: int = 0):
     a.set_xlim(cx - ZOOM, cx + ZOOM)
     a.set_ylim(cy + ZOOM, cy - ZOOM)
     a.set_title("record, zoomed: truth (green), dense (red)", fontsize=6.8, loc="left", pad=2, color=INK)
-    _arrow(ax, (0.9125, 0.66), (0.9125, 0.335 + 0.115 * ASPECT + 0.005), color=MUTE, lw=1.6)
+    # the arrow stops above the title of the zoomed image, so it does not cross the text
+    _arrow(ax, (0.9125, 0.66), (0.9125, 0.335 + 0.115 * ASPECT + TITLE_H), color=MUTE, lw=1.6)
     if cand is not None:
         _box(ax, 0.835, 0.06, 0.155, 0.2, "#ffffff", ec=MUTE)
         _text(ax, 0.84, 0.16, _record_text(cand, frame.role["kind"]), size=6.5, mono=True)

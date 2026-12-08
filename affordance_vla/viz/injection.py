@@ -243,15 +243,42 @@ def _zoom(ax, seen: list, size: int, margin: float = 0.35, min_half: float = 22.
     ax.set_ylim(c[1] + half, c[1] - half)
 
 
+def _inside(uv: np.ndarray, size: int) -> bool:
+    return bool(np.isfinite(uv).all() and (uv >= 0).all() and (uv < size).all())
+
+
+def _say_what_is_outside(ax, points: dict, size: int) -> None:
+    """Write on the panel which of the points are not in this view (nothing is left unexplained)."""
+    out = [
+        f"{n} ({uv[0]:.0f}, {uv[1]:.0f}) px" if np.isfinite(uv).all() else f"{n} (behind the camera)"
+        for n, uv in points.items()
+        if not _inside(uv, size)
+    ]
+    if out:
+        ax.text(
+            0.03,
+            0.97,
+            "outside this view:\n" + "\n".join(out),
+            transform=ax.transAxes,
+            ha="left",
+            va="top",
+            fontsize=7.4,
+            color="white",
+            zorder=9,
+            bbox={"fc": "#1d2433", "ec": "none", "alpha": 0.8},
+        )
+
+
 def edit_effect_figure(q7: dict, cams: FramedCameras, picks: list[int] | None = None, run_label: str = "R2 (S1-2)"):
     """Rows: snapshots; columns: view 0 / view 1 of the policy's images. In each: grey dotted = the demonstrated chunk,
     blue = the policy given the demonstrated plan, red = the policy given the plan edited to another target (dashed:
     what the edit should give), orange = the policy given a random-direction edit of the same size (the control)."""
     a, meta = q7["arrays"], q7["meta"]
     frame = meta["frame"]  # the frame of gripper, contacts and chunks; `cams.project` refuses another frame
-    picks = picks if picks is not None else list(range(min(3, len(a["chunk"]))))
-    fig, axes = plt.subplots(len(picks), 2, figsize=(7.4, 3.65 * len(picks)), squeeze=False)
-    fig.subplots_adjust(wspace=0.03, hspace=0.22, left=0.01, right=0.995, top=0.93, bottom=0.02)
+    picks = picks if picks is not None else list(range(len(a["chunk"])))
+    fig, axes = plt.subplots(len(picks), 2, figsize=(7.4, 3.4 * len(picks)), squeeze=False)
+    fig_h = 3.4 * len(picks)
+    fig.subplots_adjust(wspace=0.03, hspace=0.22, left=0.01, right=0.995, top=1 - 1.0 / fig_h, bottom=0.01)
     for r, k in enumerate(picks):
         pred, g0 = a["pred"][k], a["gripper"][k]
         label_path = chunk_path(g0, a["chunk"][k] + a["label_change"][k, 0])
@@ -290,7 +317,9 @@ def edit_effect_figure(q7: dict, cams: FramedCameras, picks: list[int] | None = 
             uv0 = proj(g0[None])[0][0]
             ax.scatter(*uv0, s=36, facecolors="none", edgecolors="cyan", linewidths=1.4, zorder=7)
             seen += [uv[None], uv0[None]]
-            _zoom(ax, seen, a["images"].shape[2])
+            size = a["images"].shape[2]
+            _zoom(ax, seen, size)
+            _say_what_is_outside(ax, {"gripper": uv0, "plan contact": uv}, size)
         s = meta["snapshots"][k]
         axes[r, 0].set_title(
             f"{s['task']}, episode {s['episode']}, step {s['step']}\nview {'LR'[0]}", loc="left", fontsize=8.2
@@ -301,11 +330,11 @@ def edit_effect_figure(q7: dict, cams: FramedCameras, picks: list[int] | None = 
             fontsize=8.2,
         )
     h, lab = axes[0, 0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="upper center", ncol=4, frameon=False, fontsize=7.6, bbox_to_anchor=(0.5, 1.005))
+    fig.legend(h, lab, loc="upper center", ncol=4, frameon=False, fontsize=7.6, bbox_to_anchor=(0.5, 1 - 0.3 / fig_h))
     fig.suptitle(
         f"{run_label}: the same snapshot, the plan edited; cyan ring = gripper now, X = the plan's new contact "
         f"(orange x = control contacts)",
-        y=1.04,
+        y=1 - 0.02 / fig_h * 3.4,
         fontsize=8.5,
         color=INK,
     )

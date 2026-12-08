@@ -47,10 +47,10 @@ All figures use the same real samples: far30 frames of an unseen kitchen and an 
 """)
     _show(code, "14_curves", 1000)
     md(r"""
-*Stage 2 of the interface (S2-2, AFFO-55, not yet delivered): the four ways to give the policy a record, and the effect of editing the plan, from S1-2's R2 run (labelled R2 (S1-2), 93 snapshots of the training set).*
+*Stage 2 of the interface (S2-2, AFFO-55, not yet delivered): the four ways to give the policy a record, and the effect of editing the plan, from S1-2's R2 run (labelled R2 (S1-2); six of the 93 snapshots, all from the training set; where the gripper is outside a view the panel says so).*
 """)
     _show(code, "16_routes", 1000)
-    _show(code, "17_edit_effect", 600)
+    _show(code, "17_edit_effect", 560)
     _show(code, "18_edit_gain", 600)
     md(r"""
 **What the figures show (unseen kitchen + instance, far30, 541 targets, mean of 3 seeds).**

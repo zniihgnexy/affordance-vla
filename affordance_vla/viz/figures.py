@@ -16,7 +16,7 @@ from affordance_vla.viz.scene3d import scene_figure, scene_html
 from affordance_vla.viz.supervision import CLASSES, cell_classes, supervision_figure
 
 CLOSE_M = 0.22  # half-width of the close 3D views (the wide one is the module default, 0.5 m)
-EDIT_PICKS = [0, 1, 3]  # snapshots of the edit-effect figure (OpenDrawer, OpenCabinet, PickPlace)
+EDIT_PICKS = None  # None: every snapshot of the bundle (six, one per task)
 
 
 def frame_of(b: Bundle, kind: str) -> Frame:
