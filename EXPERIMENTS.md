@@ -473,3 +473,36 @@ source envs/server/project_env.sh rc365; export PYTHONPATH="$PYTHONPATH:$W/repos
 curves; `scene_table.csv` (one row per scene), `handles.csv` (one row per handle model), `summary.json`, `picks.json`, `clearance_distribution.png` and
 `overlays/` are the report; the small ones are copied to `report/media/weekly_2026_12_07/ring_drawer_demo/sweep/`. Nothing is random (the geometry is
 read from the replayed initial state); the seed in the config is 0 and unused.
+
+## 20. Interface diagnostics: Q1 re-score and Q7 open-loop gain (AFFO-53, S1-2 of AFFO-49; server)
+
+> On `main` this section has only the record, figures and commands (VLA Lead, 2026-12-08). The code it runs is on branch `agent/vla-engineer/affo-53`, which also carries AFFO-20 (section 17 there, still under review); both come to `main` together once AFFO-20 is accepted. Section 13 on that branch is this section. Section 19 is reserved for AFFO-52 (S1-1).
+
+Record: `docs/vla/2026-12-08_VLA_branch_affordance模块_S1-2接口诊断.md`. Does the additive plan interface of AFFO-20 use the plan?
+Q1 re-scores AFFO-20's evaluation logs with every episode in the denominator (CPU, no rerun); Q7 gives the AFFO-20
+checkpoints (R1, R2: route A; R3: route D) the same frame with another plan and compares the change of the output with the
+change of the label (gamma, cosine, against a random-direction control of the same size). Nothing of AFFO-20 is changed:
+the old tables are recomputed from the same records (`q1_old_scoring.json`). Outputs: `$W/runs/affordance_module/s1_2_diag_v1/`
+(`q1/`, `q7/`, `merged/`); configs `configs/s1_2/q1.yaml`, `configs/s1_2/q7.yaml` (the Q7 thresholds are in it, fixed before any
+number existed). Shared function: `affordance_vla/analysis/edit_effect.py` (numpy only; S2-2 and S3-1 use it).
+
+```bash
+# Q1 (CPU): the planned contact of every evaluation episode (one simulator reset each, ~10 min on 8 processes), then the re-score (seconds)
+source envs/server/robocasa365_env.sh; export PYTHONPATH=$W/repos/starVLA_rc365:$PWD
+"$RC365_PYTHON" scripts/rc365/s1_2_q1_contacts.py --config configs/s1_2/q1.yaml
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s1_2_q1_rescore.py --config configs/s1_2/q1.yaml     # -> q1/q1_tables.md, q1_summary.json
+# Q7 (CPU): merge the 4k and 8k adapters; choose snapshots and other real targets (simulator replay); frames, labels and edits
+bash scripts/rc365/s1_2_q7_merge.sh
+"$RC365_PYTHON" scripts/rc365/s1_2_q7_alternates.py --config configs/s1_2/q7.yaml
+PYTHONPATH=$W/repos/starVLA_rc365:. /data/xinyizheng/envs/starvla/bin/python scripts/rc365/s1_2_q7_frames.py --config configs/s1_2/q7.yaml
+# Q7 (GPU, one job, at most infer.budget_minutes): the policy on every snapshot variant
+bash scripts/server/submit_queue_job.sh 164 s1_2_q7 30000 1 "cards=0 1 2 3 5" -- bash $PWD/scripts/rc365/run_s1_2_q7_gpu.sh
+# Q7 (CPU): gain, cosine, blank-image result, control difference, branch; then the figures of the weekly section
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s1_2_q7_report.py --config configs/s1_2/q7.yaml
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s1_2_plot_diagnostics.py
+```
+
+Cost and result: Q1 about 10 minutes of CPU; Q7 alternates about 9 minutes on 6 processes, frames about 2 minutes, GPU job
+`164_s1_2_q7` about 16 minutes on one card (0.27 GPU hours; budget 1 hour). The first alternates pass (8-30 cm, workspace margin
+5 cm) found no other target in OpenDrawer, SinkToCounter and CounterToStove; the config now has 8-70 cm and 15 cm, the first-pass
+files are kept in `q7/snapshots_first_try/`. `run_record.json` in the output folder holds the commit, seeds and queue times.
