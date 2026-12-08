@@ -6,8 +6,9 @@
 # Paths are relative to the work directory $W (the NAS).
 base: ../../s1_2/q7.yaml
 snapshots:
-  tasks: [OpenDrawer, OpenCabinet, TurnOffStove, PickPlaceCounterToCabinet, PickPlaceCounterToStove,
-          PickPlaceSinkToCounter]   # CoffeeSetupMug and TurnOnSinkFaucet have no other target in the scene (S1-2)
+  tasks: [OpenDrawer, OpenCabinet, TurnOffStove, PickPlaceCounterToCabinet, PickPlaceSinkToCounter]
+  # CoffeeSetupMug and TurnOnSinkFaucet have no other target in the scene (S1-2); PickPlaceCounterToStove: 0 of 40 tried
+  # target episodes had a valid other object (the scene holds one pickable object), so it has no held-out snapshot
   split: target
   source: target-split human demonstrations (plans_target_v1); not in the AFFO-20 training mixture
   plan_table: runs/rc365_plan/plans_target_v1
