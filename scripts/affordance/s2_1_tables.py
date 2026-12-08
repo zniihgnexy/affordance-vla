@@ -270,6 +270,8 @@ def main() -> None:
     md += [
         f"## Per part and object type: {MAIN['split']}, frame {MAIN['frame']}\n",
         by_kind(T[T.part == "test"], MAIN["frame"], MAIN["split"]),
+        "\n## Per part and object type: unseen kitchen (any instance; the faucet has one instance, only here)\n",
+        by_kind(T[T.part == "test"], MAIN["frame"], "unseen_kitchen"),
         "\n## Per object category (12 most frequent)\n",
         by_object_category(T[T.part == "test"], MAIN["frame"], MAIN["split"]),
     ]

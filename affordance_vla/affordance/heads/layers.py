@@ -1,15 +1,12 @@
 """The three heads. All read cached features of a frozen encoder plus an instruction embedding (also from the frozen
 VLM).
 
-- `CellHead` (used twice): per-cell outputs on the encoder's feature grid, both views. The *dense* head reads the 16
-x 16
-  grid of the encoder's 16 px patches before they are merged (1024-d); the *grid* head reads the 8 x 8 grid after the
-  2 x 2
-  merge (2560-d, what the language model sees). Same trunk and outputs, only the grid and the width differ, so the
-  comparison is about resolution.
+- `CellHead` (used twice): per-cell outputs on the encoder's feature grid, both views. The *dense* head reads the
+  16 x 16 grid of the encoder's 16 px patches before they are merged (1024-d); the *grid* head reads the 8 x 8 grid
+  after the 2 x 2 merge (2560-d, what the language model sees). Same trunk and outputs, only the grid and the width
+  differ, so the comparison is about resolution.
 - `RegressionHead`: a small transformer over all tokens of both views and the instruction; it regresses the record of
-the
-  named target directly (no map).
+  the named target directly (no map).
 
 Outputs are raw (logits and unnormalised vectors); `predict.py` and `losses.py` turn them into maps and losses.
 """
