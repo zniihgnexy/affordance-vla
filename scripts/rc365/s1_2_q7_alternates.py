@@ -33,11 +33,11 @@ IMAGE = 224
 SLIDE = 2  # mjtJoint code of a slide joint (a drawer)
 
 
-def read_state(root: Path, task: str, episode: int) -> np.ndarray:
-    """(T, 16) observation.state of a pretrain human episode (base pose 0:7, gripper relative to the base 7:10)."""
+def read_state(root: Path, task: str, episode: int, split: str = "pretrain") -> np.ndarray:
+    """(T, 16) observation.state of a human episode of `split` (base pose 0:7, gripper relative to the base 7:10)."""
     from affordance_vla.sim import robocasa365 as rc
 
-    path = rc.dataset_dir(root, task, "pretrain") / f"data/chunk-000/episode_{episode:06d}.parquet"
+    path = rc.dataset_dir(root, task, split) / f"data/chunk-000/episode_{episode:06d}.parquet"
     return np.stack(pd.read_parquet(path, columns=["observation.state"])["observation.state"].values)
 
 
@@ -105,7 +105,8 @@ def worker(task: str, cfg: dict, out: str) -> None:
     table = PlanTable(W / cfg["plan_table"], [task])
     box = workspace_box([table.episodes[(task, e)].rel for e in table.by_task[task]], cfg["box_margin_m"])
     cameras, root = load_cameras(), W / cfg["data_root"]
-    ds = rc.dataset_dir(root, task, "pretrain")
+    split = cfg.get("split", "pretrain")  # AFFO-55: "target" = the held-out demonstrations
+    ds = rc.dataset_dir(root, task, split)
     env = rc.make_env(ds)
     order = np.random.default_rng([cfg["seed"], sum(map(ord, task))]).permutation(table.by_task[task])
     kept, rejected = [], {"no_steps": 0, "no_candidate": 0, "no_valid_alternate": 0, "error": 0}
@@ -119,7 +120,7 @@ def worker(task: str, cfg: dict, out: str) -> None:
                 rejected["no_steps"] += 1
                 continue
             try:
-                state = read_state(root, task, int(episode))
+                state = read_state(root, task, int(episode), split)
                 rc.reset_to_episode(env, rc.load_episode(ds, int(episode)))
                 obs = {"state.base_position": state[0, 0:3], "state.base_rotation": state[0, 3:7],
                        "state.end_effector_position_relative": state[0, 7:10]}

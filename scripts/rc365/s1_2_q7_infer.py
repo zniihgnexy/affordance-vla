@@ -38,7 +38,8 @@ PLAN_OF = {"demo": None, "real": 0, "ctrl0": 1, "ctrl1": 2, "noplan": "none", "b
 
 
 def checkpoint_path(c: dict, run: str, step: int) -> Path:
-    folder = (W / c["runs_root"] / f"{run}_merged_{step}" if step == 12000
+    # AFFO-55: `merged_all` puts every checkpoint, 12000 included, in merged_root (S2-2 has no 12000)
+    folder = (W / c["runs_root"] / f"{run}_merged_{step}" if step == 12000 and not c.get("merged_all")
               else W / c["merged_root"] / f"{run}_merged_{step}")
     return folder / "checkpoints" / f"steps_{step}_pytorch_model.pt"
 
@@ -64,8 +65,13 @@ def build_examples(snap: dict, meta: list[dict], variant: str, mode: str, c: dic
         if variant.startswith("blank"):
             images = np.full_like(images, c["blank_value"])
         plan = plans_of(snap, variant, i).astype(np.float32)
-        if mode == "A":
+        if mode in ("A", "F"):  # F: AFFO-55, FiLM, the same vector
             examples.append({"image": list(images), "lang": row["lang"], "plan": plan})
+        elif mode == "M":  # AFFO-55: the plan as Gaussian maps on the visual-token grid
+            from affordance_vla.plan.rc365_plan_map import plan_map_grids
+
+            examples.append({"image": list(images), "lang": row["lang"],
+                             "plan_map": plan_map_grids(plan, snap["gripper"][i], cameras)})
         else:
             views = [Image.fromarray(im) for im in images]
             if plan.any():
@@ -79,10 +85,12 @@ def load_policy(ckpt: Path):
     from starVLA.model.framework.base_framework import baseframework
     from train_plan_launcher import patch_plan
 
+    from affordance_vla.heads.rc365_plan_interface import PlanInterface
+
     patch_plan(loader_hook=False)
     model = baseframework.from_pretrained(str(ckpt)).to(torch.bfloat16).to("cuda").eval()
     spy = {"emb": None, "queries": None}
-    if hasattr(model, "plan_interface"):
+    if isinstance(getattr(model, "plan_interface", None), PlanInterface):  # route A only
         model.plan_interface.register_forward_hook(lambda _m, _i, out: spy.__setitem__("emb", out.detach().float()))
         cls, gather = type(model), type(model)._gather_action_token_embeddings
 

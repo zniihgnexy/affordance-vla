@@ -106,7 +106,7 @@ def main() -> None:
     args = parser.parse_args()
 
     cfg = load_config(args.config, args.overrides)
-    out = W / "runs/robocasa365_eval" / args.run
+    out = Path(os.environ.get("EVAL_OUT_ROOT", W / "runs/robocasa365_eval")) / args.run  # AFFO-55: another root
     out.mkdir(parents=True, exist_ok=True)
     meta = {**resolved(cfg, args.config, args.overrides, REPO), "ckpt": args.ckpt}
     (out / "config.json").write_text(json.dumps(meta, indent=2))

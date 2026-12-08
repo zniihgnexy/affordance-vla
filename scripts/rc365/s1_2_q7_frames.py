@@ -24,12 +24,18 @@ from omegaconf import OmegaConf
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from affordance_vla.analysis.q7_snapshots import build_edit, control_contact  # noqa: E402
 from affordance_vla.config import git_commit, load_config  # noqa: E402
+from affordance_vla.sim.robocasa365 import dataset_dir  # noqa: E402
 from affordance_vla.training.rc365_plan_data import PlanTable  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 W = Path(os.environ.get("W", "/mnt/nas/xinyizheng/affordance_vla"))
 ROBOT = "panda_omron_robocasa365"
-HUMAN = "v1.0/pretrain/atomic/{task}/20250819/lerobot"
+
+
+def relative_dir(c: dict, task: str) -> str:
+    """The lerobot folder of the human demonstrations of `task` in the config's split, relative to the data root."""
+    root = W / c["data_root"]
+    return str(dataset_dir(root, task, c.get("split", "pretrain")).relative_to(root))
 
 
 def main() -> None:
@@ -49,7 +55,7 @@ def main() -> None:
     for task in c["tasks"]:
         found = json.loads((out / f"alternates_{task}.json").read_text())
         table = PlanTable(W / c["plan_table"], [task])
-        dataset = make_LeRobotSingleDataset(W / c["data_root"], HUMAN.format(task=task), ROBOT,
+        dataset = make_LeRobotSingleDataset(W / c["data_root"], relative_dir(c, task), ROBOT,
                                             delete_pause_frame=False, data_cfg=data_cfg)
         for snap in found["snapshots"]:
             plan = table.episodes[(task, snap["episode"])]
