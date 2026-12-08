@@ -63,8 +63,13 @@ def build_example(obs: Mapping[str, Any], include_state: bool = False, size: int
         "image": [preprocess_image(np.asarray(obs[key]), size) for key in VIDEO_KEYS],
         "lang": str(obs[LANGUAGE_KEY]),
     }
-    if plan_mode == "A":
+    if plan_mode in ("A", "F"):  # F (AFFO-55, FiLM) reads the same vector as A
         example["plan"] = np.asarray(plan, dtype=np.float32)
+    elif plan_mode == "M":  # AFFO-55: the plan as Gaussian maps on the visual-token grid
+        from affordance_vla.plan.rc365_plan_map import plan_map_grids
+
+        gripper = np.asarray(obs["state.end_effector_position_relative"], dtype=float)
+        example["plan_map"] = plan_map_grids(np.asarray(plan, dtype=np.float32), gripper, cameras)
     elif plan_mode == "D":
         from PIL import Image
 
@@ -75,7 +80,7 @@ def build_example(obs: Mapping[str, Any], include_state: bool = False, size: int
         drawn = draw_plan_on_views(views, CAMERAS, np.asarray(plan, dtype=np.float32), gripper, cameras)
         example["image"] = [np.asarray(view) for view in drawn]
     elif plan_mode is not None:
-        raise ValueError(f"plan_mode must be 'A', 'D' or None, got {plan_mode!r}")
+        raise ValueError(f"plan_mode must be 'A', 'D', 'F', 'M' or None, got {plan_mode!r}")
     return example
 
 

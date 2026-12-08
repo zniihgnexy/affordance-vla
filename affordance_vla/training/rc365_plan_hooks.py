@@ -5,7 +5,8 @@ images in the order of the dataset's camera keys, `lang`) and returns it with th
 
 - mode `A`: `sample['plan']` is the plan vector; the images are untouched;
 - mode `D`: no vector; the plan is drawn on the two agent-view images (`rc365_plan_draw.py`);
-- both: with probability `p_moved` the plan is moved and the actions rewritten (counterfactual), and `action_mask` marks
+- mode `M` (AFFO-55): `sample['plan_map']`, the Gaussian maps of `rc365_plan_map.py`; no vector, images untouched;
+- all: with probability `p_moved` the plan is moved and the actions rewritten (counterfactual), and `action_mask` marks
   the entries the loss may use (all True for demonstrated samples; the loss of the loader is the same mean then).
 
 Samples of episodes without a label (MimicGen, unlabelled humans) get no plan, no drawing and an all-True mask.
@@ -20,16 +21,18 @@ from pathlib import Path
 
 import numpy as np
 
+from affordance_vla.plan.rc365_plan_map import plan_map_grids
 from affordance_vla.sim.rc365_plan_draw import draw_plan_on_views, load_cameras
 from affordance_vla.training.rc365_plan_data import PlanTable
 
 CAMERA_KEYS = ("robot0_agentview_left", "robot0_agentview_right", "robot0_eye_in_hand")  # the loader's video_keys order
 TASK_IN_PATH = re.compile(r"/atomic/([A-Za-z]+)/")
-MODES = ("A", "D")
+MODES = ("A", "D", "M")
 
 
 def apply_plan(sample: dict, table: PlanTable, mode: str, task: str, episode: int, step: int,
-               rng: np.random.Generator, p_moved: float, p_other: float, cameras: dict) -> dict:
+               rng: np.random.Generator, p_moved: float, p_other: float, cameras: dict,
+               map_settings: dict | None = None) -> dict:
     """The sample with the plan applied (a new dict; the input is not changed)."""
     if mode not in MODES:
         raise ValueError(f"plan mode must be one of {MODES}, got {mode!r}")
@@ -39,6 +42,10 @@ def apply_plan(sample: dict, table: PlanTable, mode: str, task: str, episode: in
            "plan_kind": choice.kind}
     if mode == "A":
         out["plan"] = choice.plan
+    elif mode == "M":  # AFFO-55 route M: the plan as Gaussian maps on the visual-token grid, no vector
+        rel = table.episodes[(task, episode)].rel if table.has(task, episode) else None
+        gripper = np.zeros(3) if rel is None else rel[min(step, len(rel) - 1)]
+        out["plan_map"] = plan_map_grids(choice.plan, gripper, cameras, **(map_settings or {}))
     elif choice.kind != "none":
         gripper = table.episodes[(task, episode)].rel[min(step, len(table.episodes[(task, episode)].rel) - 1)]
         out["image"] = draw_plan_on_views(list(sample["image"]), CAMERA_KEYS, choice.plan, gripper, cameras)
@@ -70,7 +77,8 @@ def install_loader_hook() -> None:
         seed = [int(settings.get("seed", 0)), zlib.crc32(f"{state['task']}/{episode}/{step}".encode()), calls]
         return apply_plan(sample, state["table"], settings["mode"], state["task"], episode, step,
                           np.random.default_rng(seed), float(settings.get("p_moved", 0.0)),
-                          float(settings.get("p_other", 0.0)), state["cameras"])
+                          float(settings.get("p_other", 0.0)), state["cameras"],
+                          {k: settings[k] for k in ("grid", "sigma_px") if k in settings})
 
     LeRobotSingleDataset.get_step_data = get_step_data_with_key
     LeRobotSingleDataset._pack_sample = pack_with_plan
