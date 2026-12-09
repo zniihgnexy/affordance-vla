@@ -742,3 +742,30 @@ Cost: about 0.97 GPU hours of wall time in all (heads 0.17, predict 0.02, smoke 
 and leaves the depth error at 4.9 cm; the confidence stays over-confident (ECE 0.25, temperature changes it by <= 0.011); from the image the closed loop succeeds in 17/80 episodes against 40/80 for the true plan
 (paired -0.29 [-0.40, -0.19]); 66 of 80 episodes start from a contact more than 3 cm off the true one, and the confidence does not tell them apart (AUROC 0.60 [0.45, 0.76]).
 `plan_eval_A` uses kitchens the policy has seen, the head's test set kitchens it has not: two different kinds of generalisation.
+
+## 24. R0 visual review package: the learned map in use, 80 episodes of S3-2 (AFFO-65, S3-V of AFFO-49; server CPU for the data, Mac for the notebook; no GPU)
+
+The member's request (2026-12-09): see the learned map being used, step by step, for the 80 closed-loop episodes of S3-2 (AFFO-60): two views -> dense map -> decoded
+candidates -> `interaction_record/v1` -> the 21-number plan -> FiLM F 4k -> gripper path -> result, with the review standard v1 (AFFO-49 comment) of 7 panels per episode.
+Only new files (`affordance_vla/viz/r0_*.py`, the scripts below); nothing existing is changed. Selection rule (fixed before looking at results): A = the first 4 episodes of each task by seed order,
+B = episodes where the map plan and the true plan disagree, at most 8 per task by seed order; 43 episodes are drawn. Output: `$W/runs/affordance_module/s3_v_review_v1/`.
+
+```bash
+source envs/server/project_env.sh
+# 1. (CPU, about 4 s per episode, 8 threads) the dense map of every episode start again, on the CPU, and compared with plans/*.json (1 mm)
+python scripts/affordance/r0_recompute_maps.py --device cpu --text cache model       # -> maps/cpu_bf16_text_{cache,model}/compare.json
+#    (not submitted; GPU, about 2 minutes of one card, needs the VLA Lead's approval; writes the maps the CPU could not reproduce within 1 mm)
+#    bash scripts/server/submit_queue_job.sh 164 r0_recompute 16000 1 "cards=0 1 2 3 5 6 7" -- bash $PWD/scripts/affordance/run_r0_recompute_gpu.sh
+# 2. (CPU, osmesa, one process per task, 8 in all, about 15 min) replay the states of episodes 0-2 of each task, map plan and true plan:
+#    trajectories, 4 key frames, a side by side video (<= 20 s, 10 fps)
+source envs/server/robocasa365_env.sh
+for T in CoffeeSetupMug OpenCabinet OpenDrawer PickPlaceCounterToCabinet PickPlaceCounterToStove PickPlaceSinkToCounter TurnOffStove TurnOnSinkFaucet; do
+  PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/r0_replay_states.py --task $T --maps $W/runs/affordance_module/s3_v_review_v1/maps/none &
+done; wait
+# 3. (CPU, seconds) the data bundle for the notebook, <= 50 MB; add --maps <dir> with maps that pass the 1 mm check to fill panel B
+python scripts/report/r0_make_bundle.py --out $W/runs/affordance_module/s3_v_review_v1/bundle
+# 4. (Mac, env affordance-vla-sim, about 5 min) copy bundle/ and replay/ into report/media/2026-12-09_affordance_R0_review/, then build and run the notebook
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/report/build_r0_review.py
+```
+
+Tests: `tests/viz/test_r0_select.py`, `tests/viz/test_r0_review.py`. Record: `docs/vla/2026-12-09_VLA_branch_affordance模块_S3-V_R0审核包.md`. Weekly section: `scripts/report/weekly_2026_12_07_affordance_r0_review.py`.

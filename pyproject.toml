@@ -31,6 +31,10 @@ select = ["E", "F", "W", "I"]
 "scripts/report/build_*.py" = ["E501"]
 "scripts/report/weekly_*.py" = ["E501"]
 "scripts/report/stage2_viz_text.py" = ["E501"]  # the notebook captions
+# AFFO-65 (R0 review package): long figure labels and Chinese notebook text
+"affordance_vla/viz/r0_*.py" = ["E501"]
+"scripts/*/r0_*.py" = ["E501"]
+"tests/viz/test_r0_*.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["affordance_vla"]
