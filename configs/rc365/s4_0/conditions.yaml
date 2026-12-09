@@ -1,0 +1,31 @@
+# AFFO-62 (S4-0): the hard test set of the AFFO-16 base policy. One platform = one task; every cell of a platform uses the
+# same seeds (affordance_vla.sim.rc365_policy_io.episode_seed(base_seed, task, index)), so a seed gives the same kitchen
+# layout, style and robot pose in every cell and only the manipulated object / handle changes.
+# Cell keys: base (A = pretrain kitchens and objects, B = pretrain kitchens, target object instances), instance (an
+# `objaverse/mug/mug_8`-style key replaces the object), scale (x y z of the object's own frame), handles (CabinetHandleNNN
+# models, one per episode picked by the seed), handle_scale (x, depth, length of every cabinet handle).
+name: s4_0_v1
+base_seed: 4000
+episodes: 60
+platforms:
+  M:
+    task: CoffeeSetupMug
+    category: mug
+    cells:
+      seen: {base: A}                                  # pretrain mugs, as AFFO-16 condition A
+      target: {base: B}                                # the five target mugs (mug_4 5 7 8 9), as AFFO-16 condition B
+      tall_thin: {base: A, scale: [0.8, 0.8, 1.3]}     # a seen mug, narrower and taller
+      short_wide: {base: A, scale: [1.25, 1.25, 0.75]} # a seen mug, wider and lower
+      long_handle: {base: A, instance: objaverse/mug/mug_8}  # the target mug whose handle sticks out furthest (AFFO-15)
+  D:
+    task: OpenDrawer
+    cells:
+      seen: {base: A}                                  # the kitchen style's own handle (a train style)
+      # registered handle models that no pretrain OpenDrawer demonstration shows (handle_stats.json, S1-1 style)
+      heldout_handle:
+        base: A
+        handles: [CabinetHandle001, CabinetHandle003, CabinetHandle006, CabinetHandle010, CabinetHandle013,
+                  CabinetHandle014, CabinetHandle020, CabinetHandle022, CabinetHandle036, CabinetHandle037,
+                  CabinetHandle040, CabinetHandle041, CabinetHandle043]
+      handle_small: {base: A, handle_scale: [0.7, 1.0, 0.7]}
+      handle_large: {base: A, handle_scale: [1.4, 1.0, 1.4]}
