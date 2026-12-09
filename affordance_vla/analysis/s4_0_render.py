@@ -20,6 +20,7 @@ from affordance_vla.analysis.s4_0_draw import Episode, draw_overlay, pair_figure
 from affordance_vla.analysis.s4_0_gallery import episode_table, select_episodes, select_pages
 from affordance_vla.analysis.s4_0_overview_pages import attributions, summary_page, thumb_page
 from affordance_vla.analysis.s4_0_pages import episode_page
+from affordance_vla.analysis.s4_0_samples import condition_samples
 from affordance_vla.analysis.s4_0_video import episode_video
 
 JPEG_DPI = 80
@@ -144,6 +145,19 @@ def render_summary(eval_dir: Path, rows: list[dict], summary: dict[str, Any], me
     plt.close(fig)
     return {"file": path.name,
             "attribution": {c: dict(Counter(a["class"] for a in v.values())) for c, v in by_cell.items()}}
+
+
+def render_samples(eval_dir: Path, rows: list[dict], labels_by_platform: dict[str, list[str]], media_dir: Path) -> str:
+    """condition_samples.jpg: one sample image per condition (same seed per platform)."""
+    import matplotlib.pyplot as plt
+
+    recorded = {r["condition"] for r in rows}
+    labels = {p: [c for c in cells if c in recorded] for p, cells in labels_by_platform.items()}
+    fig = condition_samples(eval_dir, rows, labels)
+    path = Path(media_dir) / "condition_samples.jpg"
+    fig.savefig(path, dpi=100, pil_kwargs={"quality": 85})
+    plt.close(fig)
+    return path.name
 
 
 def render_all(eval_dir: Path, media_dir: Path, labels_by_platform: dict[str, list[str]]) -> dict[str, Any]:

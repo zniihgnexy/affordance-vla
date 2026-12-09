@@ -66,7 +66,7 @@ from IPython.display import Image, Markdown, display
 ROOT = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "affordance_vla").is_dir())
 sys.path.insert(0, str(ROOT))
 from affordance_vla.analysis.s4_0_render import (
-    markdown_table, read_rows, render_all, render_pages, render_summary, render_thumbs)
+    markdown_table, read_rows, render_all, render_pages, render_samples, render_summary, render_thumbs)
 from affordance_vla.analysis.s4_0_stats import gate, markdown
 from affordance_vla.config import load_config
 from affordance_vla.sim.rc365_variants import load_variants
@@ -83,6 +83,11 @@ rows = read_rows(EVAL)
 CKPT = Path(json.loads((EVAL / "config.json").read_text())["ckpt"]).name
 COMMIT = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 print(f"{len(rows)} episodes in {EVAL.name}; checkpoint {CKPT}; code {COMMIT}; platforms {labels}")
+""")
+
+md("## 0. 每个条件一张样例图（同一个种子，同一个厨房，只换杯子或把手）")
+code("""
+display(Image(filename=str(MEDIA / render_samples(EVAL, rows, labels, MEDIA)), width=1000))
 """)
 
 md("## 1. 底座汇总页：成功率、配对降幅、关口、失败归因（从 `episodes.jsonl` 重算）")
