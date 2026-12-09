@@ -39,7 +39,7 @@ def test_without_keep_the_module_is_the_module_of_s2_2():
     plain, torch_plan = trained_film(), torch.randn(5, PLAN_DIM)
     assert plain.keep is None and "keep" not in plain.state_dict()
     full = trained_film(list(SLICES))
-    assert torch.equal(plain(torch_plan)[0], full(torch_plan)[0]) and torch.equal(plain(torch_plan)[1], full(torch_plan)[1])
+    assert all(torch.equal(x, y) for x, y in zip(plain(torch_plan), full(torch_plan)))
     assert list(trained_film(L1).state_dict()) == list(plain.state_dict())  # checkpoints load either way
 
 
