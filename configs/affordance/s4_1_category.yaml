@@ -1,0 +1,41 @@
+# AFFO-63 (S4-1): category-level labels. Paths are relative to the work directory $W (the NAS). CPU only, <= 12 processes.
+name: s4_1_category_v1
+seed: 0
+out: runs/rc365_category/s4_1_v1
+data_root: data/robocasa365
+extract: runs/rc365_labels/extract_v1        # the extraction run of AFFO-15 / AFFO-18 (grasps and touches, pretrain and target)
+mug:
+  kind: mug_handle
+  category: mug
+  object_kind: "object:mug"
+  task: CoffeeSetupMug
+  source_split: pretrain                     # the model is built from these instances only
+  check_split: target                        # AFFO-15's five held-out mugs (mug_4, 5, 7, 8, 9)
+drawer:
+  kind: drawer_handle
+  part_kind: drawer_handle
+  task: OpenDrawer
+  source_split: pretrain
+  check_split: target
+  surface_points: 3000
+  frame_mode: centered   # part frame, origin at the handle's surface centroid (chosen on pretrain leave-one-model-out, s4_1_drawer_lomo.py)
+workers: 12
+sigma_m: 0.02
+
+# ---- per-demonstration labels (s4_1_gen_labels.py): same settings as the S1-1 labels (configs/affordance/s1_1_labels_v3.yaml)
+image_size: 256
+cameras: [robot0_agentview_left, robot0_agentview_right]
+frames:
+  - {name: far, rule: far, min_dist_m: 0.15}
+  - {name: lead30, rule: lead, lead_steps: 30}
+templates: configs/affordance/instance_templates_v1.json
+cdepth: true
+min_pixels: 16
+label_mode: ray
+surface_points: 3000
+
+# ---- counterfactuals (s4_1_gen_counterfactual.py)
+counterfactual:
+  seed: 4101  # the sample seed is seed * 100000 + source episode (the simulator replay itself is deterministic)
+  workers: 10
+  n_demos: null  # source demonstrations per task (null: all with an event)
