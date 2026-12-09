@@ -726,7 +726,12 @@ paired counterfactuals (another grasp on the same handle; MimicGen-style object-
 environment successes kept). Config: `configs/affordance/s4_1_category.yaml`. Code: `affordance_vla/affordance/category*.py`,
 `affordance_vla/sim/rc365_category*.py`, `affordance_vla/sim/rc365_cf*.py`, `affordance_vla/viz/category*.py`, `scripts/affordance/s4_1_*.py`,
 registry `configs/rc365/data_registry_s4_1/`. Outputs only in `$W/runs/rc365_category/s4_1_v1/` (`run_record.json` has commit, seeds, MimicGen
-checkout). The demo and template sources are unchanged (`s4_1_check_unchanged.py`). Review pack (R1): `report/experiments/2026-12-10_s4_1_category_review.ipynb`,
+checkout). The demo and template sources are unchanged (`s4_1_check_unchanged.py`). Round 2 (same section): counterfactual type (a), another pretrain instance of the category in the same scene (`affordance_vla/sim/rc365_cf_swap.py`,
+`affordance_vla/affordance/category_swap.py`, `scripts/affordance/s4_1_gen_swap.py`; S4-0 `rc365_variants.py` and `conditions.yaml` copied verbatim from `0c3cac9`),
+and the category label of S4-0 scenes with no demonstration plus demonstration-free geometry numbers (`affordance_vla/affordance/category_geom.py`,
+`affordance_vla/sim/rc365_category_scene.py`, `scripts/affordance/s4_1_s40_scenes.py`). New outputs: `s40_scenes/`, `counterfactual/lerobot_ab/`,
+`counterfactual/stage5_root_ab/`; round 1's files are kept (`summary_round1.json`, `run_record_round1.json`).
+Review pack (R1): `report/experiments/2026-12-10_s4_1_category_review.ipynb`,
 weekly section `scripts/report/weekly_2026_12_07_category_labels.py`.
 
 ```bash
@@ -748,6 +753,12 @@ C=configs/affordance/s4_1_category.yaml
 "$RC365_PYTHON" scripts/affordance/s4_1_relabel_counterfactual.py --config $C
 "$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --summary
 "$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --assemble
+# 3b. round 2: S4-0 scene labels, type (a) (10 CPU processes, about 75 min), summary / bundles (new folders lerobot_ab, stage5_root_ab), replays
+"$RC365_PYTHON" scripts/affordance/s4_1_s40_scenes.py --config $C
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_swap.py --config $C --set counterfactual.n_demos=40 --set counterfactual.workers=10
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --summary   # back up summary.json first (summary_round1.json)
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --assemble
+"$RC365_PYTHON" scripts/affordance/s4_1_replay_counterfactual.py --config $C --sample cfa_OpenDrawer_0002_CabinetHandle029
 # 4. review pack (selection rule is in the doc, written before the results) and one replay; the notebook reads report/media/s4_1_category/
 for S in select frames pages; do "$RC365_PYTHON" scripts/affordance/s4_1_review_figures.py --config $C --stage $S; done
 "$RC365_PYTHON" scripts/affordance/s4_1_replay_counterfactual.py --config $C --sample cf_CoffeeSetupMug_0000_shift_m_+0.015
@@ -757,5 +768,8 @@ PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/report/buil
 Cost: CPU only (software rendering), at most 12 parallel simulator processes; no GPU. Not a result: no policy was trained on the new
 data (stage 5). Measured: mug transfer passes the AFFO-15 line on all 5 target mugs (merged landing 0.944, closing axis median 12.0 deg); the
 drawer does not (merged landing 0.345, closing axis median 18.7 deg; same on pretrain leave-one-model-out); counterfactuals kept 104 / 320 (mug)
-and 77 / 106 (drawer), all replayed deterministically (max state deviation 0.0). The "another instance of the same category" counterfactual
-was not done.
+and 77 / 106 (drawer), all replayed deterministically (max state deviation 0.0). Round 2, "another instance of the same category" (type (a)):
+kept 2 / 320 (mug; only mug_15 worked, the others 0 of 294) and 76 / 160 (drawer); all 78 replay successfully in a fresh process, 70 of 78 bit-exact
+(8 have a small state deviation that grows in contact; success unchanged). S4-0 scenes, 64 drawer and 16 mug scenes, demonstration-free: the label's
+motion is along the scene's slide joint in all drawer scenes (0.0 deg); CabinetHandle036 has the closing line 17-65 deg from the handle axis, and one
+tall_thin scene has the label off the handle. No policy was trained.

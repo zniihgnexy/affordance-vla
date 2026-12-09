@@ -10,7 +10,7 @@
     4,
     6
    ],
-   "page": "instance_CoffeeSetupMug_mug_4.png",
+   "page": "instance_CoffeeSetupMug_mug_4.jpg",
    "transfer": {
     "grasps": 105,
     "landing": 1.0,
@@ -41,7 +41,7 @@
     14,
     18
    ],
-   "page": "instance_CoffeeSetupMug_mug_7.png",
+   "page": "instance_CoffeeSetupMug_mug_7.jpg",
    "transfer": {
     "grasps": 101,
     "landing": 0.9801980198019802,
@@ -72,7 +72,7 @@
     12,
     15
    ],
-   "page": "instance_CoffeeSetupMug_mug_9.png",
+   "page": "instance_CoffeeSetupMug_mug_9.jpg",
    "transfer": {
     "grasps": 108,
     "landing": 0.9722222222222222,
@@ -103,7 +103,7 @@
     16,
     21
    ],
-   "page": "instance_CoffeeSetupMug_mug_5.png",
+   "page": "instance_CoffeeSetupMug_mug_5.jpg",
    "transfer": {
     "grasps": 84,
     "landing": 0.9285714285714286,
@@ -134,7 +134,7 @@
     13,
     17
    ],
-   "page": "instance_CoffeeSetupMug_mug_8.png",
+   "page": "instance_CoffeeSetupMug_mug_8.jpg",
    "transfer": {
     "grasps": 105,
     "landing": 0.8380952380952381,
@@ -165,7 +165,7 @@
     8,
     19
    ],
-   "page": "instance_OpenDrawer_CabinetHandle006.png",
+   "page": "instance_OpenDrawer_CabinetHandle006.jpg",
    "transfer": {
     "grasps": 22,
     "landing": 0.6818181818181818,
@@ -199,7 +199,7 @@
     6,
     18
    ],
-   "page": "instance_OpenDrawer_CabinetHandle013.png",
+   "page": "instance_OpenDrawer_CabinetHandle013.jpg",
    "transfer": {
     "grasps": 25,
     "landing": 0.24,
@@ -233,7 +233,7 @@
     5,
     11
    ],
-   "page": "instance_OpenDrawer_CabinetHandle010.png",
+   "page": "instance_OpenDrawer_CabinetHandle010.jpg",
    "transfer": {
     "grasps": 44,
     "landing": 0.5454545454545454,
@@ -267,7 +267,7 @@
     21,
     35
    ],
-   "page": "instance_OpenDrawer_CabinetHandle001.png",
+   "page": "instance_OpenDrawer_CabinetHandle001.jpg",
    "transfer": {
     "grasps": 41,
     "landing": 0.0,
@@ -302,7 +302,7 @@
     13,
     15
    ],
-   "page": "instance_OpenDrawer_CabinetHandle003.png",
+   "page": "instance_OpenDrawer_CabinetHandle003.jpg",
    "transfer": {
     "grasps": 35,
     "landing": 0.5714285714285714,
@@ -336,7 +336,7 @@
     32,
     40
    ],
-   "page": "instance_OpenDrawer_CabinetHandle014.png",
+   "page": "instance_OpenDrawer_CabinetHandle014.jpg",
    "transfer": {
     "grasps": 23,
     "landing": 0.0,
@@ -370,7 +370,7 @@
     25,
     26
    ],
-   "page": "instance_OpenDrawer_CabinetHandle043.png",
+   "page": "instance_OpenDrawer_CabinetHandle043.jpg",
    "transfer": {
     "grasps": 30,
     "landing": 0.36666666666666664,
@@ -399,74 +399,350 @@
   {
    "cell": "CoffeeSetupMug/azimuth_deg",
    "sample": "cf_CoffeeSetupMug_0002_azimuth_deg_+30.000",
-   "page": "cf_cf_CoffeeSetupMug_0002_azimuth_deg_+30.000.png",
+   "page": "cf_cf_CoffeeSetupMug_0002_azimuth_deg_+30.000.jpg",
    "kept": true
   },
   {
    "cell": "CoffeeSetupMug/azimuth_deg",
    "sample": "cf_CoffeeSetupMug_0008_azimuth_deg_+30.000",
-   "page": "cf_cf_CoffeeSetupMug_0008_azimuth_deg_+30.000.png",
+   "page": "cf_cf_CoffeeSetupMug_0008_azimuth_deg_+30.000.jpg",
    "kept": true
   },
   {
    "cell": "CoffeeSetupMug/azimuth_deg",
    "sample": "cf_CoffeeSetupMug_0000_azimuth_deg_+30.000",
-   "page": "cf_fail_cf_CoffeeSetupMug_0000_azimuth_deg_+30.000.png",
+   "page": "cf_fail_cf_CoffeeSetupMug_0000_azimuth_deg_+30.000.jpg",
    "kept": false
   },
   {
    "cell": "CoffeeSetupMug/azimuth_deg",
    "sample": "cf_CoffeeSetupMug_0000_azimuth_deg_+60.000",
-   "page": "cf_fail_cf_CoffeeSetupMug_0000_azimuth_deg_+60.000.png",
+   "page": "cf_fail_cf_CoffeeSetupMug_0000_azimuth_deg_+60.000.jpg",
    "kept": false
   },
   {
    "cell": "CoffeeSetupMug/shift_m",
    "sample": "cf_CoffeeSetupMug_0000_shift_m_+0.015",
-   "page": "cf_cf_CoffeeSetupMug_0000_shift_m_+0.015.png",
+   "page": "cf_cf_CoffeeSetupMug_0000_shift_m_+0.015.jpg",
    "kept": true
   },
   {
    "cell": "CoffeeSetupMug/shift_m",
    "sample": "cf_CoffeeSetupMug_0001_shift_m_+0.015",
-   "page": "cf_cf_CoffeeSetupMug_0001_shift_m_+0.015.png",
+   "page": "cf_cf_CoffeeSetupMug_0001_shift_m_+0.015.jpg",
    "kept": true
   },
   {
    "cell": "CoffeeSetupMug/shift_m",
    "sample": "cf_CoffeeSetupMug_0000_shift_m_+0.030",
-   "page": "cf_fail_cf_CoffeeSetupMug_0000_shift_m_+0.030.png",
+   "page": "cf_fail_cf_CoffeeSetupMug_0000_shift_m_+0.030.jpg",
    "kept": false
   },
   {
    "cell": "CoffeeSetupMug/shift_m",
    "sample": "cf_CoffeeSetupMug_0000_shift_m_-0.015",
-   "page": "cf_fail_cf_CoffeeSetupMug_0000_shift_m_-0.015.png",
+   "page": "cf_fail_cf_CoffeeSetupMug_0000_shift_m_-0.015.jpg",
+   "kept": false
+  },
+  {
+   "cell": "CoffeeSetupMug/swap_mug",
+   "sample": "cfa_CoffeeSetupMug_0014_mug_15_as_placed",
+   "page": "cf_cfa_CoffeeSetupMug_0014_mug_15_as_placed.jpg",
+   "kept": true
+  },
+  {
+   "cell": "CoffeeSetupMug/swap_mug",
+   "sample": "cfa_CoffeeSetupMug_0038_mug_15_as_placed",
+   "page": "cf_cfa_CoffeeSetupMug_0038_mug_15_as_placed.jpg",
+   "kept": true
+  },
+  {
+   "cell": "CoffeeSetupMug/swap_mug",
+   "sample": "cfa_CoffeeSetupMug_0000_mug_14_as_placed",
+   "page": "cf_fail_cfa_CoffeeSetupMug_0000_mug_14_as_placed.jpg",
+   "kept": false
+  },
+  {
+   "cell": "CoffeeSetupMug/swap_mug",
+   "sample": "cfa_CoffeeSetupMug_0000_mug_14_handle_aligned",
+   "page": "cf_fail_cfa_CoffeeSetupMug_0000_mug_14_handle_aligned.jpg",
    "kept": false
   },
   {
    "cell": "OpenDrawer/slide_m",
    "sample": "cf_OpenDrawer_0000_slide_m_+0.030",
-   "page": "cf_cf_OpenDrawer_0000_slide_m_+0.030.png",
+   "page": "cf_cf_OpenDrawer_0000_slide_m_+0.030.jpg",
    "kept": true
   },
   {
    "cell": "OpenDrawer/slide_m",
    "sample": "cf_OpenDrawer_0000_slide_m_-0.030",
-   "page": "cf_cf_OpenDrawer_0000_slide_m_-0.030.png",
+   "page": "cf_cf_OpenDrawer_0000_slide_m_-0.030.jpg",
    "kept": true
   },
   {
    "cell": "OpenDrawer/slide_m",
    "sample": "cf_OpenDrawer_0007_slide_m_+0.030",
-   "page": "cf_fail_cf_OpenDrawer_0007_slide_m_+0.030.png",
+   "page": "cf_fail_cf_OpenDrawer_0007_slide_m_+0.030.jpg",
    "kept": false
   },
   {
    "cell": "OpenDrawer/slide_m",
    "sample": "cf_OpenDrawer_0007_slide_m_+0.060",
-   "page": "cf_fail_cf_OpenDrawer_0007_slide_m_+0.060.png",
+   "page": "cf_fail_cf_OpenDrawer_0007_slide_m_+0.060.jpg",
    "kept": false
+  },
+  {
+   "cell": "OpenDrawer/swap_handle",
+   "sample": "cfa_OpenDrawer_0000_CabinetHandle028",
+   "page": "cf_cfa_OpenDrawer_0000_CabinetHandle028.jpg",
+   "kept": true
+  },
+  {
+   "cell": "OpenDrawer/swap_handle",
+   "sample": "cfa_OpenDrawer_0002_CabinetHandle029",
+   "page": "cf_cfa_OpenDrawer_0002_CabinetHandle029.jpg",
+   "kept": true
+  },
+  {
+   "cell": "OpenDrawer/swap_handle",
+   "sample": "cfa_OpenDrawer_0000_CabinetHandle002",
+   "page": "cf_fail_cfa_OpenDrawer_0000_CabinetHandle002.jpg",
+   "kept": false
+  },
+  {
+   "cell": "OpenDrawer/swap_handle",
+   "sample": "cfa_OpenDrawer_0000_CabinetHandle005",
+   "page": "cf_fail_cfa_OpenDrawer_0000_CabinetHandle005.jpg",
+   "kept": false
+  }
+ ],
+ "s40_scenes": [
+  {
+   "cell": "M_tall_thin",
+   "scenes": 4,
+   "instances": [
+    "obj"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 0.10725564229567916,
+   "on_part": "3/4",
+   "closing_vs_handle_axis_deg_median": 86.02922868707614,
+   "closing_vs_handle_axis_deg_range": [
+    83.2306904888267,
+    86.60173792599285
+   ],
+   "page": "scene_M_tall_thin.jpg"
+  },
+  {
+   "cell": "M_short_wide",
+   "scenes": 4,
+   "instances": [
+    "obj"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 0.049546226776380334,
+   "on_part": "4/4",
+   "closing_vs_handle_axis_deg_median": 80.13214801187476,
+   "closing_vs_handle_axis_deg_range": [
+    78.86970257172877,
+    82.61754129160452
+   ],
+   "page": "scene_M_short_wide.jpg"
+  },
+  {
+   "cell": "M_long_handle",
+   "scenes": 4,
+   "instances": [
+    "obj"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 0.06274947984482447,
+   "on_part": "4/4",
+   "closing_vs_handle_axis_deg_median": 85.39900158445741,
+   "closing_vs_handle_axis_deg_range": [
+    85.3427090114934,
+    85.56712553909773
+   ],
+   "page": "scene_M_long_handle.jpg"
+  },
+  {
+   "cell": "M_seen",
+   "scenes": 4,
+   "instances": [
+    "obj"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 0.2658496325202712,
+   "on_part": "4/4",
+   "closing_vs_handle_axis_deg_median": 83.1363353555802,
+   "closing_vs_handle_axis_deg_range": [
+    82.691575636709,
+    88.13821749469822
+   ],
+   "page": "scene_M_seen.jpg"
+  },
+  {
+   "cell": "D_handle_small",
+   "scenes": 4,
+   "instances": [
+    "handle"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 0.7163079828069668,
+   "on_part": "4/4",
+   "closing_vs_handle_axis_deg_median": 87.57234637695461,
+   "closing_vs_handle_axis_deg_range": [
+    85.34426085189953,
+    89.62483494336
+   ],
+   "motion_vs_joint_deg_max": 0.0,
+   "open_sign_ok": "4/4",
+   "page": "scene_D_handle_small.jpg"
+  },
+  {
+   "cell": "D_handle_large",
+   "scenes": 4,
+   "instances": [
+    "handle"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 2.252216522516309,
+   "on_part": "4/4",
+   "closing_vs_handle_axis_deg_median": 83.53308819433977,
+   "closing_vs_handle_axis_deg_range": [
+    79.98033583594486,
+    87.55956484585144
+   ],
+   "motion_vs_joint_deg_max": 0.0,
+   "open_sign_ok": "4/4",
+   "page": "scene_D_handle_large.jpg"
+  },
+  {
+   "cell": "D_seen",
+   "scenes": 4,
+   "instances": [
+    "handle"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 0.7547150869300594,
+   "on_part": "4/4",
+   "closing_vs_handle_axis_deg_median": 86.18699500612337,
+   "closing_vs_handle_axis_deg_range": [
+    83.37197546463493,
+    88.51663745152798
+   ],
+   "motion_vs_joint_deg_max": 0.0,
+   "open_sign_ok": "4/4",
+   "page": "scene_D_seen.jpg"
+  },
+  {
+   "cell": "D_CabinetHandle020",
+   "scenes": 4,
+   "instances": [
+    "handle"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 0.4783129949690477,
+   "on_part": "4/4",
+   "closing_vs_handle_axis_deg_median": 88.11748611905415,
+   "closing_vs_handle_axis_deg_range": [
+    87.12759174243514,
+    89.95507618825954
+   ],
+   "motion_vs_joint_deg_max": 0.0,
+   "open_sign_ok": "4/4",
+   "page": "scene_D_CabinetHandle020.jpg"
+  },
+  {
+   "cell": "D_CabinetHandle022",
+   "scenes": 4,
+   "instances": [
+    "handle"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 0.5402727580156449,
+   "on_part": "4/4",
+   "closing_vs_handle_axis_deg_median": 87.80084335133009,
+   "closing_vs_handle_axis_deg_range": [
+    87.13570979173208,
+    88.2382407022476
+   ],
+   "motion_vs_joint_deg_max": 0.0,
+   "open_sign_ok": "4/4",
+   "page": "scene_D_CabinetHandle022.jpg"
+  },
+  {
+   "cell": "D_CabinetHandle036",
+   "scenes": 4,
+   "instances": [
+    "handle"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 0.425020969166387,
+   "on_part": "4/4",
+   "closing_vs_handle_axis_deg_median": 53.22866026586631,
+   "closing_vs_handle_axis_deg_range": [
+    17.43828140642987,
+    65.25412793111839
+   ],
+   "motion_vs_joint_deg_max": 0.0,
+   "open_sign_ok": "4/4",
+   "page": "scene_D_CabinetHandle036.jpg"
+  },
+  {
+   "cell": "D_CabinetHandle037",
+   "scenes": 4,
+   "instances": [
+    "handle"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 0.6433683960723164,
+   "on_part": "4/4",
+   "closing_vs_handle_axis_deg_median": 87.374323292918,
+   "closing_vs_handle_axis_deg_range": [
+    86.84984872678037,
+    88.6730321217566
+   ],
+   "motion_vs_joint_deg_max": 0.0,
+   "open_sign_ok": "4/4",
+   "page": "scene_D_CabinetHandle037.jpg"
+  },
+  {
+   "cell": "D_CabinetHandle040",
+   "scenes": 4,
+   "instances": [
+    "handle"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 0.9688763535028763,
+   "on_part": "4/4",
+   "closing_vs_handle_axis_deg_median": 89.16185942112509,
+   "closing_vs_handle_axis_deg_range": [
+    87.68473899519356,
+    89.89890732192205
+   ],
+   "motion_vs_joint_deg_max": 0.0,
+   "open_sign_ok": "4/4",
+   "page": "scene_D_CabinetHandle040.jpg"
+  },
+  {
+   "cell": "D_CabinetHandle041",
+   "scenes": 4,
+   "instances": [
+    "handle"
+   ],
+   "contact_to_surface_cm_max": 0.0,
+   "centre_to_surface_cm_max": 0.5934040777902417,
+   "on_part": "4/4",
+   "closing_vs_handle_axis_deg_median": 84.86519382164113,
+   "closing_vs_handle_axis_deg_range": [
+    84.34687924959776,
+    86.99306823054235
+   ],
+   "motion_vs_joint_deg_max": 0.0,
+   "open_sign_ok": "4/4",
+   "page": "scene_D_CabinetHandle041.jpg"
   }
  ],
  "summary": {
@@ -523,6 +799,136 @@
      "env_success": 17,
      "kept": 17
     }
+   },
+   "swap": {
+    "source_demos": 40,
+    "variants_total": 320,
+    "skipped_outside_handle": 0,
+    "tried": 320,
+    "env_success": 2,
+    "replay_failed": 0,
+    "kept": 2,
+    "success_rate": 0.00625,
+    "instruction_changed": 0,
+    "instruction_unchanged": 2,
+    "max_replay_state_dev": 0.0,
+    "by_variant": {
+     "swap_mug=+0": {
+      "tried": 320,
+      "env_success": 2,
+      "kept": 2
+     }
+    },
+    "instances": {
+     "objaverse/mug/mug_14": {
+      "tried": 26,
+      "kept": 0
+     },
+     "objaverse/mug/mug_2": {
+      "tried": 28,
+      "kept": 0
+     },
+     "objaverse/mug/mug_1": {
+      "tried": 18,
+      "kept": 0
+     },
+     "objaverse/mug/mug_17": {
+      "tried": 20,
+      "kept": 0
+     },
+     "objaverse/mug/mug_15": {
+      "tried": 26,
+      "kept": 2
+     },
+     "objaverse/mug/mug_13": {
+      "tried": 24,
+      "kept": 0
+     },
+     "objaverse/mug/mug_18": {
+      "tried": 22,
+      "kept": 0
+     },
+     "objaverse/mug/mug_12": {
+      "tried": 36,
+      "kept": 0
+     },
+     "objaverse/mug/mug_10": {
+      "tried": 38,
+      "kept": 0
+     },
+     "objaverse/mug/mug_16": {
+      "tried": 26,
+      "kept": 0
+     },
+     "objaverse/mug/mug_11": {
+      "tried": 34,
+      "kept": 0
+     },
+     "objaverse/mug/mug_3": {
+      "tried": 22,
+      "kept": 0
+     }
+    }
+   },
+   "all": {
+    "source_demos": 40,
+    "variants_total": 640,
+    "skipped_outside_handle": 0,
+    "tried": 640,
+    "env_success": 106,
+    "replay_failed": 0,
+    "kept": 106,
+    "success_rate": 0.165625,
+    "instruction_changed": 39,
+    "instruction_unchanged": 67,
+    "max_replay_state_dev": 0.0,
+    "by_variant": {
+     "azimuth_deg=-60": {
+      "tried": 40,
+      "env_success": 2,
+      "kept": 2
+     },
+     "azimuth_deg=-30": {
+      "tried": 40,
+      "env_success": 7,
+      "kept": 7
+     },
+     "azimuth_deg=+30": {
+      "tried": 40,
+      "env_success": 12,
+      "kept": 12
+     },
+     "azimuth_deg=+60": {
+      "tried": 40,
+      "env_success": 0,
+      "kept": 0
+     },
+     "shift_m=-0.03": {
+      "tried": 40,
+      "env_success": 17,
+      "kept": 17
+     },
+     "shift_m=-0.015": {
+      "tried": 40,
+      "env_success": 23,
+      "kept": 23
+     },
+     "shift_m=+0.015": {
+      "tried": 40,
+      "env_success": 26,
+      "kept": 26
+     },
+     "shift_m=+0.03": {
+      "tried": 40,
+      "env_success": 17,
+      "kept": 17
+     },
+     "swap_mug=+0": {
+      "tried": 320,
+      "env_success": 2,
+      "kept": 2
+     }
+    }
    }
   },
   "OpenDrawer": {
@@ -558,11 +964,225 @@
      "env_success": 11,
      "kept": 11
     }
+   },
+   "swap": {
+    "source_demos": 40,
+    "variants_total": 160,
+    "skipped_outside_handle": 0,
+    "tried": 160,
+    "env_success": 76,
+    "replay_failed": 0,
+    "kept": 76,
+    "success_rate": 0.475,
+    "instruction_changed": 39,
+    "instruction_unchanged": 37,
+    "max_replay_state_dev": 0.0,
+    "by_variant": {
+     "swap_handle=+0": {
+      "tried": 160,
+      "env_success": 76,
+      "kept": 76
+     }
+    },
+    "instances": {
+     "CabinetHandle028": {
+      "tried": 10,
+      "kept": 2
+     },
+     "CabinetHandle005": {
+      "tried": 2,
+      "kept": 0
+     },
+     "CabinetHandle002": {
+      "tried": 1,
+      "kept": 0
+     },
+     "CabinetHandle032": {
+      "tried": 4,
+      "kept": 1
+     },
+     "CabinetHandle033": {
+      "tried": 6,
+      "kept": 2
+     },
+     "CabinetHandle026": {
+      "tried": 8,
+      "kept": 4
+     },
+     "CabinetHandle048": {
+      "tried": 3,
+      "kept": 1
+     },
+     "CabinetHandle017": {
+      "tried": 7,
+      "kept": 0
+     },
+     "CabinetHandle004": {
+      "tried": 5,
+      "kept": 3
+     },
+     "CabinetHandle029": {
+      "tried": 2,
+      "kept": 1
+     },
+     "CabinetHandle044": {
+      "tried": 3,
+      "kept": 2
+     },
+     "CabinetHandle050": {
+      "tried": 5,
+      "kept": 4
+     },
+     "CabinetHandle018": {
+      "tried": 6,
+      "kept": 4
+     },
+     "CabinetHandle009": {
+      "tried": 9,
+      "kept": 7
+     },
+     "CabinetHandle008": {
+      "tried": 3,
+      "kept": 2
+     },
+     "CabinetHandle034": {
+      "tried": 6,
+      "kept": 3
+     },
+     "CabinetHandle045": {
+      "tried": 4,
+      "kept": 2
+     },
+     "CabinetHandle015": {
+      "tried": 5,
+      "kept": 3
+     },
+     "CabinetHandle021": {
+      "tried": 4,
+      "kept": 3
+     },
+     "CabinetHandle007": {
+      "tried": 6,
+      "kept": 1
+     },
+     "CabinetHandle042": {
+      "tried": 4,
+      "kept": 1
+     },
+     "CabinetHandle019": {
+      "tried": 2,
+      "kept": 2
+     },
+     "CabinetHandle016": {
+      "tried": 7,
+      "kept": 1
+     },
+     "CabinetHandle027": {
+      "tried": 4,
+      "kept": 4
+     },
+     "CabinetHandle051": {
+      "tried": 4,
+      "kept": 1
+     },
+     "CabinetHandle011": {
+      "tried": 5,
+      "kept": 3
+     },
+     "CabinetHandle049": {
+      "tried": 3,
+      "kept": 2
+     },
+     "CabinetHandle025": {
+      "tried": 2,
+      "kept": 1
+     },
+     "CabinetHandle024": {
+      "tried": 3,
+      "kept": 3
+     },
+     "CabinetHandle023": {
+      "tried": 2,
+      "kept": 1
+     },
+     "CabinetHandle012": {
+      "tried": 3,
+      "kept": 2
+     },
+     "CabinetHandle030": {
+      "tried": 5,
+      "kept": 1
+     },
+     "CabinetHandle046": {
+      "tried": 1,
+      "kept": 0
+     },
+     "CabinetHandle039": {
+      "tried": 3,
+      "kept": 1
+     },
+     "CabinetHandle031": {
+      "tried": 4,
+      "kept": 2
+     },
+     "CabinetHandle035": {
+      "tried": 3,
+      "kept": 2
+     },
+     "CabinetHandle038": {
+      "tried": 4,
+      "kept": 2
+     },
+     "CabinetHandle047": {
+      "tried": 2,
+      "kept": 2
+     }
+    }
+   },
+   "all": {
+    "source_demos": 40,
+    "variants_total": 320,
+    "skipped_outside_handle": 54,
+    "tried": 266,
+    "env_success": 153,
+    "replay_failed": 0,
+    "kept": 153,
+    "success_rate": 0.575187969924812,
+    "instruction_changed": 99,
+    "instruction_unchanged": 54,
+    "max_replay_state_dev": 0.0,
+    "by_variant": {
+     "slide_m=-0.03": {
+      "tried": 33,
+      "env_success": 25,
+      "kept": 25
+     },
+     "slide_m=+0.03": {
+      "tried": 33,
+      "env_success": 27,
+      "kept": 27
+     },
+     "slide_m=-0.06": {
+      "tried": 20,
+      "env_success": 14,
+      "kept": 14
+     },
+     "slide_m=+0.06": {
+      "tried": 20,
+      "env_success": 11,
+      "kept": 11
+     },
+     "swap_handle=+0": {
+      "tried": 160,
+      "env_success": 76,
+      "kept": 76
+     }
+    }
    }
   }
  },
  "selection": {
-  "rule": "The selection rules are fixed here, before any figure is looked at:\n  * instance pages: every instance (mug asset / handle model) of the target split that\n    `s4_1_gen_labels.py --split target --per-instance 4` labelled; the page draws its first 4 demonstrations in\n    episode order (the first in full);\n  * counterfactual pages: per platform and variant family, the first 2 kept samples and the first 2 failed attempts in\n    (source episode, variant) order.\n`--stage select` writes `review/selection.json` (and the table of all instances and samples, drawn or not),\n`--stage frames` (robocasa365 env) renders the replay keyframes of the selected failed attempts, `--stage pages`\n(affordance-vla env) draws the pages into `report/media/s4_1_category/`.",
+  "rule": "The selection rules are fixed here, before any figure is looked at:\n  * instance pages: every instance (mug asset / handle model) of the target split that\n    `s4_1_gen_labels.py --split target --per-instance 4` labelled; the page draws its first 4 demonstrations in\n    episode order (the first in full);\n  * counterfactual pages: per platform and variant family (type (b): the grasp families; type (a), round 2: another\n    instance of the category, `swap_*`), the first 2 kept samples and the first 2 failed attempts in\n    (source episode, variant) order.\n`--stage select` writes `review/selection.json` (and the table of all instances and samples, drawn or not),\n`--stage frames` (robocasa365 env) renders the replay keyframes of the selected failed attempts, `--stage pages`\n(affordance-vla env) draws the pages into `report/media/s4_1_category/`.",
   "cells": {
    "CoffeeSetupMug/azimuth_deg": {
     "kept": [
@@ -590,6 +1210,19 @@
     "n_kept": 83,
     "note": ""
    },
+   "CoffeeSetupMug/swap_mug": {
+    "kept": [
+     "cfa_CoffeeSetupMug_0014_mug_15_as_placed",
+     "cfa_CoffeeSetupMug_0038_mug_15_as_placed"
+    ],
+    "failed": [
+     "cfa_CoffeeSetupMug_0000_mug_14_as_placed",
+     "cfa_CoffeeSetupMug_0000_mug_14_handle_aligned"
+    ],
+    "n_tried": 320,
+    "n_kept": 2,
+    "note": ""
+   },
    "OpenDrawer/slide_m": {
     "kept": [
      "cf_OpenDrawer_0000_slide_m_+0.030",
@@ -601,6 +1234,19 @@
     ],
     "n_tried": 106,
     "n_kept": 77,
+    "note": ""
+   },
+   "OpenDrawer/swap_handle": {
+    "kept": [
+     "cfa_OpenDrawer_0000_CabinetHandle028",
+     "cfa_OpenDrawer_0002_CabinetHandle029"
+    ],
+    "failed": [
+     "cfa_OpenDrawer_0000_CabinetHandle002",
+     "cfa_OpenDrawer_0000_CabinetHandle005"
+    ],
+    "n_tried": 160,
+    "n_kept": 76,
     "note": ""
    }
   },
@@ -2205,6 +2851,1606 @@
     "tried": true,
     "drawn": false
    },
+   "cfa_CoffeeSetupMug_0000_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": true
+   },
+   "cfa_CoffeeSetupMug_0000_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": true
+   },
+   "cfa_CoffeeSetupMug_0000_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0000_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0000_mug_1_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0000_mug_1_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0000_mug_17_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0000_mug_17_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0001_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0001_mug_15_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0001_mug_13_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0001_mug_13_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0001_mug_18_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0001_mug_18_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0001_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0001_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0002_mug_18_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0002_mug_18_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0002_mug_1_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0002_mug_1_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0002_mug_13_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0002_mug_13_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0002_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0002_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0003_mug_1_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0003_mug_1_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0003_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0003_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0003_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0003_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0003_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0003_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0004_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0004_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0004_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0004_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0004_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0004_mug_15_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0004_mug_18_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0004_mug_18_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0005_mug_13_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0005_mug_13_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0005_mug_17_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0005_mug_17_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0005_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0005_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0005_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0005_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0006_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0006_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0006_mug_1_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0006_mug_1_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0006_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0006_mug_15_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0006_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0006_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0007_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0007_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0007_mug_1_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0007_mug_1_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0007_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0007_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0007_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0007_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0008_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0008_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0008_mug_18_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0008_mug_18_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0008_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0008_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0008_mug_17_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0008_mug_17_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0009_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0009_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0009_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0009_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0009_mug_3_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0009_mug_3_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0009_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0009_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0010_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0010_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0010_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0010_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0010_mug_3_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0010_mug_3_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0010_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0010_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0011_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0011_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0011_mug_13_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0011_mug_13_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0011_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0011_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0011_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0011_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0012_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0012_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0012_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0012_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0012_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0012_mug_15_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0012_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0012_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0013_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0013_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0013_mug_17_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0013_mug_17_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0013_mug_1_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0013_mug_1_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0013_mug_13_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0013_mug_13_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0014_mug_3_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0014_mug_3_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0014_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0014_mug_15_as_placed": {
+    "kept": true,
+    "tried": true,
+    "drawn": true
+   },
+   "cfa_CoffeeSetupMug_0014_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0014_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0014_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0014_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0015_mug_13_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0015_mug_13_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0015_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0015_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0015_mug_18_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0015_mug_18_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0015_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0015_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0016_mug_13_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0016_mug_13_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0016_mug_3_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0016_mug_3_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0016_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0016_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0016_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0016_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0017_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0017_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0017_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0017_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0017_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0017_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0017_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0017_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0018_mug_17_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0018_mug_17_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0018_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0018_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0018_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0018_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0018_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0018_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0019_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0019_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0019_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0019_mug_15_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0019_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0019_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0019_mug_18_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0019_mug_18_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0020_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0020_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0020_mug_3_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0020_mug_3_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0020_mug_18_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0020_mug_18_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0020_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0020_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0021_mug_3_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0021_mug_3_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0021_mug_18_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0021_mug_18_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0021_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0021_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0021_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0021_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0022_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0022_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0022_mug_1_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0022_mug_1_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0022_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0022_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0022_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0022_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0023_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0023_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0023_mug_3_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0023_mug_3_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0023_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0023_mug_15_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0023_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0023_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0024_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0024_mug_15_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0024_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0024_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0024_mug_3_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0024_mug_3_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0024_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0024_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0025_mug_18_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0025_mug_18_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0025_mug_17_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0025_mug_17_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0025_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0025_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0025_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0025_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0026_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0026_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0026_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0026_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0026_mug_3_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0026_mug_3_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0026_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0026_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0027_mug_1_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0027_mug_1_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0027_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0027_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0027_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0027_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0027_mug_17_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0027_mug_17_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0028_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0028_mug_15_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0028_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0028_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0028_mug_13_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0028_mug_13_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0028_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0028_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0029_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0029_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0029_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0029_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0029_mug_13_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0029_mug_13_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0029_mug_3_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0029_mug_3_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0030_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0030_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0030_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0030_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0030_mug_13_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0030_mug_13_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0030_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0030_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0031_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0031_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0031_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0031_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0031_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0031_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0031_mug_17_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0031_mug_17_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0032_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0032_mug_15_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0032_mug_13_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0032_mug_13_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0032_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0032_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0032_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0032_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0033_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0033_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0033_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0033_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0033_mug_13_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0033_mug_13_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0033_mug_18_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0033_mug_18_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0034_mug_18_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0034_mug_18_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0034_mug_1_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0034_mug_1_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0034_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0034_mug_15_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0034_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0034_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0035_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0035_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0035_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0035_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0035_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0035_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0035_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0035_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0036_mug_2_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0036_mug_2_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0036_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0036_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0036_mug_11_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0036_mug_11_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0036_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0036_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0037_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0037_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0037_mug_3_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0037_mug_3_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0037_mug_16_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0037_mug_16_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0037_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0037_mug_15_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0038_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0038_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0038_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0038_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0038_mug_17_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0038_mug_17_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0038_mug_15_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0038_mug_15_as_placed": {
+    "kept": true,
+    "tried": true,
+    "drawn": true
+   },
+   "cfa_CoffeeSetupMug_0039_mug_10_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0039_mug_10_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0039_mug_17_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0039_mug_17_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0039_mug_12_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0039_mug_12_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0039_mug_14_handle_aligned": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_CoffeeSetupMug_0039_mug_14_as_placed": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
    "cf_OpenDrawer_0000_slide_m_-0.060": {
     "kept": false,
     "tried": false,
@@ -3004,6 +5250,806 @@
     "kept": false,
     "tried": false,
     "drawn": false
+   },
+   "cfa_OpenDrawer_0000_CabinetHandle028": {
+    "kept": true,
+    "tried": true,
+    "drawn": true
+   },
+   "cfa_OpenDrawer_0000_CabinetHandle005": {
+    "kept": false,
+    "tried": true,
+    "drawn": true
+   },
+   "cfa_OpenDrawer_0000_CabinetHandle002": {
+    "kept": false,
+    "tried": true,
+    "drawn": true
+   },
+   "cfa_OpenDrawer_0000_CabinetHandle032": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0001_CabinetHandle033": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0001_CabinetHandle026": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0001_CabinetHandle048": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0001_CabinetHandle017": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0002_CabinetHandle048": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0002_CabinetHandle004": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0002_CabinetHandle029": {
+    "kept": true,
+    "tried": true,
+    "drawn": true
+   },
+   "cfa_OpenDrawer_0002_CabinetHandle044": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0003_CabinetHandle004": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0003_CabinetHandle050": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0003_CabinetHandle018": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0003_CabinetHandle009": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0004_CabinetHandle026": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0004_CabinetHandle008": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0004_CabinetHandle034": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0004_CabinetHandle050": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0005_CabinetHandle029": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0005_CabinetHandle045": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0005_CabinetHandle015": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0005_CabinetHandle021": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0006_CabinetHandle033": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0006_CabinetHandle007": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0006_CabinetHandle026": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0006_CabinetHandle042": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0007_CabinetHandle009": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0007_CabinetHandle007": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0007_CabinetHandle018": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0007_CabinetHandle028": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0008_CabinetHandle017": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0008_CabinetHandle042": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0008_CabinetHandle019": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0008_CabinetHandle016": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0009_CabinetHandle027": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0009_CabinetHandle034": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0009_CabinetHandle032": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0009_CabinetHandle009": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0010_CabinetHandle009": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0010_CabinetHandle018": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0010_CabinetHandle051": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0010_CabinetHandle011": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0011_CabinetHandle049": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0011_CabinetHandle025": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0011_CabinetHandle051": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0011_CabinetHandle019": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0012_CabinetHandle015": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0012_CabinetHandle024": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0012_CabinetHandle033": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0012_CabinetHandle028": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0013_CabinetHandle050": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0013_CabinetHandle026": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0013_CabinetHandle005": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0013_CabinetHandle027": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0014_CabinetHandle048": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0014_CabinetHandle034": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0014_CabinetHandle018": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0014_CabinetHandle004": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0015_CabinetHandle028": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0015_CabinetHandle015": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0015_CabinetHandle044": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0015_CabinetHandle023": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0016_CabinetHandle028": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0016_CabinetHandle051": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0016_CabinetHandle042": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0016_CabinetHandle012": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0017_CabinetHandle016": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0017_CabinetHandle032": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0017_CabinetHandle030": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0017_CabinetHandle009": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0018_CabinetHandle046": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0018_CabinetHandle016": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0018_CabinetHandle012": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0018_CabinetHandle007": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0019_CabinetHandle034": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0019_CabinetHandle033": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0019_CabinetHandle017": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0019_CabinetHandle042": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0020_CabinetHandle028": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0020_CabinetHandle050": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0020_CabinetHandle026": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0020_CabinetHandle033": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0021_CabinetHandle039": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0021_CabinetHandle045": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0021_CabinetHandle028": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0021_CabinetHandle017": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0022_CabinetHandle024": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0022_CabinetHandle008": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0022_CabinetHandle032": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0022_CabinetHandle017": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0023_CabinetHandle015": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0023_CabinetHandle028": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0023_CabinetHandle031": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0023_CabinetHandle035": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0024_CabinetHandle028": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0024_CabinetHandle031": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0024_CabinetHandle050": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0024_CabinetHandle016": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0025_CabinetHandle038": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0025_CabinetHandle047": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0025_CabinetHandle015": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0025_CabinetHandle007": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0026_CabinetHandle017": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0026_CabinetHandle018": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0026_CabinetHandle031": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0026_CabinetHandle034": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0027_CabinetHandle004": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0027_CabinetHandle026": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0027_CabinetHandle039": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0027_CabinetHandle045": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0028_CabinetHandle033": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0028_CabinetHandle007": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0028_CabinetHandle021": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0028_CabinetHandle011": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0029_CabinetHandle009": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0029_CabinetHandle038": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0029_CabinetHandle025": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0029_CabinetHandle049": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0030_CabinetHandle011": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0030_CabinetHandle038": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0030_CabinetHandle027": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0030_CabinetHandle031": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0031_CabinetHandle011": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0031_CabinetHandle023": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0031_CabinetHandle016": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0031_CabinetHandle035": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0032_CabinetHandle030": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0032_CabinetHandle021": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0032_CabinetHandle009": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0032_CabinetHandle044": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0033_CabinetHandle017": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0033_CabinetHandle045": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0033_CabinetHandle030": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0033_CabinetHandle026": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0034_CabinetHandle038": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0034_CabinetHandle007": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0034_CabinetHandle035": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0034_CabinetHandle004": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0035_CabinetHandle009": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0035_CabinetHandle012": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0035_CabinetHandle011": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0035_CabinetHandle021": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0036_CabinetHandle051": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0036_CabinetHandle008": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0036_CabinetHandle018": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0036_CabinetHandle030": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0037_CabinetHandle030": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0037_CabinetHandle049": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0037_CabinetHandle034": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0037_CabinetHandle028": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0038_CabinetHandle016": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0038_CabinetHandle026": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0038_CabinetHandle039": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0038_CabinetHandle027": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0039_CabinetHandle009": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0039_CabinetHandle047": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0039_CabinetHandle016": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
+   "cfa_OpenDrawer_0039_CabinetHandle024": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
    }
   }
  },
@@ -3280,8 +6326,7 @@
  "run_record": {
   "issue": "AFFO-63 (S4-1 of AFFO-49)",
   "branch": "agent/vla-engineer/affo-63",
-  "code_commit_at_run": "4d2f57f2426ce80bb684d47aa04359760a7a46e1",
-  "note_commit": "later edits (exact-contact relabel, action layout, review pages) are in the final delivery commit named in the issue comment",
+  "code_commit_at_run": "4d2f57f (first run), final code 047d3ae",
   "seeds": {
    "labels": 0,
    "counterfactual": 4101,

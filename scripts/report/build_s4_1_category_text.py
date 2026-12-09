@@ -55,11 +55,11 @@ M = ROOT / "report/media/s4_1_category"
 
 
 def show(path, width):
-    # re-encoded as JPEG (max 1600 px wide) so that the notebook stays a few MB; the full pages are in report/media/s4_1_category/
+    # re-encoded as JPEG (max 1300 px wide) so that the notebook stays a few MB; the full pages are in report/media/s4_1_category/
     im = PilImage.open(path).convert("RGB")
-    im.thumbnail((1600, 4000))
+    im.thumbnail((1300, 4000))
     buf = io.BytesIO()
-    im.save(buf, format="JPEG", quality=80)
+    im.save(buf, format="JPEG", quality=68)
     display(Image(data=buf.getvalue(), format="jpeg", width=width))
 N = json.loads((M / "numbers.json").read_text())
 
