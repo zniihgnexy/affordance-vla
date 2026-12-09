@@ -376,3 +376,49 @@ Cost and result: Q1 about 10 minutes of CPU; Q7 alternates about 9 minutes on 6 
 `164_s1_2_q7` about 16 minutes on one card (0.27 GPU hours; budget 1 hour). The first alternates pass (8-30 cm, workspace margin
 5 cm) found no other target in OpenDrawer, SinkToCounter and CounterToStove; the config now has 8-70 cm and 15 cm, the first-pass
 files are kept in `q7/snapshots_first_try/`. `run_record.json` in the output folder holds the commit, seeds and queue times.
+
+## 14. Plan injection routes: additive, FiLM, map token, drawn on the image (AFFO-55, S2-2 of AFFO-49; server)
+
+Record: `docs/vla/2026-12-09_VLA_branch_affordance模块_S2-2_注入方式对比.md`. Which way of giving the policy the ground-truth plan makes it follow it?
+Four routes on the same base (AFFO-16 `steps_48000`), data, counterfactual plans (`p_moved 0.5`, `p_other 0.15`, `seed 42`) and the 12k-step
+schedule of AFFO-20: **R2** additive (AFFO-20, route A), **R3** drawn on the images (AFFO-20, route D), **F** FiLM (new), **M** map token (new). R2 and
+R3 are the 2000 and 4000-step checkpoints of AFFO-20 (not retrained; `scripts/rc365/s2_2_compare_configs.py` shows the recorded configs differ only
+in the `plan` section and `run_id`). F and M train 4000 steps of the 12000-step schedule (`SCHEDULE_STEPS=12000`), checkpoints at 2000 and 4000.
+New code: `affordance_vla/heads/rc365_injection.py` (`FiLMInterface`, `MapTokenInterface`, both start at zero), `affordance_vla/plan/rc365_plan_map.py`;
+off by default, R0-R3 run as before. Configs: `configs/rc365/s2_2/`. Outputs: `$W/runs/robocasa365_starvla/s2_2_{F,M}/`,
+`$W/runs/affordance_module/s2_2_injection_v1/` (`merged/`, `q7/`, `closed_loop/`, `config_compare/`, `run_record.json`).
+
+```bash
+# 1. train one route to 4000 steps (GPU, one card, about 2.1-2.4 h; ARM=F or M)
+bash scripts/server/submit_queue_job.sh 164 s2_2_train_F 40000 1 "cards=0 1 2 3 5" -- env ARM=F bash $PWD/scripts/rc365/run_s2_2_train_gpu.sh
+# 2. open-loop gain on held-out frames, all routes (held-out frames: the human target-split demonstrations; CPU steps first, minutes)
+source envs/server/robocasa365_env.sh; export PYTHONPATH=$W/repos/starVLA_rc365:$PWD
+"$RC365_PYTHON" scripts/data/rc365_extract.py --config configs/rc365/s2_2/extract_target_picks.yaml          # 120 episodes of 3 pick tasks
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/build_plan_table.py --split target --out plans_target_v1 \
+    --sources runs/rc365_labels/extract_v1 runs/rc365_plan/extract_target_picks_v1 \
+    --tasks OpenCabinet OpenDrawer TurnOffStove PickPlaceCounterToCabinet PickPlaceCounterToStove PickPlaceSinkToCounter
+"$RC365_PYTHON" scripts/rc365/s1_2_q7_alternates.py --config configs/rc365/s2_2/openloop.yaml
+PYTHONPATH=$W/repos/starVLA_rc365:. /data/xinyizheng/envs/starvla/bin/python scripts/rc365/s1_2_q7_frames.py --config configs/rc365/s2_2/openloop.yaml
+bash scripts/rc365/s2_2_merge.sh                                                                             # CPU: fold the LoRA adapters
+bash scripts/server/submit_queue_job.sh 164 s2_2_openloop 30000 1 "cards=0 1 2 3 5" -- bash $PWD/scripts/rc365/run_s2_2_openloop_gpu.sh   # about 13 min
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s1_2_q7_report.py --config configs/rc365/s2_2/openloop.yaml
+# 3. closed loop of one route, plan moved 10 cm as plan_eval_A (GPU queue job, 12 simulator clients, about 1.2 h; NAME=R2 R3 F M)
+bash scripts/server/submit_queue_job.sh 164 s2_2_eval_F 40000 1 "cards=0 1 2 3 5" -- env NAME=F OVERRIDES="episodes=10" bash $PWD/scripts/rc365/run_s2_2_eval_gpu.sh
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s2_2_closed_loop_report.py --config configs/rc365/s2_2/closed_loop.yaml   # CPU: FR, f, success
+# 4. figures of the weekly section, run record, config comparison (CPU)
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s2_2_plot_injection.py
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s2_2_run_record.py
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s2_2_compare_configs.py
+# watch one closed-loop episode in the simulator (CPU, renders a video; the true and the moved plan side by side; first 3 episodes of every cell are recorded)
+source envs/server/robocasa365_env.sh
+PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/render_plan_episode.py \
+    --states $W/runs/affordance_module/s2_2_injection_v1/closed_loop/s2_2_F_4000_plan_A/states/OpenDrawer_A_true_000 \
+    --states $W/runs/affordance_module/s2_2_injection_v1/closed_loop/s2_2_F_4000_plan_A/states/OpenDrawer_A_moved_000 \
+    --label "true plan" --label "moved plan" --out $W/runs/affordance_module/s2_2_injection_v1/F_OpenDrawer_000.mp4
+```
+
+Cost: training F 2.37 h on one card (1.95 s/step), M 2.07 h (1.76 s/step); open-loop job 0.22 h; closed loop 1.1-1.3 h per route (160 rollouts: 8 tasks x 10
+seeds x true and moved plan); 9.73 GPU hours in all (budget 10). Checks (`scripts/rc365/check_injection.py`, 0.03 h): with the interface at zero, loss and
+actions equal the base model's. Result: no route's open-loop gain beats the random-direction control by more than 0.04; FiLM has the highest gain (0.49,
+control 0.48) and the highest closed-loop f (0.65 [0.52, 0.82]); the map token barely uses the plan (gain 0.04, f 0.22). The open-loop job loads several
+routes in one process: its first run failed on a hook clash (fixed, `tests/rc365/test_s2_2_injection.py`).
