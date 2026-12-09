@@ -37,6 +37,24 @@ SLICES = {"reach_far": slice(0, 3), "reach_near": slice(3, 6), "approach": slice
           "motion": slice(12, 15), "turn": slice(15, 18), "kind": slice(18, 21)}
 
 
+def keep_mask(keep: "list[str] | tuple[str, ...] | None") -> np.ndarray | None:
+    """(PLAN_DIM,) 0/1 mask that keeps the named slices of a plan vector and zeroes the others (AFFO-59, S3-1).
+
+    `keep` is a list of `SLICES` names (the config key `framework.plan.keep`); None means every slice is kept and gives
+    None, so a run without the key is exactly the run before the key existed. Unknown or repeated names are an error.
+    """
+    if keep is None:
+        return None
+    names = list(keep)
+    unknown = [name for name in names if name not in SLICES]
+    if unknown or len(set(names)) != len(names):
+        raise ValueError(f"plan.keep must list distinct names from {list(SLICES)}, got {names}")
+    mask = np.zeros(PLAN_DIM, dtype=np.float32)
+    for name in names:
+        mask[SLICES[name]] = 1.0
+    return mask
+
+
 def quat_to_mat(quat: np.ndarray) -> np.ndarray:
     """(3, 3) rotation matrix of a unit quaternion given as (x, y, z, w) (robosuite / the lerobot state)."""
     x, y, z, w = np.asarray(quat, dtype=float) / np.linalg.norm(quat)

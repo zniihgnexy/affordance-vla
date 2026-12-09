@@ -24,7 +24,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from affordance_vla.plan.rc365_plan import PLAN_DIM
+from affordance_vla.plan.rc365_plan import PLAN_DIM, keep_mask
 from affordance_vla.plan.rc365_plan_map import GRID
 
 INNER = 256
@@ -35,17 +35,28 @@ MIN_MAP_VALUE = 1e-3  # a token whose map value is below this is no condition to
 
 
 class FiLMInterface(nn.Module):
-    """plan (B, PLAN_DIM) -> (scale, shift), each (B, 1, hidden); scale = 1 + gamma; the identity at initialisation."""
+    """plan (B, PLAN_DIM) -> (scale, shift), each (B, 1, hidden); scale = 1 + gamma; the identity at initialisation.
 
-    def __init__(self, hidden: int, plan_dim: int = PLAN_DIM, inner: int = INNER):
+    `keep` (AFFO-59, S3-1; default None = the whole plan): the names of the plan slices the module reads; the others are
+    multiplied by zero before the first layer. This is the one place where fields are removed: training, open-loop and
+    closed-loop evaluation all reach the plan through this module, moved plans included. The mask is not a parameter or
+    a state-dict entry, so checkpoints of runs with and without it load the same way.
+    """
+
+    def __init__(self, hidden: int, plan_dim: int = PLAN_DIM, inner: int = INNER, keep: list[str] | None = None):
         super().__init__()
         self.hidden = hidden
+        mask = keep_mask(keep)
+        self.register_buffer("keep", None if mask is None else torch.from_numpy(mask), persistent=False)
         self.net = nn.Sequential(nn.Linear(plan_dim, inner), nn.SiLU(), nn.Linear(inner, 2 * hidden))
         nn.init.zeros_(self.net[-1].weight)
         nn.init.zeros_(self.net[-1].bias)
 
     def forward(self, plan: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        gamma, beta = self.net(plan.to(self.net[0].weight.dtype)).unsqueeze(1).chunk(2, dim=-1)
+        plan = plan.to(self.net[0].weight.dtype)
+        if self.keep is not None:
+            plan = plan * self.keep.to(plan.dtype)
+        gamma, beta = self.net(plan).unsqueeze(1).chunk(2, dim=-1)
         return 1.0 + gamma, beta
 
 
@@ -119,7 +130,11 @@ def attach_injection(model: nn.Module, mode: str, hidden: int, settings: dict | 
     settings = dict(settings or {})
     grid = int(settings.get("grid", GRID))
     topk = int(settings.get("topk", 4))
-    model.plan_interface = FiLMInterface(hidden) if mode == "F" else MapTokenInterface(hidden, topk, grid)
+    keep = settings.get("keep")
+    if keep is not None and mode != "F":
+        raise ValueError("plan.keep is a setting of route F only")
+    model.plan_interface = (FiLMInterface(hidden, keep=None if keep is None else list(keep)) if mode == "F"
+                            else MapTokenInterface(hidden, topk, grid))
     model._injection_batch, model._injection_grid = {}, grid
     cls = type(model)
     if getattr(cls, "_injection_hooked", False):
