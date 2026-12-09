@@ -16,6 +16,7 @@ category level (frames + `category_event.npz`, same files as `s4_1_gen_labels.py
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import multiprocessing as mp
 import os
@@ -62,7 +63,7 @@ def moved_event(src: cs.Source, new: cs.NewGrasp, exec_states: np.ndarray, step:
     return event
 
 
-def keep_sample(env, src, new, out, row, cfg, models, templates, sdir: Path) -> dict:
+def keep_sample(env, src, new, out, row, cfg, models, templates, sdir: Path, labels_dir: str = "labels") -> dict:
     """Replay, render, label and write one successful sample; returns the replay part of its record."""
     lang, changed = cs.instruction(src.task, src.episode["ep_meta"]["lang"], new)
     episode = {
@@ -90,7 +91,7 @@ def keep_sample(env, src, new, out, row, cfg, models, templates, sdir: Path) -> 
         models,
         templates,
         meta,
-        sdir / "labels",
+        sdir / labels_dir,
         rep["state"][:, 7:10],
         episode["actions"][:, 6],
     )
@@ -189,61 +190,92 @@ def collect_jobs(cfg: dict, work: Path) -> list[dict]:
     return jobs
 
 
+def _stats(rows: list[dict]) -> dict:
+    """Generation counts of a set of attempt rows (of one task and one type)."""
+    tried = [r for r in rows if "success" in r]
+    kept = [r for r in rows if r.get("kept")]
+    by: dict = {}
+    for r in tried:
+        k = f"{r['family']}={r['value']:+g}"
+        d = by.setdefault(k, {"tried": 0, "env_success": 0, "kept": 0})
+        d["tried"] += 1
+        d["env_success"] += int(r["success"])
+        d["kept"] += int(bool(r.get("kept")))
+    return {
+        "source_demos": len({r["source_episode"] for r in rows}),
+        "variants_total": len(rows),
+        "skipped_outside_handle": sum(1 for r in rows if "skipped" in r),
+        "tried": len(tried),
+        "env_success": sum(int(r["success"]) for r in tried),
+        "replay_failed": sum(1 for r in tried if r["success"] and not r.get("replay_success")),
+        "kept": len(kept),
+        "success_rate": len(kept) / len(tried) if tried else None,
+        "instruction_changed": sum(1 for r in kept if r["changed"]),
+        "instruction_unchanged": sum(1 for r in kept if not r["changed"]),
+        "max_replay_state_dev": max((r["replay_state_dev"] for r in kept), default=None),
+        "by_variant": by,
+    }
+
+
+def _swap_instances(rows: list[dict]) -> dict:
+    """Which pretrain instances the swapped-in objects were (tried / kept) in type (a)."""
+    inst: dict = {}
+    for r in rows:
+        if "success" in r:
+            d = inst.setdefault(r["instance"], {"tried": 0, "kept": 0})
+            d["tried"] += 1
+            d["kept"] += int(bool(r.get("kept")))
+    return {"instances": inst}
+
+
 def summary(out: Path) -> dict:
-    """Generation success per task, family, value, and the ratio of instruction-changed samples."""
-    rows = [r for p in sorted((out / "counterfactual/attempts").glob("*/*.json")) for r in json.loads(p.read_text())]
+    """Generation success per task and per type. Per task: the round-1 numbers (type (b), the same instance, another
+    grasp) at the top level, `swap` (type (a), another instance of the category, `rc365_cf_swap`) and `all` (both)."""
+    att = out / "counterfactual/attempts"
+    rows = [r for p in sorted(att.glob("*/*.json")) for r in json.loads(p.read_text())]
     res: dict = {}
     for task in TASKS:
         mine = [r for r in rows if r["task"] == task]
-        tried = [r for r in mine if "success" in r]
-        kept = [r for r in mine if r.get("kept")]
-        by = {}
-        for r in tried:
-            k = f"{r['family']}={r['value']:+g}"
-            d = by.setdefault(k, {"tried": 0, "env_success": 0, "kept": 0})
-            d["tried"] += 1
-            d["env_success"] += int(r["success"])
-            d["kept"] += int(bool(r.get("kept")))
-        res[task] = {
-            "source_demos": len({r["source_episode"] for r in mine}),
-            "variants_total": len(mine),
-            "skipped_outside_handle": sum(1 for r in mine if "skipped" in r),
-            "tried": len(tried),
-            "env_success": sum(int(r["success"]) for r in tried),
-            "replay_failed": sum(1 for r in tried if r["success"] and not r.get("replay_success")),
-            "kept": len(kept),
-            "success_rate": len(kept) / len(tried) if tried else None,
-            "instruction_changed": sum(1 for r in kept if r["changed"]),
-            "instruction_unchanged": sum(1 for r in kept if not r["changed"]),
-            "max_replay_state_dev": max((r["replay_state_dev"] for r in kept), default=None),
-            "by_variant": by,
-        }
+        grasp = [r for r in mine if not r["family"].startswith("swap_")]
+        swap = [r for r in mine if r["family"].startswith("swap_")]
+        res[task] = _stats(grasp) | {"swap": _stats(swap) | _swap_instances(swap), "all": _stats(mine)}
     return res
+
+
+def load_sample(base: Path, d: Path) -> dict:
+    """One kept sample of the run as `rc365_cf_data.write_bundle` takes it. A type (a) sample carries its own scene
+    (`model.xml.gz`, `ep_meta.json`: the source scene with the swapped-in instance), the others use the source's."""
+    rec = json.loads((d / "record.json").read_text())
+    z = np.load(d / "sample.npz")
+    if (d / "model.xml.gz").exists():
+        with gzip.open(d / "model.xml.gz", "rb") as fh:
+            model = fh.read().decode("utf-8")
+        ep_meta = json.loads((d / "ep_meta.json").read_text())
+    else:
+        src = rc.load_episode(base, rec["source_episode"], actions=False)
+        model, ep_meta = src["model"], src["ep_meta"]
+    return {
+        "actions": z["actions"],
+        "state": z["state"],
+        "states": z["states"],
+        "instruction": rec["instruction"],
+        "videos": {c: d / f"video_{c}.mp4" for c in cfdata.CAMERAS},
+        "ep_meta": {**ep_meta, "lang": rec["instruction"]},
+        "model": model,
+        "labels": d / "labels_moved/category_event.npz",
+    }
+
+
+BUNDLES, ROOT = "lerobot_ab", "stage5_root_ab"  # round 2: (b) and (a) together; round 1's folders stay as they were
 
 
 def assemble(cfg: dict, work: Path, out: Path) -> dict:
     res = {}
     for task in TASKS:
         base = rc.dataset_dir(work / cfg["data_root"], task, "pretrain")
-        dirs = sorted((out / "counterfactual/samples" / task).glob("cf_*"))
-        samples = []
-        for d in dirs:
-            rec = json.loads((d / "record.json").read_text())
-            z = np.load(d / "sample.npz")
-            src = rc.load_episode(base, rec["source_episode"], actions=False)
-            samples.append(
-                {
-                    "actions": z["actions"],
-                    "state": z["state"],
-                    "states": z["states"],
-                    "instruction": rec["instruction"],
-                    "videos": {c: d / f"video_{c}.mp4" for c in cfdata.CAMERAS},
-                    "ep_meta": {**src["ep_meta"], "lang": rec["instruction"]},
-                    "model": src["model"],
-                    "labels": d / "labels_moved/category_event.npz",
-                }
-            )
-        res[task] = cfdata.write_bundle(out / "counterfactual/lerobot" / task / "lerobot", task, samples, base)
+        dirs = sorted((out / "counterfactual/samples" / task).glob("cf*"))
+        samples = [load_sample(base, d) for d in dirs]
+        res[task] = cfdata.write_bundle(out / "counterfactual" / BUNDLES / task / "lerobot", task, samples, base)
     res["stage5_root"] = str(link_stage5_root(cfg, work, out))
     return res
 
@@ -252,7 +284,7 @@ def link_stage5_root(cfg: dict, work: Path, out: Path) -> Path:
     """A data root for stage 5 made of symlinks only: the AFFO-16 `v1.0` tree and the counterfactual bundles under
     `category_cf/<task>/lerobot` (the paths of configs/rc365/data_registry_s4_1).
     The shared data folder is not touched."""
-    root = out / "counterfactual/stage5_root"
+    root = out / "counterfactual" / ROOT
     (root / "category_cf").mkdir(parents=True, exist_ok=True)
     link = root / "v1.0"
     if not link.exists():
@@ -260,7 +292,7 @@ def link_stage5_root(cfg: dict, work: Path, out: Path) -> Path:
     for task in TASKS:
         dst = root / "category_cf" / task
         if not dst.exists():
-            dst.symlink_to((out / "counterfactual/lerobot" / task).resolve())
+            dst.symlink_to((out / "counterfactual" / BUNDLES / task).resolve())
     return root
 
 

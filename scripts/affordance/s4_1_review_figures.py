@@ -4,7 +4,8 @@ The selection rules are fixed here, before any figure is looked at:
   * instance pages: every instance (mug asset / handle model) of the target split that
     `s4_1_gen_labels.py --split target --per-instance 4` labelled; the page draws its first 4 demonstrations in
     episode order (the first in full);
-  * counterfactual pages: per platform and variant family, the first 2 kept samples and the first 2 failed attempts in
+  * counterfactual pages: per platform and variant family (type (b): the grasp families; type (a), round 2: another
+    instance of the category, `swap_*`), the first 2 kept samples and the first 2 failed attempts in
     (source episode, variant) order.
 `--stage select` writes `review/selection.json` (and the table of all instances and samples, drawn or not),
 `--stage frames` (robocasa365 env) renders the replay keyframes of the selected failed attempts, `--stage pages`
@@ -18,6 +19,7 @@ The selection rules are fixed here, before any figure is looked at:
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import os
 from pathlib import Path
@@ -29,7 +31,10 @@ from affordance_vla.config import load_config
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_WORK_DIR = "/mnt/nas/xinyizheng/affordance_vla"
 MEDIA = REPO / "report/media/s4_1_category"
-FAMILIES = {"CoffeeSetupMug": ("azimuth_deg", "shift_m"), "OpenDrawer": ("slide_m",)}
+FAMILIES = {
+    "CoffeeSetupMug": ("azimuth_deg", "shift_m", "swap_mug"),
+    "OpenDrawer": ("slide_m", "swap_handle"),
+}
 KIND = {"CoffeeSetupMug": "mug_handle", "OpenDrawer": "drawer_handle"}
 N_OK, N_FAIL = 2, 2
 KEY_LEAD, KEY_POST = 30, 40  # steps before / after the closing command (1.5 s, 2 s)
@@ -76,12 +81,20 @@ def frames_stage(cfg: dict, work: Path, out: Path) -> None:
     envs = {}
     for cell in sel["cells"].values():
         for sid in cell["failed"]:
+            if (dest / f"{sid}.npz").exists():  # frames of an earlier round stay as they are
+                continue
             r = rows[sid]
             ds = rc.dataset_dir(work / cfg["data_root"], r["task"], "pretrain")
             env = envs.get(r["task"]) or envs.setdefault(r["task"], rc.make_env(ds))
             z = np.load(out / "counterfactual/failed" / r["task"] / f"{sid}.npz")
-            src = rc.load_episode(ds, r["source_episode"], actions=False)
-            episode = {"states": z["states"], "actions": z["actions"], "model": src["model"], "ep_meta": src["ep_meta"]}
+            scene = out / "counterfactual/failed" / r["task"] / f"{sid}_scene"
+            if scene.exists():  # type (a): the source scene with another instance swapped in
+                with gzip.open(scene / "model.xml.gz", "rb") as fh:
+                    model, ep_meta = fh.read().decode("utf-8"), json.loads((scene / "ep_meta.json").read_text())
+            else:
+                src = rc.load_episode(ds, r["source_episode"], actions=False)
+                model, ep_meta = src["model"], src["ep_meta"]
+            episode = {"states": z["states"], "actions": z["actions"], "model": model, "ep_meta": ep_meta}
             close = int(np.argmax(z["actions"][:, 6] > 0)) if (z["actions"][:, 6] > 0).any() else len(z["actions"]) // 2
             keys = [
                 int(np.clip(s, 0, len(z["actions"]) - 1))
@@ -100,11 +113,37 @@ def frames_stage(cfg: dict, work: Path, out: Path) -> None:
             print("frames", sid, keys, flush=True)
 
 
+WEEKLY = REPO / "report/media/weekly_2026_12_07/category_labels"
+WEEKLY_PAGES = (  # file names (in MEDIA) of the pages the week-5 notebook shows
+    "instance_CoffeeSetupMug_mug_4.jpg",
+    "instance_OpenDrawer_CabinetHandle010.jpg",
+    "scene_M_tall_thin.jpg",
+    "scene_D_CabinetHandle036.jpg",
+    "cf_cf_CoffeeSetupMug_0000_shift_m_+0.015.jpg",
+    "cf_cfa_OpenDrawer_0002_CabinetHandle029.jpg",
+    "cf_fail_cf_OpenDrawer_0007_slide_m_+0.060.jpg",
+    "generation_table.jpg",
+    "thumbnails_kept.jpg",
+)
+
+
+def weekly_copies(media: Path, dest: Path, width: int = 1500, quality: int = 78) -> None:
+    """Smaller JPEG copies of the pages the weekly notebook shows (media size: the pages themselves stay in `media`)."""
+    from PIL import Image
+
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in WEEKLY_PAGES:
+        im = Image.open(media / name).convert("RGB")
+        im.thumbnail((width, 4000))
+        im.save(dest / (Path(name).stem + ".jpg"), quality=quality)
+        print("weekly", name, im.size, flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", required=True)
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
-    ap.add_argument("--stage", required=True, choices=("select", "frames", "pages"))
+    ap.add_argument("--stage", required=True, choices=("select", "frames", "pages", "weekly"))
     args = ap.parse_args()
     cfg = load_config(REPO / args.config, args.set)
     work = Path(os.environ.get("W", DEFAULT_WORK_DIR))
@@ -117,6 +156,8 @@ def main() -> None:
         print(json.dumps({k: {a: b for a, b in v.items() if a != "kept"} for k, v in sel["cells"].items()}, indent=1))
     elif args.stage == "frames":
         frames_stage(cfg, work, out)
+    elif args.stage == "weekly":
+        weekly_copies(MEDIA, WEEKLY)
     else:
         from affordance_vla.viz.category_review import draw_pages
 

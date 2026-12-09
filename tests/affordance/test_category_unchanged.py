@@ -37,7 +37,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_demo_and_template_sources_are_unchanged():
-    out = "runs/rc365_category/s4_1_v1/unchanged_check_pytest"
+def test_demo_and_template_sources_are_unchanged(tmp_path):
+    out = str(tmp_path / "unchanged_check")  # absolute: tests do not write into the delivered run folder
     run = _in_sim_env(f'"$RC365_PYTHON" scripts/affordance/s4_1_check_unchanged.py --out {shlex.quote(out)}')
     assert run.returncode == 0, run.stdout[-2000:] + run.stderr[-2000:]

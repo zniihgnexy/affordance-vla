@@ -1,7 +1,8 @@
 """S4-1: replay one counterfactual sample in the simulator and check that it still succeeds (CPU only).
 
 Two ways to name the sample:
-  --sample cf_OpenDrawer_0000_slide_m_+0.030        a kept sample of the run folder (its recorded actions)
+  --sample cf_OpenDrawer_0000_slide_m_+0.030        a kept sample of the run folder (its recorded actions);
+                                                     type (a): cfa_<task>_<episode>_<instance>[_<alignment>]
   --bundle <lerobot folder> --episode K              episode K of a bundle written by `s4_1_gen_counterfactual.py
                                                      --assemble` (read through the loaders of every RC365 run)
 The actions are replayed from the first state of the episode; the environment's own success check at the end and the
@@ -15,6 +16,7 @@ largest difference to the recorded simulator states are printed. `--video out.mp
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import os
 import sys
@@ -28,7 +30,12 @@ from affordance_vla.sim import robocasa365 as rc
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_WORK_DIR = "/mnt/nas/xinyizheng/affordance_vla"
-TASK_OF = {"cf_CoffeeSetupMug": "CoffeeSetupMug", "cf_OpenDrawer": "OpenDrawer"}
+TASK_OF = {
+    "cf_CoffeeSetupMug": "CoffeeSetupMug",
+    "cf_OpenDrawer": "OpenDrawer",
+    "cfa_CoffeeSetupMug": "CoffeeSetupMug",
+    "cfa_OpenDrawer": "OpenDrawer",
+}
 
 
 def from_sample(cfg: dict, work: Path, sid: str) -> tuple[dict, Path, dict]:
@@ -36,13 +43,19 @@ def from_sample(cfg: dict, work: Path, sid: str) -> tuple[dict, Path, dict]:
     sdir = work / cfg["out"] / "counterfactual/samples" / task / sid
     rec = json.loads((sdir / "record.json").read_text())
     base = rc.dataset_dir(work / cfg["data_root"], task, "pretrain")
-    src = rc.load_episode(base, rec["source_episode"], actions=False)
+    if (sdir / "model.xml.gz").exists():  # type (a): the source scene with another instance swapped in
+        with gzip.open(sdir / "model.xml.gz", "rb") as fh:
+            model = fh.read().decode("utf-8")
+        ep_meta = json.loads((sdir / "ep_meta.json").read_text())
+    else:
+        src = rc.load_episode(base, rec["source_episode"], actions=False)
+        model, ep_meta = src["model"], src["ep_meta"]
     z = np.load(sdir / "sample.npz")
     episode = {
         "states": z["states"],
         "actions": z["actions"],
-        "model": src["model"],
-        "ep_meta": {**src["ep_meta"], "lang": rec["instruction"]},
+        "model": model,
+        "ep_meta": {**ep_meta, "lang": rec["instruction"]},
     }
     return episode, base, rec
 

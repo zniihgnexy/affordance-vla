@@ -28,7 +28,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_truth_record_of_demonstrated_instances_is_category_level_base_frame_and_near_the_demo():
+def test_truth_record_of_demonstrated_instances_is_category_level_base_frame_and_near_the_demo(tmp_path):
     run = subprocess.run(
         [
             os.environ["RC365_PYTHON"],
@@ -38,7 +38,7 @@ def test_truth_record_of_demonstrated_instances_is_category_level_base_frame_and
             "--n",
             "1",
             "--out-file",
-            "truth_check_pytest.json",
+            str(tmp_path / "truth_check.json"),
         ],
         cwd=REPO,
         env={**os.environ, "PYTHONPATH": str(REPO)},
@@ -46,7 +46,7 @@ def test_truth_record_of_demonstrated_instances_is_category_level_base_frame_and
         text=True,
     )
     assert run.returncode == 0, run.stdout[-2000:] + run.stderr[-2000:]
-    rows = json.loads((WORK / "runs/rc365_category/s4_1_v1/truth_check_pytest.json").read_text())
+    rows = json.loads((tmp_path / "truth_check.json").read_text())
     assert {r["task"] for r in rows} == {"CoffeeSetupMug", "OpenDrawer"}
     for r in rows:
         assert r["source"] in ("category:mug_handle", "category:drawer_handle")

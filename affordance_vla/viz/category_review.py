@@ -22,8 +22,18 @@ KIND = {"CoffeeSetupMug": "mug_handle", "OpenDrawer": "drawer_handle"}
 CHECK = {"CoffeeSetupMug": "mug_handle", "OpenDrawer": "drawer_handle"}
 
 
-def commit_of(out: Path) -> str:
-    return json.loads((out / "counterfactual/gen_config.json").read_text()).get("commit", "?")[:9]
+def commit_of(out: Path | None = None) -> str:
+    """The commit of the code that draws the page, marked when the working tree has uncommitted code changes. The
+    commits of the data generation are in the run folder's `run_record.json`."""
+    import subprocess
+
+    repo = Path(__file__).resolve().parents[2]
+
+    def git(*args: str) -> str:
+        return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True).stdout.strip()
+
+    dirty = git("status", "--porcelain", "--", "affordance_vla", "scripts", "configs", "tests")
+    return (git("rev-parse", "--short=9", "HEAD") or "?") + (" + uncommitted code changes" if dirty else "")
 
 
 def label_numbers(ev: dict) -> dict:
@@ -75,7 +85,7 @@ def instance_pages(cfg: dict, out: Path, media: Path) -> list[dict]:
             f"task {task} | condition: held-out instance (target split) | instance {asset} | group category:{KIND[task]} | seed {cfg['seed']} | commit {commit_of(out)} | transfer: {verdict}",  # noqa: E501
             "Figure annotations in English; 3D in the robot base frame, cm and degrees. Red = category label, green = demonstrated truth, yellow = filled from truth.",  # noqa: E501
         ]
-        png = pages.instance_page(media / f"instance_{task}_{short}.png", asset, head, model.field, demos, numbers)
+        png = pages.instance_page(media / f"instance_{task}_{short}.jpg", asset, head, model.field, demos, numbers)
         rows.append(
             {
                 "task": task,
@@ -113,6 +123,14 @@ def original(cfg: dict, work: Path, out: Path, task: str, ep: int) -> dict:
     }
 
 
+def sample_type(row: dict) -> str:
+    """The type of a counterfactual in words: (a) another instance of the category in the same scene, (b) another
+    grasp on the same instance."""
+    if str(row["family"]).startswith("swap_"):
+        return f"(a) another instance of the same category, {row['instance']}"
+    return "(b) another grasp on the same handle"
+
+
 def cf_success_page(cfg, work, out, media, sid: str) -> dict:
     row = next(r for r in _rows(out) if r["sample"] == sid)
     sdir = out / "counterfactual/samples" / row["task"] / sid
@@ -132,11 +150,11 @@ def cf_success_page(cfg, work, out, media, sid: str) -> dict:
     ]
     head = [
         sid,
-        f"task {row['task']} | sample type: another grasp on the same handle ({row['family']}) | source demo pretrain ep {row['source_episode']} | seed {row['seed']} | commit {commit_of(out)} | result: kept",  # noqa: E501
+        f"task {row['task']} | sample type: {sample_type(row)} ({row['family']}) | source demo pretrain ep {row['source_episode']} | seed {row['seed']} | commit {commit_of(out)} | result: kept",  # noqa: E501
         "Left camera. Grey = original demonstration, orange = counterfactual (gripper path), red = category label.",
     ]
     png = cfp.cf_page(
-        media / f"cf_{sid}.png",
+        media / f"cf_{sid}.jpg",
         head,
         cfp.read_frames(orig["video"], key_o),
         cfp.read_frames(sdir / "video_robot0_agentview_left.mp4", key),
@@ -188,12 +206,12 @@ def cf_failed_page(cfg, work, out, media, sid: str) -> dict:
     ]
     head = [
         sid + " (failed attempt)",
-        f"task {row['task']} | sample type: another grasp on the same handle ({row['family']}) | source demo pretrain ep {row['source_episode']} | seed {row['seed']} | commit {commit_of(out)} | result: failed",  # noqa: E501
+        f"task {row['task']} | sample type: {sample_type(row)} ({row['family']}) | source demo pretrain ep {row['source_episode']} | seed {row['seed']} | commit {commit_of(out)} | result: failed",  # noqa: E501
         "Left camera. Grey = original demonstration, orange = the attempt (gripper path).",
     ]
     keys = [int(k) for k in f["keys"]]
     png = cfp.cf_page(
-        media / f"cf_fail_{sid}.png",
+        media / f"cf_fail_{sid}.jpg",
         head,
         cfp.read_frames(orig["video"], key_o),
         list(f["frames"]),
@@ -219,9 +237,9 @@ def thumbnail_sheet(out: Path, media: Path, drawn: set[str]) -> Path:
     import matplotlib.pyplot as plt
 
     rows = [r for r in _rows(out) if r.get("kept")]
-    cols = 8
+    cols = 12
     n_rows = -(-len(rows) // cols)
-    fig, axs = plt.subplots(n_rows, cols, figsize=(2.6 * cols, 2.9 * n_rows), squeeze=False)
+    fig, axs = plt.subplots(n_rows, cols, figsize=(2.0 * cols, 2.3 * n_rows), squeeze=False)
     for ax in axs.ravel():
         ax.axis("off")
     for ax, r in zip(axs.ravel(), rows):
@@ -230,27 +248,37 @@ def thumbnail_sheet(out: Path, media: Path, drawn: set[str]) -> Path:
         ax.imshow(frame)
         mark = "DRAWN" if r["sample"] in drawn else "not drawn"
         colour = "#1f7a4f" if mark == "DRAWN" else "#555"
-        ax.set_title(f"{r['sample'].replace('cf_', '')}\n{mark}", fontsize=6.5, color=colour)
+        ax.set_title(
+            f"{r['sample'].replace('cf_', '').replace('CoffeeSetupMug', 'Mug').replace('OpenDrawer', 'Drw')}\n{mark}",
+            fontsize=5,
+            color=colour,
+        )
     fig.suptitle("All kept counterfactual samples (left camera, 40 steps after the closing command)", fontsize=11)
     fig.tight_layout()
     path = media / "thumbnails_kept.jpg"
-    fig.savefig(path, dpi=110, pil_kwargs={"quality": 82})
+    fig.savefig(path, dpi=80, pil_kwargs={"quality": 70})
     plt.close(fig)
     return path
 
 
 def draw_pages(cfg: dict, work: Path, out: Path, media: Path) -> None:
+    import matplotlib.pyplot as plt
+
+    from affordance_vla.viz import category_scene_pages as sp
+
+    plt.rcParams["savefig.pil_kwargs"] = {"quality": 80}  # every page is a JPEG (round 2: media size)
     media.mkdir(parents=True, exist_ok=True)
     review = out / "counterfactual/review"
     sel = json.loads((review / "selection.json").read_text())
     numbers: dict = {"instances": instance_pages(cfg, out, media), "cf_pages": []}
+    numbers["s40_scenes"] = sp.scene_pages(cfg, out, media, commit_of(out))
     for cell, item in sel["cells"].items():
         for sid in item["kept"]:
             numbers["cf_pages"].append({"cell": cell} | cf_success_page(cfg, work, out, media, sid))
         for sid in item["failed"]:
             numbers["cf_pages"].append({"cell": cell} | cf_failed_page(cfg, work, out, media, sid))
     summary = json.loads((out / "counterfactual/summary.json").read_text())
-    cfp.generation_table_figure(summary, media / "generation_table.png")
+    cfp.generation_table_figure(summary, media / "generation_table.jpg")
     drawn = {sid for item in sel["cells"].values() for sid in item["kept"] + item["failed"]}
     thumbnail_sheet(out, media, drawn)
     numbers |= {"summary": summary, "selection": sel}

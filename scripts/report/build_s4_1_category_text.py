@@ -1,7 +1,7 @@
 """Cells of the S4-1 review notebook (AFFO-63, R1 of the visualisation standard v1): Chinese text, English figure labels.
 
 Each entry is ("md", text) or ("code", source). The code cells read `report/media/s4_1_category/numbers.json` and the
-PNG pages written by `scripts/affordance/s4_1_review_figures.py --stage pages`.
+JPEG pages written by `scripts/affordance/s4_1_review_figures.py --stage pages`.
 """
 
 MEDIA = "report/media/s4_1_category"
@@ -19,9 +19,10 @@ CELLS = [
 ## 0 · 选择规则（在看任何结果之前写下，生成页面的脚本里是同一段）
 
 1. **实例页：** `--split target` 里每个实例（5 个目标杯子；7 个目标把手型号）各一页。页里画该实例按回合编号顺序的**前 4 个**演示，第一个画全（两个相机 × 标签行 / 真值行 × 五层），其余三个只画左相机叠加。不按好坏挑选。
-2. **反事实页：** 每个平台、每个变体类型（杯子：`azimuth_deg`、`shift_m`；抽屉：`slide_m`），按（源回合，变体）顺序，**前 2 个保留样本**和**前 2 个失败尝试**。某格子没有失败（或没有保留）时，页面上写明「该格没有」。
+2. **反事实页：** 每个平台、每个变体类型（(b) 同实例另一抓取：杯子 `azimuth_deg`、`shift_m`，抽屉 `slide_m`；(a) 同场景换同类另一个实例：杯子 `swap_mug`，抽屉 `swap_handle`），按（源回合，变体）顺序，**前 2 个保留样本**和**前 2 个失败尝试**。某格子没有失败（或没有保留）时，页面上写明「该格没有」。
 3. **总表：** 下面第 2 节列出全部实例、全部样本，标明哪些画了、哪些没画；缩略图页覆盖全部保留样本。
-4. 抽样种子：反事实样本编号由 `seed 4101 × 100000 + 源回合` 固定，回放是确定的。
+4. **S4-0 场景实例页（第二轮）：** S4-0 的每个新形状各一页（杯子 `tall_thin`、`short_wide`、`long_handle`；抽屉 `handle_small`、`handle_large`、没有演示的 6 个把手型号 `CabinetHandle020/022/036/037/040/041`）加每个平台一个见过的实例（`M_seen`、`D_seen`）；每页画该单元按种子顺序（`episode_seed(4000, task, i)`）的前 4 个场景，第一个画全。这些场景没有演示，真值行写「无数据：没有示范」。
+5. 抽样种子：反事实样本编号由 `seed 4101 × 100000 + 源回合` 固定，回放是确定的。
 """,
     ),
     (
@@ -30,6 +31,7 @@ CELLS = [
 ## 审核清单（给成员）
 
 - [ ] **7 新实例：** 标签的接触区域落在把手上；闭合轴与把手对齐；该实例着陆率 ≥ 0.8、闭合轴中位数 ≤ 20°（实例页顶部「transfer」行；抽屉按 AFFO-15 的指标不达标，见 2.2）。
+- [ ] **S4-0 新形状（无演示）：** 标签的接触点在实例表面上、落在把手部位；闭合线与把手长轴夹角接近 90°（夹爪横跨把手）；抽屉：标签运动方向与场景滑轨方向夹角接近 0°、打开方向符号对（第 5 节表和各页底部的数字）。
 - [ ] **8 反事实：** 记录已移到新位置（配对页两张记录表逐字段对比，来源列）；已验证回放完成任务（页面上的 KEPT 行：环境成功步数、回放状态偏差）；各类生成成功率见第 4 节。
 - [ ] 每页页头有：编号、任务、条件、实例名、分组、种子、提交、结果。
 - [ ] 缺失的面板写明「无数据：原因」，没有空白面板。
@@ -178,7 +180,7 @@ md_table(["task", "episode", "instance", "source", "contact-demo cm", "closing-d
 
 每个样本：从预训练演示出发，把演示里的动作按「以物体为中心的片段变换」（MimicGen 的做法，仓库内最小实现）搬到新的抓取位置，在模拟器里闭环执行，**只保留环境判定成功的**，并做一次确定性回放核对（状态偏差 0）。
 类型：(b) 同一把手上的另一个可行抓取（杯子：环上另一个方位角 `azimuth_deg`，或沿把手移动 `shift_m`；抽屉：沿把手另一个位置 `slide_m`）；
-(a) 同场景换同类另一个实例：依赖 S4-0 的变体代码，见文档（未在本包内生成时写明原因）。
+(a) 同场景换同类另一个实例（第二轮）：把场景里的杯子 / 把手换成**预训练划分里**的另一个实例（只读用 S4-0 的 `_patch_style_loading` / 变体机制，不用目标划分、不用 S4-0 测试形状、不用 held-out 把手），抓取按两个实例的类别框架之间的变换搬过去，再做和 (b) 一样的物体中心片段变换、闭环执行、只留环境成功并通过回放的；每个样本记录用了哪个实例。
 
 ### 4.1 生成成功率
 """,
@@ -186,16 +188,25 @@ md_table(["task", "episode", "instance", "source", "contact-demo cm", "closing-d
     (
         "code",
         r"""
-show(M / "generation_table.png", 900)
+show(M / "generation_table.jpg", 900)
 S = N["summary"]
 rows = []
 for task, s in S.items():
     for k, d in s["by_variant"].items():
         rows.append([task, k, d["tried"], d["env_success"], d["kept"], f"{d['kept'] / d['tried']:.2f}" if d["tried"] else ""])
     rows.append([task, "**total**", s["tried"], s["env_success"], s["kept"], f"{s['success_rate']:.3f}" if s["success_rate"] is not None else ""])
+    sw = s["swap"]
+    for k, d in sw["by_variant"].items():
+        rows.append([task, k + " (a)", d["tried"], d["env_success"], d["kept"], f"{d['kept'] / d['tried']:.3f}" if d["tried"] else ""])
+    rows.append([task, "**total (a)**", sw["tried"], sw["env_success"], sw["kept"], f"{sw['success_rate']:.3f}" if sw["success_rate"] is not None else ""])
 md_table(["task", "variant", "tried", "env success", "kept", "kept / tried"], rows)
-md_table(["task", "source demos", "variants (all)", "skipped (outside handle)", "kept: instruction unchanged", "kept: instruction changed", "max replay state dev"],
-         [[t, s["source_demos"], s["variants_total"], s["skipped_outside_handle"], s["instruction_unchanged"], s["instruction_changed"], s["max_replay_state_dev"]] for t, s in S.items()])
+rows = []
+for t, s in S.items():
+    for tag, d in (("(b) another grasp", s), ("(a) another instance", s["swap"]), ("(a)+(b)", s["all"])):
+        rows.append([t, tag, d["source_demos"], d["variants_total"], d["skipped_outside_handle"], d["kept"], d["instruction_unchanged"], d["instruction_changed"], d["max_replay_state_dev"]])
+md_table(["task", "type", "source demos", "variants (all)", "skipped", "kept", "kept: instruction unchanged", "kept: instruction changed", "max replay state dev"], rows)
+display(Markdown("**(a) 用到的实例（尝试 / 保留）**"))
+md_table(["task", "instance", "tried", "kept"], [[t, k, d["tried"], d["kept"]] for t, s in S.items() for k, d in s["swap"]["instances"].items()])
 """,
     ),
     (
@@ -236,4 +247,34 @@ for item in N["cf_pages"]:
 """,
     ),
     ("code", r"""show(M / "thumbnails_kept.jpg", 1300)"""),
+    (
+        "md",
+        r"""
+## 5 · S4-0 场景上的几何数字（不读演示）和实例页（第二轮）
+
+下表每格取前 4 个场景（按 `episode_seed(4000, task, i)` 的顺序），数字只由实例表面和场景里的标签算出（`affordance_vla/affordance/category_geom.py`），不读任何演示，也没有改对齐方法：
+
+- **接触点到实例表面（cm）**：标签的接触点是吸附到表面上的点，所以按构造应为 0；另列抓取中心到表面的距离（抓取中心在把手的杆里，不在表面上）。
+- **在把手部位：** 接触点距表面 ≤ 1.5 cm，且最近的表面点属于被抓的部位：杯子 = 把手（只用表面点拟合类别框架，x > 1.05 的点）；抽屉 = 把手实例本身。
+- **闭合线与把手长轴夹角（度，0–90）：** 把手长轴 = 把手点的主轴；夹爪横跨一根杆时应为 90°。
+- **抽屉：标签运动方向与场景滑轨夹角（度）、打开方向符号：** 符号 = 关节从当前值起活动范围更大的一侧。
+""",
+    ),
+    (
+        "code",
+        r"""
+G = N.get("s40_scenes", [])
+rows = []
+for r in G:
+    rows.append([
+        r["cell"], r["scenes"], f"{r['contact_to_surface_cm_max']:.2f}", f"{r['centre_to_surface_cm_max']:.2f}", r["on_part"],
+        f"{r['closing_vs_handle_axis_deg_median']:.0f} ({r['closing_vs_handle_axis_deg_range'][0]:.0f}-{r['closing_vs_handle_axis_deg_range'][1]:.0f})",
+        f"{r['motion_vs_joint_deg_max']:.1f}" if "motion_vs_joint_deg_max" in r else "-", r.get("open_sign_ok", "-"),
+    ])
+md_table(["cell", "scenes", "contact->surface max (cm)", "grasp centre->surface max (cm)", "on the handle", "closing vs handle axis: median (range) deg", "motion vs slide joint max (deg)", "open sign ok"], rows)
+for r in G:
+    display(Markdown(f"**{r['cell']}**"))
+    show(M / r["page"], 1100)
+""",
+    ),
 ]

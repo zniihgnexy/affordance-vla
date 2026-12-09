@@ -74,7 +74,9 @@ def main() -> None:
     ap.add_argument("--config", required=True)
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     ap.add_argument("--n", type=int, default=3, help="demonstrations per platform")
-    ap.add_argument("--out-file", default="truth_check.json", help="file name inside the run folder")
+    ap.add_argument(
+        "--out-file", default="truth_check.json", help="file name inside the run folder, or an absolute path"
+    )
     args = ap.parse_args()
     cfg = load_config(REPO / args.config, args.set)
     work = Path(os.environ.get("W", DEFAULT_WORK_DIR))
@@ -91,7 +93,8 @@ def main() -> None:
             )
             rows.append(truth_for(env, cfg, work, models, templates, job))
             print(json.dumps(rows[-1]), flush=True)
-    (out / args.out_file).write_text(json.dumps(rows, indent=1))
+    target = out / args.out_file  # an absolute path replaces the run folder
+    target.write_text(json.dumps(rows, indent=1))
     for task in ("CoffeeSetupMug", "OpenDrawer"):
         d = [r["contact_to_demo_cm"] for r in rows if r["task"] == task]
         a = [r["closing_to_demo_deg"] for r in rows if r["task"] == task]

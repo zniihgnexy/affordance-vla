@@ -39,3 +39,4 @@ counterfactual:
   seed: 4101  # the sample seed is seed * 100000 + source episode (the simulator replay itself is deterministic)
   workers: 10
   n_demos: null  # source demonstrations per task (null: all with an event)
+  swap_instances: 4   # round 2, type (a): other pretrain instances per source demonstration (s4_1_gen_swap.py)

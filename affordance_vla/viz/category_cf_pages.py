@@ -207,12 +207,20 @@ def generation_table_figure(summary: dict, out: Path) -> Path:
     """The generation success of every platform x variant (kept / tried) as a table figure."""
     setup()
     rows = []
+
+    def add(task: str, name: str, d: dict) -> None:
+        rate = d["kept"] / d["tried"] if d["tried"] else float("nan")
+        rows.append([task, name, str(d["tried"]), str(d["env_success"]), str(d["kept"]), f"{rate:.3f}"])
+
     for task, s in summary.items():
         for name, d in s["by_variant"].items():
-            rows.append(
-                [task, name, str(d["tried"]), str(d["env_success"]), str(d["kept"]), f"{d['kept'] / d['tried']:.2f}"]
-            )
-        rows.append([task, "ALL", str(s["tried"]), str(s["env_success"]), str(s["kept"]), f"{s['success_rate']:.2f}"])
+            add(task, name, d)
+        add(task, "ALL (b) another grasp, same instance", s)
+        for name, d in s.get("swap", {}).get("by_variant", {}).items():
+            add(task, name.replace("=+0", "") + " (a) another instance", d)
+        if "swap" in s:
+            add(task, "ALL (a) another instance, same category", s["swap"])
+            add(task, "ALL (a)+(b)", s["all"])
     fig, ax = plt.subplots(figsize=(9, 0.32 * len(rows) + 1.2))
     ax.axis("off")
     t = ax.table(
@@ -228,7 +236,7 @@ def generation_table_figure(summary: dict, out: Path) -> Path:
         cell.set_edgecolor("#d8d8d8")
         if i == 0:
             cell.set_facecolor("#e9edf3")
-        elif rows[i - 1][1] == "ALL":
+        elif rows[i - 1][1].startswith("ALL"):
             cell.set_text_props(fontweight="bold")
     ax.set_title(
         "Generation success per platform and variant (kept = environment success and exact replay)",
