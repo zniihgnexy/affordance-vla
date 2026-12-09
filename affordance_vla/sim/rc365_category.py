@@ -84,7 +84,14 @@ def category_truth_record(env, model: cat.CategoryModel, name: str, meta: dict |
 
 
 def category_targets(
-    env, models: dict[str, cat.CategoryModel], insts, rb, tb, sigma_m: float, near: dict[int, np.ndarray]
+    env,
+    models: dict[str, cat.CategoryModel],
+    insts,
+    rb,
+    tb,
+    sigma_m: float,
+    near: dict[int, np.ndarray],
+    exact: bool = False,
 ):
     """(Target, CategoryTarget, geometry) for every instance of a category kind in `insts`; `near[inst_id]` (body frame)
     is the demonstrated contact of the demonstrated instance (see `category.SNAP_RADIUS_M`)."""
@@ -94,7 +101,7 @@ def category_targets(
         if kind is None or kind not in models:
             continue
         g = geometry(env, i)
-        t = models[kind].target(g, near=near.get(i.inst_id))
+        t = models[kind].target(g, near=near.get(i.inst_id), at=near.get(i.inst_id) if exact else None)
         out.append((cat.to_label_target(models[kind], t, g, i.inst_id, i.kind, sigma_m), t, g, i))
     return out
 
@@ -120,7 +127,7 @@ def category_label_frame(env, episode, event, task, cfg, meta, insts, nt, step, 
                 r["inst"][r["inst"] == i.inst_id] = IGNORE
     rot_f, pos_f = _body_pose(env, nt.body)
     near = {1: nt.contact_t}
-    made = category_targets(env, models, keep, rb, tb, cfg["sigma_m"], near)
+    made = category_targets(env, models, keep, rb, tb, cfg["sigma_m"], near, bool(cfg.get("exact_contact")))
     targets = [x[0] for x in made]
     views = [
         paint_view(c, r["depth"], r["inst"], targets, True, cfg.get("label_mode", "ray"), bool(cfg.get("cdepth")), True)
@@ -201,13 +208,14 @@ def event_arrays(
     rel: np.ndarray,
     gripper: np.ndarray,
     demo: dict | None = None,
+    exact: bool = False,
 ) -> tuple[dict, cat.CategoryTarget]:
     """The per-episode label: the category target at step `ev` (snapped to `near`, body frame), its base-frame value at
     every step (`*_per_step`, the coverage), and the event fields of the plan table (`kind, contact, approach,
     closing, motion, turn, event_step, rel, gripper`; stage 5 builds the plan vectors from them)."""
     rc.set_state(env, states[ev])
     geom = geometry(env, inst)
-    target = model.target(geom, near=near)
+    target = model.target(geom, near=near, at=near if exact else None)
     carried = model.carried(geom)
     keep = np.arange(0, len(carried.points), 2)
     per = per_step_labels(env, states, inst.body, inst.name, target)
@@ -271,7 +279,16 @@ def label_episode(env, episode, event, task, cfg, models, templates, meta, targe
         frames.append(fr["name"])
     demo = {"contact": nt.contact_t, "closing": nt.closing_t, "approach": nt.approach_t}
     arrays, t = event_arrays(
-        env, episode["states"], int(event["step"]), named, models[TASK_KIND[task]], nt.contact_t, rel, gripper, demo
+        env,
+        episode["states"],
+        int(event["step"]),
+        named,
+        models[TASK_KIND[task]],
+        nt.contact_t,
+        rel,
+        gripper,
+        demo,
+        bool(cfg.get("exact_contact")),
     )
     target_dir.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(

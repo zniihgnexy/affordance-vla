@@ -41,12 +41,24 @@ CELLS = [
         r"""
 import json
 from pathlib import Path
+import io
+
 from IPython.display import Image, Markdown, display
+from PIL import Image as PilImage
 
 ROOT = Path.cwd()
 while not (ROOT / "report/media").exists() and ROOT != ROOT.parent:
     ROOT = ROOT.parent
 M = ROOT / "report/media/s4_1_category"
+
+
+def show(path, width):
+    # re-encoded as JPEG (max 1600 px wide) so that the notebook stays a few MB; the full pages are in report/media/s4_1_category/
+    im = PilImage.open(path).convert("RGB")
+    im.thumbnail((1600, 4000))
+    buf = io.BytesIO()
+    im.save(buf, format="JPEG", quality=80)
+    display(Image(data=buf.getvalue(), format="jpeg", width=width))
 N = json.loads((M / "numbers.json").read_text())
 
 def md_table(header, rows):
@@ -119,7 +131,7 @@ md_table(["task", "instance", "demos", "drawn demos", "landing", "axis median (d
 for r in N["instances"]:
     if r["page"]:
         display(Markdown(f"**{r['task']} · {r['instance']}**"))
-        display(Image(filename=str(M / r["page"]), width=1100))
+        show(M / r["page"], 1100)
 """,
     ),
     (
@@ -174,7 +186,7 @@ md_table(["task", "episode", "instance", "source", "contact-demo cm", "closing-d
     (
         "code",
         r"""
-display(Image(filename=str(M / "generation_table.png"), width=900))
+show(M / "generation_table.png", 900)
 S = N["summary"]
 rows = []
 for task, s in S.items():
@@ -214,7 +226,7 @@ md_table(["sample", "result", "page"], rows[:400])
         r"""
 for item in N["cf_pages"]:
     display(Markdown(f"**{item['cell']} · {item['sample']} · {'KEPT' if item['kept'] else 'FAILED'}**"))
-    display(Image(filename=str(M / item["page"]), width=1100))
+    show(M / item["page"], 1100)
 """,
     ),
     (
@@ -223,5 +235,5 @@ for item in N["cf_pages"]:
 ### 4.4 缩略图总表（全部保留样本）
 """,
     ),
-    ("code", r"""display(Image(filename=str(M / "thumbnails_kept.png"), width=1300))"""),
+    ("code", r"""show(M / "thumbnails_kept.jpg", 1300)"""),
 ]

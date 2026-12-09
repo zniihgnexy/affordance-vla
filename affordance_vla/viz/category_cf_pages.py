@@ -48,14 +48,15 @@ def record_rows(rec_a: dict, rec_b: dict, ev_a: dict, ev_b: dict) -> list[tuple[
     pa, pb = np.asarray(ga["point"]), np.asarray(gb["point"])
     cm = lambda v: "(" + ", ".join(f"{100 * x:.1f}" for x in v) + ")"  # noqa: E731
     deg = lambda x: f"{x:.1f}"  # noqa: E731
+    vec = lambda v: "(" + ", ".join(f"{x:+.2f}" for x in v) + ")"  # noqa: E731
     src = ga["kind"]
     rows: list[tuple[list[str], str | None]] = [
         (["contact point", cm(pa), cm(pb), f"{100 * np.linalg.norm(pb - pa):.1f} cm", "cm", "base", src], None),
         (
             [
                 "closing line",
-                "-",
-                "-",
+                vec(ga["closing"]),
+                vec(gb["closing"]),
                 deg(angle_deg(np.asarray(ga["closing"]), np.asarray(gb["closing"]))),
                 "deg",
                 "base",
@@ -66,8 +67,8 @@ def record_rows(rec_a: dict, rec_b: dict, ev_a: dict, ev_b: dict) -> list[tuple[
         (
             [
                 "approach",
-                "-",
-                "-",
+                vec(ga["approach"]),
+                vec(gb["approach"]),
                 deg(angle_deg(np.asarray(ga["approach"]), np.asarray(gb["approach"]), False)),
                 "deg",
                 "base",
@@ -82,8 +83,8 @@ def record_rows(rec_a: dict, rec_b: dict, ev_a: dict, ev_b: dict) -> list[tuple[
             (
                 [
                     "post-contact motion",
-                    "-",
-                    "-",
+                    vec(ma),
+                    vec(mb),
                     deg(angle_deg(ma, mb, False)),
                     "deg",
                     "base",

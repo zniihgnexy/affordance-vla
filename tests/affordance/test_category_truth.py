@@ -17,8 +17,14 @@ REPO = Path(__file__).resolve().parents[2]
 WORK = Path(os.environ.get("W", "/mnt/nas/xinyizheng/affordance_vla"))
 MODEL = WORK / "runs/rc365_category/s4_1_v1/model/mug_handle.npz"
 
+
+def _has_simulator() -> bool:
+    py = os.environ.get("RC365_PYTHON")
+    return bool(py) and subprocess.run([py, "-c", "import robocasa"], capture_output=True).returncode == 0
+
+
 pytestmark = pytest.mark.skipif(
-    not (os.environ.get("RC365_PYTHON") and MODEL.is_file()), reason="needs the server simulator and the S4-1 models"
+    not (_has_simulator() and MODEL.is_file()), reason="needs the server simulator and the S4-1 models"
 )
 
 
@@ -31,6 +37,8 @@ def test_truth_record_of_demonstrated_instances_is_category_level_base_frame_and
             "configs/affordance/s4_1_category.yaml",
             "--n",
             "1",
+            "--out-file",
+            "truth_check_pytest.json",
         ],
         cwd=REPO,
         env={**os.environ, "PYTHONPATH": str(REPO)},
@@ -38,7 +46,7 @@ def test_truth_record_of_demonstrated_instances_is_category_level_base_frame_and
         text=True,
     )
     assert run.returncode == 0, run.stdout[-2000:] + run.stderr[-2000:]
-    rows = json.loads((WORK / "runs/rc365_category/s4_1_v1/truth_check.json").read_text())
+    rows = json.loads((WORK / "runs/rc365_category/s4_1_v1/truth_check_pytest.json").read_text())
     assert {r["task"] for r in rows} == {"CoffeeSetupMug", "OpenDrawer"}
     for r in rows:
         assert r["source"] in ("category:mug_handle", "category:drawer_handle")

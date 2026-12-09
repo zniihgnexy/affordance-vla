@@ -52,6 +52,7 @@ from affordance_vla.sim.rc365_afford_templates import line_mean
 SOURCE_PREFIX = "category:"
 REGION_FRACTION = 0.8  # the contact region: points scoring at least this share of the peak ...
 REGION_RADIUS_M = 0.03  # ... and within this distance of the peak point (metres)
+AT_RADIUS_M = 0.03  # `at`: the label is read at the nearest scored surface point within this distance (metres)
 SNAP_RADIUS_M = 0.05  # `near`: the peak is searched within this distance of the demonstrated contact (metres)
 UNITS = {
     "point": "m, robot base frame",
@@ -192,26 +193,50 @@ class CategoryModel:
         return c
 
     def target(
-        self, geom: InstanceGeometry, robot: np.ndarray | None = None, near: np.ndarray | None = None
+        self,
+        geom: InstanceGeometry,
+        robot: np.ndarray | None = None,
+        near: np.ndarray | None = None,
+        at: np.ndarray | None = None,
     ) -> CategoryTarget:
+        """`at` (body frame): read the label AT this place (the surface point nearest to it) instead of at the peak
+        near `near`; for another feasible grasp on the same handle (counterfactuals), whose record must move with it."""
         c = self.carried(geom, robot)
-        return select_target(self, c, near)
+        return select_target(self, c, near, at)
 
 
-def select_target(model: CategoryModel, c: Carried, near: np.ndarray | None = None) -> CategoryTarget:
+def select_target(
+    model: CategoryModel, c: Carried, near: np.ndarray | None = None, at: np.ndarray | None = None
+) -> CategoryTarget:
     """Pick the contact region of a carried field (see the module doc) and read the label from it."""
     score = c.score
     cand = np.ones(len(score), bool) if near is None else np.linalg.norm(c.points - near, axis=1) <= SNAP_RADIUS_M
     if not cand.any() or score[cand].max() <= 0:
         raise ValueError("the category field scores nowhere (near the demonstrated contact)")
     peak = int(np.flatnonzero(cand)[np.argmax(score[cand])])
+    if at is not None:  # the requested place: the nearest scored surface point (<= AT_RADIUS_M); region built around it
+        d = np.linalg.norm(c.points - at, axis=1)
+        finite = (
+            np.isfinite(c.axis).all(1)
+            & (np.linalg.norm(c.axis, axis=1) > 1e-9)
+            & np.isfinite(c.approach).all(1)
+            & np.isfinite(c.offset).all(1)
+        )
+        ok = (d <= AT_RADIUS_M) & (score > 0) & finite
+        if not ok.any():
+            raise ValueError(
+                "the category field scores nowhere within %.0f cm of the requested place" % (100 * AT_RADIUS_M)
+            )
+        peak = int(np.flatnonzero(ok)[np.argmin(d[ok])])
     region = (score >= REGION_FRACTION * score[peak]) & (
         np.linalg.norm(c.points - c.points[peak], axis=1) <= REGION_RADIUS_M
     )
+    if at is not None:
+        region &= finite
     w = score[region]
     centroid = (c.points[region] * w[:, None]).sum(0) / w.sum()
     snap = int(np.argmin(np.linalg.norm(c.points - centroid, axis=1)))
-    point = c.points[snap]
+    point = c.points[peak] if at is not None else c.points[snap]
     closing = canonical_line(line_mean(c.axis[region] * np.sqrt(w)[:, None]))
     approach = (c.approach[region] * w[:, None]).sum(0)
     approach = approach - (approach @ closing) * np.asarray(closing)

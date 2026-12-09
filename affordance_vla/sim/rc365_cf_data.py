@@ -93,11 +93,25 @@ def _tasks(base: Path, instructions: list[str], task: str) -> tuple[list[dict], 
     return rows, {r["task"]: r["task_index"] for r in rows}
 
 
+def to_dataset_layout(actions: np.ndarray, ds: Path) -> np.ndarray:
+    """Environment-native actions (eef pos 0:3, rot 3:6, gripper 6, base+torso 7:11, mode 11) in the column order of
+    the LeRobot parquet of `ds` (its `modality.json`): the inverse of
+    `robocasa.utils.lerobot_utils.reorder_lerobot_action`, which is what `rc.load_episode(...)["actions"]` applies."""
+    import robocasa.utils.lerobot_utils as lu
+
+    out = np.zeros_like(np.asarray(actions))
+    for key, info in lu.get_modality_dict(ds)["action"].items():
+        h0, h1 = lu.ACTION_KEY_ORDERING_HDF5[key]
+        out[:, info["start"] : info["end"]] = np.asarray(actions)[:, h0:h1]
+    return out
+
+
 def write_bundle(root: Path, task: str, samples: list[dict], base_ds: Path) -> dict:
-    """Write the kept samples of `task` as one LeRobot v2.1 folder at `root`. Each sample: `actions` (T, 12), `state`
-    (T, 16), `states` (T, n) flat simulator states, `instruction`, `videos` {camera: path}, `ep_meta`, `model`
-    (xml text), optional `labels` (the sample's category_event.npz, copied to category_labels/).
-    Existing files are never overwritten (a new `root` is required)."""
+    """Write the kept samples of `task` as one LeRobot v2.1 folder at `root`. Each sample: `actions` (T, 12;
+    environment-native, written in the parquet layout of `base_ds`), `state` (T, 16), `states` (T, n) flat
+    simulator states, `instruction`, `videos` {camera: path}, `ep_meta`, `model` (xml text), optional `labels` (the
+    sample's category_event.npz, copied to category_labels/). Existing files are never overwritten (a new `root`
+    is required)."""
     import pandas as pd
 
     if root.exists():
@@ -119,7 +133,7 @@ def write_bundle(root: Path, task: str, samples: list[dict], base_ds: Path) -> d
                 "annotation.human.task_description": np.full(n, index[s["instruction"]], np.int64),
                 "annotation.human.task_name": np.full(n, index[task], np.int64),
                 "observation.state": list(s["state"]),
-                "action": list(s["actions"]),
+                "action": list(to_dataset_layout(s["actions"], base_ds)),
                 "next.reward": np.zeros(n, np.float32),
                 "next.done": np.arange(n) == n - 1,
                 "timestamp": (np.arange(n) / FPS).astype(np.float32),

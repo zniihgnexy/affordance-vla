@@ -1,0 +1,43 @@
+"""Section of the week-5 review (2026-12-07): category-level labels and paired counterfactuals (AFFO-63, S4-1 of AFFO-49).
+
+Imported by the script that assembles the notebook, which provides `ROOT`, `Image` and `display`. The figures are copies of the
+review pages of `report/media/s4_1_category/` (made by scripts/affordance/s4_1_review_figures.py on real runs; the full R1 pack is
+report/experiments/2026-12-10_s4_1_category_review.ipynb). Figure annotations are English, the text is Chinese.
+"""
+
+MEDIA = "report/media/weekly_2026_12_07/category_labels"
+
+
+def _show(code, name: str, width: int = 900) -> None:
+    code(f'display(Image(filename=str(ROOT / "{MEDIA}/{name}.png"), width={width}))')
+
+
+def category_labels_cells(md, code) -> None:
+    md(r"""
+## 10 · 类别级标签和类别级配对反事实（S4-1，AFFO-63）
+
+**做了什么：** 杯子 × 抓把手（`category:mug_handle`）和抽屉 × 拉开（`category:drawer_handle`）的类别级标签，逐帧覆盖全部预训练演示（杯子 102 条、抽屉 102 条，每步都有标签，0 失败）；在没见过的实例上做迁移检验；用「以物体为中心的片段变换」（MimicGen 的做法，仓库内最小实现）在同一把手的另一个可行位置生成配对反事实，模拟器里闭环执行，只留环境判定成功的。
+""")
+    md(r"""
+*迁移检验（AFFO-15 的线：着陆率 ≥ 0.8，闭合轴中位数 ≤ 20°；对齐方法不变，模型只用预训练实例）：杯子 5 个目标实例全部达标（合并着陆率 0.944、闭合轴 12.0°，503 次抓取）；抽屉不达标（合并着陆率 0.345，闭合轴 18.7°；7 个把手型号都未达线，其中 `CabinetHandle001` 两项都没过）。下图是一个杯子实例页：类别框架里的地图、搬到该实例上的标签、两个相机上的五层（标签行在上、该演示真值行在下）。*
+""")
+    _show(code, "instance_CoffeeSetupMug_mug_4", 1000)
+    _show(code, "instance_OpenDrawer_CabinetHandle010", 1000)
+    md(r"""
+*配对反事实：左边是原始演示，右边是同一把手上的另一个抓取（四个关键帧，抓取器轨迹，两张 `interaction_record/v1` 逐字段对比，来源列）。保留样本都做过一次确定性回放（状态偏差 0）。*
+""")
+    _show(code, "cf_cf_CoffeeSetupMug_0000_shift_m_+0.015", 1000)
+    _show(code, "cf_fail_cf_OpenDrawer_0007_slide_m_+0.060", 1000)
+    md(r"""
+*每类的生成成功率（环境判定成功并通过回放的样本 / 尝试）和全部保留样本的缩略图：*
+""")
+    _show(code, "generation_table", 700)
+    code(f'display(Image(filename=str(ROOT / "{MEDIA}/thumbnails_kept.jpg"), width=1100))')
+    md(r"""
+**数字（事实，来自 `summary.json`）：** 杯子 104 / 320 = 0.325（沿把手移动 `shift_m` 83 / 160，环上换方位角 `azimuth_deg` 21 / 160）；抽屉 77 / 106 = 0.726（另有 54 个变体落在把手之外，没有尝试）；保留样本里改了指令的：杯子 39 / 104，抽屉 60 / 77。方位角变体成功率低是物理原因（抓取转到杯壁上，推断，未逐一核对）。
+
+**在模拟器里重放一个反事实**（一条命令，CPU，输出原始 / 反事实并排视频）：
+`source envs/server/robocasa365_env.sh; export PYTHONPATH=$PWD; "$RC365_PYTHON" scripts/affordance/s4_1_replay_counterfactual.py --config configs/affordance/s4_1_category.yaml --sample cf_CoffeeSetupMug_0000_shift_m_+0.015`
+
+**限制：** 抽屉的着陆率指标按 AFFO-15 的定义不达标（推断：该指标评的是人手抓取位置，和杆状把手不匹配）；S4-0 新形状上的检验用的是按同样缩放变换的预训练演示，不是真实演示；「同场景换同类另一个实例」的反事实没做。
+""")

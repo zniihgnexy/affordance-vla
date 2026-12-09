@@ -717,3 +717,45 @@ one: VLA Lead's check, the delivered reading "FiLM ignores the direction" is wit
 highest closed-loop f (0.65 [0.52, 0.82]; paired on the same 80 scenes F - R2 = +0.26 [+0.08, +0.45]), yet reaches within 5 cm of the moved contact in
 16% of episodes; the map token barely uses the plan (gain 0.04, f 0.22). The open-loop job loads several
 routes in one process: its first run failed on a hook clash (fixed, `tests/rc365/test_s2_2_injection.py`).
+
+## 26. Category-level labels and paired counterfactuals (AFFO-63, S4-1 of AFFO-49; server, CPU only, no GPU)
+
+Record: `docs/vla/2026-12-10_VLA_branch_类别泛化_S4-1_类别级标签和配对反事实.md`. Category labels for mug x grasp handle
+(`category:mug_handle`) and drawer x pull open (`category:drawer_handle`), a transfer check on instances the model never saw, and category-level
+paired counterfactuals (another grasp on the same handle; MimicGen-style object-centric retargeting, closed loop in the simulator, only
+environment successes kept). Config: `configs/affordance/s4_1_category.yaml`. Code: `affordance_vla/affordance/category*.py`,
+`affordance_vla/sim/rc365_category*.py`, `affordance_vla/sim/rc365_cf*.py`, `affordance_vla/viz/category*.py`, `scripts/affordance/s4_1_*.py`,
+registry `configs/rc365/data_registry_s4_1/`. Outputs only in `$W/runs/rc365_category/s4_1_v1/` (`run_record.json` has commit, seeds, MimicGen
+checkout). The demo and template sources are unchanged (`s4_1_check_unchanged.py`). Review pack (R1): `report/experiments/2026-12-10_s4_1_category_review.ipynb`,
+weekly section `scripts/report/weekly_2026_12_07_category_labels.py`.
+
+```bash
+source envs/server/robocasa365_env.sh; export PYTHONPATH=$PWD W=/mnt/nas/xinyizheng/affordance_vla
+C=configs/affordance/s4_1_category.yaml
+# 1. category models, transfer checks (mug, drawer, drawer leave-one-model-out, S4-0 shapes from a read-only S4-0 checkout)
+"$RC365_PYTHON" scripts/affordance/s4_1_build_models.py --config $C
+"$RC365_PYTHON" scripts/affordance/s4_1_transfer_check.py --config $C --platform mug
+"$RC365_PYTHON" scripts/affordance/s4_1_transfer_check.py --config $C --platform drawer
+"$RC365_PYTHON" scripts/affordance/s4_1_drawer_lomo.py --config $C
+"$RC365_PYTHON" scripts/affordance/s4_1_variant_check.py --config $C --conditions <S4-0 checkout>/configs/rc365/s4_0/conditions.yaml --s4_0-commit b9541cb
+# 2. per-demo labels (pretrain: all demos; target split: first 4 per instance), truth-record check, unchanged-source proof
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_labels.py --config $C
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_labels.py --config $C --split target --per-instance 4
+"$RC365_PYTHON" scripts/affordance/s4_1_truth_check.py --config $C --n 10
+"$RC365_PYTHON" scripts/affordance/s4_1_check_unchanged.py
+# 3. counterfactuals (<= 10 CPU processes), exact-contact relabel, LeRobot bundles + stage5_root
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --set counterfactual.n_demos=40 --set counterfactual.workers=10
+"$RC365_PYTHON" scripts/affordance/s4_1_relabel_counterfactual.py --config $C
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --summary
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --assemble
+# 4. review pack (selection rule is in the doc, written before the results) and one replay; the notebook reads report/media/s4_1_category/
+for S in select frames pages; do "$RC365_PYTHON" scripts/affordance/s4_1_review_figures.py --config $C --stage $S; done
+"$RC365_PYTHON" scripts/affordance/s4_1_replay_counterfactual.py --config $C --sample cf_CoffeeSetupMug_0000_shift_m_+0.015
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/report/build_s4_1_category_review.py   # Mac or server env with nbformat
+```
+
+Cost: CPU only (software rendering), at most 12 parallel simulator processes; no GPU. Not a result: no policy was trained on the new
+data (stage 5). Measured: mug transfer passes the AFFO-15 line on all 5 target mugs (merged landing 0.944, closing axis median 12.0 deg); the
+drawer does not (merged landing 0.345, closing axis median 18.7 deg; same on pretrain leave-one-model-out); counterfactuals kept 104 / 320 (mug)
+and 77 / 106 (drawer), all replayed deterministically (max state deviation 0.0). The "another instance of the same category" counterfactual
+was not done.

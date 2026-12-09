@@ -121,8 +121,8 @@ def cf_success_page(cfg, work, out, media, sid: str) -> dict:
     n, close = len(z["actions"]), int(row["close_exec"])
     key = cfp.keyframe_steps(close, n)
     key_o = cfp.keyframe_steps(orig["close"], len(orig["rel"]))
-    ev_cf = pages.load_event(sdir / "labels")
-    rows = cfp.record_rows(orig["record"], cfp.load_record(sdir / "labels/far/truth.json"), orig["event"], ev_cf)
+    ev_cf = pages.load_event(sdir / "labels_moved")
+    rows = cfp.record_rows(orig["record"], cfp.load_record(sdir / "labels_moved/far/truth.json"), orig["event"], ev_cf)
     verdict = [
         f"KEPT: environment success at step {row['success_step']}, exact replay (max state deviation {row['replay_state_dev']:.1e}), holds before the grasp: {row['holds']}",  # noqa: E501
         f"variant {row['family']} = {row['value']:+g}; grasp side: {row['source_side']} -> {row['side']}; instruction changed: {row['changed']}",  # noqa: E501
@@ -233,8 +233,8 @@ def thumbnail_sheet(out: Path, media: Path, drawn: set[str]) -> Path:
         ax.set_title(f"{r['sample'].replace('cf_', '')}\n{mark}", fontsize=6.5, color=colour)
     fig.suptitle("All kept counterfactual samples (left camera, 40 steps after the closing command)", fontsize=11)
     fig.tight_layout()
-    path = media / "thumbnails_kept.png"
-    fig.savefig(path, dpi=110)
+    path = media / "thumbnails_kept.jpg"
+    fig.savefig(path, dpi=110, pil_kwargs={"quality": 82})
     plt.close(fig)
     return path
 

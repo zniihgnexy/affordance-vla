@@ -240,7 +240,7 @@ def assemble(cfg: dict, work: Path, out: Path) -> dict:
                     "videos": {c: d / f"video_{c}.mp4" for c in cfdata.CAMERAS},
                     "ep_meta": {**src["ep_meta"], "lang": rec["instruction"]},
                     "model": src["model"],
-                    "labels": d / "labels/category_event.npz",
+                    "labels": d / "labels_moved/category_event.npz",
                 }
             )
         res[task] = cfdata.write_bundle(out / "counterfactual/lerobot" / task / "lerobot", task, samples, base)
