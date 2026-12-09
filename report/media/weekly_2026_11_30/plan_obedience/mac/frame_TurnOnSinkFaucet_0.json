@@ -1,0 +1,11 @@
+{
+ "rollout": "TurnOnSinkFaucet_A_true_000",
+ "queries_with_plan": 44,
+ "contact_error_m_max": 3.6681568877346133e-06,
+ "origin_offset_m": 0.7000000291341368,
+ "part": "sink_1_right_group_handle",
+ "part_found": true,
+ "contact_to_part_m": 0.2886460294655064,
+ "part_moved_m": 0.09201854370131424,
+ "motion_cosine": -0.4114099837110968
+}

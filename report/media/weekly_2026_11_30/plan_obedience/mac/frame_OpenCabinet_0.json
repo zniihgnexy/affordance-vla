@@ -1,0 +1,11 @@
+{
+ "rollout": "OpenCabinet_A_true_000",
+ "queries_with_plan": 16,
+ "contact_error_m_max": 7.886797671936396e-06,
+ "origin_offset_m": 0.7000000218661746,
+ "part": "cab_1_left_group_1_right_door_handle_main",
+ "part_found": true,
+ "contact_to_part_m": 0.01548493196868879,
+ "part_moved_m": 0.6304206093532853,
+ "motion_cosine": 0.7473516261780951
+}

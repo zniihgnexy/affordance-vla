@@ -1,0 +1,6 @@
+{
+ "rollout": "PickPlaceCounterToStove_A_true_000",
+ "queries_with_plan": 13,
+ "contact_error_m_max": 5.396446230461473e-06,
+ "origin_offset_m": 0.7000000325164178
+}

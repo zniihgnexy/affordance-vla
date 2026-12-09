@@ -1,0 +1,296 @@
+{
+ "m1": {
+  "section": "6",
+  "meaning": "what demonstrations are on the Mac",
+  "command": "bash scripts/local/rc365.sh list-demos",
+  "exit_code": 0,
+  "seconds": 4.0,
+  "tail": [
+   "pretrain OpenDrawer                        102  /Users/wf24018/home/affordance-vla/data/robocasa365/v1.0/pretrain/atomic/OpenDrawer/20250819/lerobot",
+   "pretrain PickPlaceCounterToCabinet         108  /Users/wf24018/home/affordance-vla/data/robocasa365/v1.0/pretrain/atomic/PickPlaceCounterToCabinet/20250819/lerobot",
+   "pretrain PickPlaceCounterToStove           108  /Users/wf24018/home/affordance-vla/data/robocasa365/v1.0/pretrain/atomic/PickPlaceCounterToStove/20250819/lerobot",
+   "pretrain PickPlaceSinkToCounter            108  /Users/wf24018/home/affordance-vla/data/robocasa365/v1.0/pretrain/atomic/PickPlaceSinkToCounter/20250819/lerobot",
+   "pretrain TurnOffStove                      109  /Users/wf24018/home/affordance-vla/data/robocasa365/v1.0/pretrain/atomic/TurnOffStove/20250819/lerobot",
+   "pretrain TurnOnSinkFaucet                  107  /Users/wf24018/home/affordance-vla/data/robocasa365/v1.0/pretrain/atomic/TurnOnSinkFaucet/20250819/lerobot"
+  ],
+  "ran_at": "2026-12-06 15:12:42 GMT"
+ },
+ "m2": {
+  "section": "6",
+  "meaning": "a still: demonstration + interaction label (knob)",
+  "command": "bash scripts/local/rc365.sh shot --task TurnOffStove --episode 0 --out report/media/weekly_2026_11_30/run_on_mac/shot_TurnOffStove_0.png",
+  "exit_code": 0,
+  "seconds": 9.3,
+  "tail": [
+   "[shot] report/media/weekly_2026_11_30/run_on_mac/shot_TurnOffStove_0.png (1120x506); contact at step 137",
+   "  approach: the gripper goes for stovetop_left_group_knob_center: it comes in along (+0.00, -0.00, -1.00) (orange arrow)",
+   "  contact: fingers touch stovetop_left_group_knob_center at (+0.53, -4.33, +0.92) m (orange dot); closing line in blue",
+   "  motion: the knob turns about the purple axis (+0.00, +0.00, +1.00), sign -1 (joint value changes by -2.66, right-hand rule about the axis)"
+  ],
+  "ran_at": "2026-12-06 15:12:51 GMT"
+ },
+ "m3": {
+  "section": "6",
+  "meaning": "close-ups before / at / after the touch (drawer)",
+  "command": "bash scripts/local/rc365.sh shot --task OpenDrawer --episode 0 --strip --out report/media/weekly_2026_11_30/run_on_mac/strip_OpenDrawer_0.png",
+  "exit_code": 0,
+  "seconds": 10.3,
+  "tail": [
+   "[shot] report/media/weekly_2026_11_30/run_on_mac/strip_OpenDrawer_0.png (1920x532); contact at step 129",
+   "  approach: the gripper goes for stack_4_right_group_1_3_door_handle_main: it comes in along (+0.98, +0.03, -0.17) (orange arrow)",
+   "  contact: fingers touch stack_4_right_group_1_3_door_handle_main at (+2.40, -3.71, +0.80) m (orange dot); closing line in blue",
+   "  motion: the part slides along (-1.00, -0.00, -0.00) (green arrow), read from joint stack_4_right_group_1_3_slidejoint"
+  ],
+  "ran_at": "2026-12-06 15:13:01 GMT"
+ },
+ "m4": {
+  "section": "6",
+  "meaning": "Mac labels against the server's labels",
+  "command": "bash scripts/local/rc365.sh check-labels --task TurnOffStove --episode 0",
+  "exit_code": 0,
+  "seconds": 3.5,
+  "tail": [
+   "{\"task\": \"TurnOffStove\", \"split\": \"pretrain\", \"episode\": 0, \"identical_structure\": true, \"max_abs_diff\": 8.881784197001252e-16, \"worst_field\": \"events.0.ee_later\", \"differing\": [], \"contact_points_max_diff\": 0.001530524144559564}"
+  ],
+  "ran_at": "2026-12-06 15:13:05 GMT"
+ },
+ "m5": {
+  "section": "6",
+  "meaning": "rendered state against the recorded video",
+  "command": "bash scripts/local/rc365.sh check-render --task TurnOffStove --episode 0",
+  "exit_code": 0,
+  "seconds": 9.2,
+  "tail": [
+   "{\"task\": \"TurnOffStove\", \"split\": \"pretrain\", \"episode\": 0, \"steps\": [0, 74, 149, 224], \"robot0_agentview_left\": 36.433818757879095, \"robot0_agentview_right\": 36.48985630589493, \"robot0_eye_in_hand\": 38.22067754645806, \"min\": 35.952503540594634, \"mean\": 37.04811753674403}"
+  ],
+  "ran_at": "2026-12-06 15:13:14 GMT"
+ },
+ "m6": {
+  "section": "6",
+  "meaning": "which rollouts can be played (the FAKE one)",
+  "command": "bash scripts/local/rc365.sh list runs/rc365_rollout_fake",
+  "exit_code": 0,
+  "seconds": 1.8,
+  "tail": [
+   "run                       model                         task                        cond   plan   kind  ep steps  result",
+   "rc365_rollout_fake        FAKE (demonstration, no polic OpenDrawer                     A  moved  slide   0   185  success  [FAKE: no policy]",
+   "rc365_rollout_fake        FAKE (demonstration, no polic OpenDrawer                     A   true  slide   0   185  success  [FAKE: no policy]",
+   "rc365_rollout_fake        FAKE (demonstration, no polic TurnOffStove                   A  moved  hinge   0   300  success  [FAKE: no policy]",
+   "rc365_rollout_fake        FAKE (demonstration, no polic TurnOffStove                   A   true  hinge   0   300  success  [FAKE: no policy]"
+  ],
+  "ran_at": "2026-12-06 15:13:16 GMT"
+ },
+ "m7": {
+  "section": "6",
+  "meaning": "play a FAKE rollout into an mp4, no window",
+  "command": "bash scripts/local/rc365.sh rollout runs/rc365_rollout_fake --task OpenDrawer --episode 0 --given moved --out report/media/weekly_2026_11_30/run_on_mac/rollout_fake.mp4",
+  "exit_code": 0,
+  "seconds": 13.8,
+  "tail": [
+   "  step  136: policy query: no plan any more (the planned event has happened)",
+   "  step  140: gripper closes",
+   "  step  169: the task's own success check is met",
+   "[result] success after 185 steps; seed 606412991; \"Open the left drawer.\"",
+   "[plan] given: moved, moved 10 cm from the true contact",
+   "[FAKE] states and actions of the human demonstration OpenDrawer episode 0; the plan is its ORACLE interaction label; no policy ran"
+  ],
+  "ran_at": "2026-12-06 15:13:30 GMT"
+ },
+ "m8": {
+  "section": "5",
+  "meaning": "closed loop on the desk, plan contact exact",
+  "command": "python scripts/local/closed_loop.py libero-grasp --suite libero_object_swap --task 2 --shift 0.0 --episodes 4",
+  "exit_code": 0,
+  "seconds": 12.3,
+  "tail": [
+   "task 2 shift 0 cm episode 1: success (124 steps, held=True)",
+   "task 2 shift 0 cm episode 2: success (116 steps, held=True)",
+   "task 2 shift 0 cm episode 3: success (115 steps, held=True)",
+   "[libero_object_swap] scripted grasp to the plan's contact point, closed loop, task goal check:",
+   "task=2  shift_m=0.0: 4/4 = 100%  (95% 51%-100%)",
+   "shift_m=0.0: 4/4 = 100%  (95% 51%-100%)"
+  ],
+  "ran_at": "2026-12-06 15:36:52 GMT"
+ },
+ "m9": {
+  "section": "5",
+  "meaning": "closed loop on the desk, plan contact 4 cm off",
+  "command": "python scripts/local/closed_loop.py libero-grasp --suite libero_object_swap --task 2 --shift 0.04 --episodes 4",
+  "exit_code": 0,
+  "seconds": 12.7,
+  "tail": [
+   "task 2 shift 4 cm episode 1: failure (230 steps, held=False)",
+   "task 2 shift 4 cm episode 2: failure (128 steps, held=False)",
+   "task 2 shift 4 cm episode 3: failure (233 steps, held=False)",
+   "[libero_object_swap] scripted grasp to the plan's contact point, closed loop, task goal check:",
+   "task=2  shift_m=0.04: 0/4 = 0%  (95% 0%-49%)",
+   "shift_m=0.04: 0/4 = 0%  (95% 0%-49%)"
+  ],
+  "ran_at": "2026-12-06 15:37:05 GMT"
+ },
+ "m10": {
+  "section": "5",
+  "meaning": "the 96-episode success against shift curve",
+  "command": "python scripts/local/closed_loop.py libero-curve",
+  "exit_code": 0,
+  "seconds": 1212.9,
+  "tail": [
+   "shift_m=0.04: 0/24 = 0%  (95% 0%-14%)",
+   "shift_m=0.06: 0/24 = 0%  (95% 0%-14%)",
+   "[done] 96 episodes in /Users/wf24018/multica_workspaces_desktop-api.multica.ai/affordance3-d2c47e20fb45/affo-41-c96fb733a589/worktree/runs/closed_loop/libero-curve_20261206T151403",
+   "Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.",
+   "Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.",
+   "See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information."
+  ],
+  "ran_at": "2026-12-06 15:34:15 GMT"
+ },
+ "m14": {
+  "section": "3",
+  "meaning": "the interaction sphere drawn on a replayed drawer demonstration, against the server's picture",
+  "command": "bash -c 'source envs/local/rc365_env.sh; export W=$RC365_MAIN PYTHONPATH=\"$RC365_PYTHONPATH:$PWD\"; \"$RC365_PYTHON\" scripts/data/rc365_interaction_overlay.py --task OpenDrawer --split pretrain --episode 0 --mode stills --out report/media/weekly_2026_11_30/run_on_mac/sphere' && python scripts/report/compare_stills.py report/media/weekly_2026_11_30/run_on_mac/sphere/pretrain_OpenDrawer_0000_0_r10_stills.png report/media/weekly_2026_11_30/interaction_sphere/demo/pretrain_OpenDrawer_0000_0_r10_stills.png",
+  "exit_code": 0,
+  "seconds": 12.8,
+  "tail": [
+   "report/media/weekly_2026_11_30/run_on_mac/sphere/pretrain_OpenDrawer_0000_0_r10_stills.png",
+   "PSNR 25.4 dB between report/media/weekly_2026_11_30/run_on_mac/sphere/pretrain_OpenDrawer_0000_0_r10_stills.png and report/media/weekly_2026_11_30/interaction_sphere/demo/pretrain_OpenDrawer_0000_0_r10_stills.png"
+  ],
+  "ran_at": "2026-12-06 15:36:26 GMT"
+ },
+ "m11": {
+  "section": "all",
+  "meaning": "are Mac, GitHub and server on the same main?",
+  "command": "bash scripts/local/sync_status.sh",
+  "exit_code": 0,
+  "seconds": 9.6,
+  "tail": [
+   "  agent/vla-engineer/affo-36: 3 commit(s) ahead of main",
+   "  agent/vla-engineer/affo-41-weekly: 5 commit(s) ahead of main",
+   "  agent/vla-engineer/affo-45: 18 commit(s) ahead of main",
+   "  agent/vla-engineer/affo-53: 16 commit(s) ahead of main",
+   "  agent/vla-engineer/affo-55: 24 commit(s) ahead of main",
+   "  agent/vla-engineer/affo-60: 26 commit(s) ahead of main"
+  ],
+  "ran_at": "2026-12-09 15:19:41 GMT"
+ },
+ "m12": {
+  "section": "2",
+  "meaning": "how much would the server's small results be? (a dry run; over 1 GB needs the project lead's word)",
+  "command": "bash scripts/local/fetch_results.sh --dry-run",
+  "exit_code": 0,
+  "seconds": 50.5,
+  "tail": [
+   "  left out:       47460 files,    959.64 GB",
+   "       47345  checkpoint, array or dataset type",
+   "          93  excluded folder",
+   "          14  type not listed",
+   "           8  over the size limit",
+   "  (listed in 49 s; into /Users/wf24018/home/affordance-vla/runs)"
+  ],
+  "ran_at": "2026-12-09 15:20:32 GMT"
+ },
+ "m13": {
+  "section": "2",
+  "meaning": "pull only AFFO-20's recorded rollouts (8 evaluation cells, no videos, ~100 MB)",
+  "command": "rsync -a -e 'ssh -o BatchMode=yes -o ConnectTimeout=25' --exclude videos --exclude client_logs --exclude server.log 'estar:/mnt/nas/xinyizheng/affordance_vla/runs/robocasa365_eval/affo20_R*_plan_*' runs/robocasa365_eval/",
+  "exit_code": 0,
+  "seconds": 5.2,
+  "tail": [],
+  "ran_at": "2026-12-09 15:20:37 GMT"
+ },
+ "m15": {
+  "section": "2",
+  "meaning": "which AFFO-20 rollouts can be played",
+  "command": "bash scripts/local/rc365.sh list runs/robocasa365_eval/affo20_R2_plan_A",
+  "exit_code": 0,
+  "seconds": 3.4,
+  "tail": [
+   "affo20_R2_plan_A          -                             TurnOnSinkFaucet               A  moved  hinge   0   600  failure",
+   "affo20_R2_plan_A          -                             TurnOnSinkFaucet               A  moved  hinge   1   600  failure",
+   "affo20_R2_plan_A          -                             TurnOnSinkFaucet               A  moved  hinge   2   600  failure",
+   "affo20_R2_plan_A          -                             TurnOnSinkFaucet               A   true  hinge   0   373  success",
+   "affo20_R2_plan_A          -                             TurnOnSinkFaucet               A   true  hinge   1   600  failure",
+   "affo20_R2_plan_A          -                             TurnOnSinkFaucet               A   true  hinge   2   600  failure"
+  ],
+  "ran_at": "2026-12-09 15:20:40 GMT"
+ },
+ "m16": {
+  "section": "2",
+  "meaning": "a real AFFO-20 rollout (R2, condition A, episode 0, true plan) into an mp4, no window",
+  "command": "bash scripts/local/rc365.sh rollout runs/robocasa365_eval/affo20_R2_plan_A --task OpenDrawer --episode 0 --given true --out report/media/weekly_2026_11_30/plan_obedience/mac/R2_OpenDrawer_ep0_true.mp4",
+  "exit_code": 0,
+  "seconds": 17.6,
+  "tail": [
+   "  step  144: policy query: no plan any more (the planned event has happened)",
+   "  step  193: the task's own success check is met",
+   "[result] success after 193 steps; seed 1411767989; \"Open the left drawer.\"",
+   "[plan] given: true",
+   "  gripper to the true contact at the first event: 1.5 cm",
+   "  gripper to the moved contact at the first event: 9.8 cm"
+  ],
+  "ran_at": "2026-12-09 15:20:58 GMT"
+ },
+ "m17": {
+  "section": "2",
+  "meaning": "a real AFFO-20 rollout (R2, condition A, episode 0, moved plan) into an mp4, no window",
+  "command": "bash scripts/local/rc365.sh rollout runs/robocasa365_eval/affo20_R2_plan_A --task OpenDrawer --episode 0 --given moved --out report/media/weekly_2026_11_30/plan_obedience/mac/R2_OpenDrawer_ep0_moved.mp4",
+  "exit_code": 0,
+  "seconds": 26.3,
+  "tail": [
+   "  step  160: gripper opens",
+   "  step  164: gripper closes",
+   "[result] failure after 750 steps; seed 1411767989; \"Open the left drawer.\"",
+   "[plan] given: moved, moved 10 cm from the true contact",
+   "  gripper to the true contact at the first event: 5.4 cm",
+   "  gripper to the moved contact at the first event: 6.2 cm"
+  ],
+  "ran_at": "2026-12-09 15:21:24 GMT"
+ },
+ "m18": {
+  "section": "2",
+  "meaning": "a real AFFO-20 rollout (R2, condition A, episode 0, true plan) into an mp4, no window",
+  "command": "bash scripts/local/rc365.sh rollout runs/robocasa365_eval/affo20_R2_plan_A --task PickPlaceCounterToStove --episode 0 --given true --out report/media/weekly_2026_11_30/plan_obedience/mac/R2_PickPlaceCounterToStove_ep0_true.mp4",
+  "exit_code": 0,
+  "seconds": 14.2,
+  "tail": [
+   "  step  161: gripper opens",
+   "  step  197: the task's own success check is met",
+   "[result] success after 197 steps; seed 1332966646; \"Pick the sweet potato from the plate and place it in the pan.\"",
+   "[plan] given: true",
+   "  gripper to the true contact at the first event: 0.9 cm",
+   "  gripper to the moved contact at the first event: 10.8 cm"
+  ],
+  "ran_at": "2026-12-09 15:21:38 GMT"
+ },
+ "m19": {
+  "section": "2",
+  "meaning": "a real AFFO-20 rollout (R2, condition A, episode 0, moved plan) into an mp4, no window",
+  "command": "bash scripts/local/rc365.sh rollout runs/robocasa365_eval/affo20_R2_plan_A --task PickPlaceCounterToStove --episode 0 --given moved --out report/media/weekly_2026_11_30/plan_obedience/mac/R2_PickPlaceCounterToStove_ep0_moved.mp4",
+  "exit_code": 0,
+  "seconds": 22.1,
+  "tail": [
+   "  step  584: policy query: plan grasp, contact (+2.61, -2.30, +0.98) m (world), 45 cm from the gripper; the plan given is the moved one",
+   "  step  592: policy query: plan grasp, contact (+2.61, -2.30, +0.98) m (world), 44 cm from the gripper; the plan given is the moved one",
+   "[result] failure after 600 steps; seed 1332966646; \"Pick the sweet potato from the plate and place it in the pan.\"",
+   "[plan] given: moved, moved 10 cm from the true contact",
+   "  gripper to the true contact at the first event: 4.8 cm",
+   "  gripper to the moved contact at the first event: 6.1 cm"
+  ],
+  "ran_at": "2026-12-09 15:22:01 GMT"
+ },
+ "m20": {
+  "section": "2",
+  "meaning": "base-frame check of the recorded plans on six true-plan rollouts",
+  "command": "for t in 'OpenDrawer 0' 'OpenCabinet 0' 'TurnOnSinkFaucet 0' 'TurnOffStove 0' 'PickPlaceCounterToStove 0' 'OpenDrawer 1'; do set -- $t; bash scripts/local/rc365.sh check-frame runs/robocasa365_eval/affo20_R2_plan_A --task $1 --episode $2 --out report/media/weekly_2026_11_30/plan_obedience/mac/frame_$1_$2.json | tail -1; done",
+  "exit_code": 0,
+  "seconds": 69.8,
+  "tail": [
+   "{\"rollout\": \"OpenDrawer_A_true_000\", \"queries_with_plan\": 18, \"contact_error_m_max\": 2.215432301671905e-05, \"origin_offset_m\": 0.7000000333248593, \"part\": \"stack_09_island_group_1_3_door_handle_main\", \"part_found\": true, \"contact_to_part_m\": 0.015144733905260884, \"part_moved_m\": 0.3189418647909295, ",
+   "{\"rollout\": \"OpenCabinet_A_true_000\", \"queries_with_plan\": 16, \"contact_error_m_max\": 7.886797671936396e-06, \"origin_offset_m\": 0.7000000218661746, \"part\": \"cab_1_left_group_1_right_door_handle_main\", \"part_found\": true, \"contact_to_part_m\": 0.01548493196868879, \"part_moved_m\": 0.6304206093532853, \"",
+   "{\"rollout\": \"TurnOnSinkFaucet_A_true_000\", \"queries_with_plan\": 44, \"contact_error_m_max\": 3.6681568877346133e-06, \"origin_offset_m\": 0.7000000291341368, \"part\": \"sink_1_right_group_handle\", \"part_found\": true, \"contact_to_part_m\": 0.2886460294655064, \"part_moved_m\": 0.09201854370131424, \"motion_cos",
+   "{\"rollout\": \"TurnOffStove_A_true_000\", \"queries_with_plan\": 42, \"contact_error_m_max\": 6.609314136114782e-06, \"origin_offset_m\": 0.7000000221332303, \"part\": \"stovetop_left_group_1_knob_rear_left\", \"part_found\": true, \"contact_to_part_m\": 0.2620446925838011, \"part_moved_m\": 0.0112328457882263}",
+   "{\"rollout\": \"PickPlaceCounterToStove_A_true_000\", \"queries_with_plan\": 13, \"contact_error_m_max\": 5.396446230461473e-06, \"origin_offset_m\": 0.7000000325164178}",
+   "{\"rollout\": \"OpenDrawer_A_true_001\", \"queries_with_plan\": 19, \"contact_error_m_max\": 1.182554597271601e-05, \"origin_offset_m\": 0.7000000186331606, \"part\": \"stack_4_main_group_2_door_handle_main\", \"part_found\": true, \"contact_to_part_m\": 0.015143931616486486, \"part_moved_m\": 0.31777164989333073, \"mot"
+  ],
+  "ran_at": "2026-12-09 15:23:10 GMT"
+ }
+}

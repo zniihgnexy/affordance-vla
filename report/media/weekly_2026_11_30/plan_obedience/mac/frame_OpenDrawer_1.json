@@ -1,0 +1,11 @@
+{
+ "rollout": "OpenDrawer_A_true_001",
+ "queries_with_plan": 19,
+ "contact_error_m_max": 1.182554597271601e-05,
+ "origin_offset_m": 0.7000000186331606,
+ "part": "stack_4_main_group_2_door_handle_main",
+ "part_found": true,
+ "contact_to_part_m": 0.015143931616486486,
+ "part_moved_m": 0.31777164989333073,
+ "motion_cosine": 0.9999999999999991
+}

@@ -717,3 +717,26 @@ one: VLA Lead's check, the delivered reading "FiLM ignores the direction" is wit
 highest closed-loop f (0.65 [0.52, 0.82]; paired on the same 80 scenes F - R2 = +0.26 [+0.08, +0.45]), yet reaches within 5 cm of the moved contact in
 16% of episodes; the map token barely uses the plan (gain 0.04, f 0.22). The open-loop job loads several
 routes in one process: its first run failed on a hook clash (fixed, `tests/rc365/test_s2_2_injection.py`).
+
+## 23. Weekly review of 30 Nov - 6 Dec 2026 and the Mac commands behind it (Mac, CPU; AFFO-41)
+
+The review assembles the sections of the week's tasks; images and clips are linked by path, so the executed notebook is below 100 KB. Every
+Mac command of the review is run, offscreen and without a window, by one script that records exit code, time and output in
+`report/media/weekly_2026_11_30/run_on_mac/results.json`; the notebook's section 8 shows that file. Env `affordance-vla-sim`, repository root.
+
+```bash
+export PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH
+python scripts/report/run_mac_commands_2026_11_30.py --list                 # the commands m1-m20
+python scripts/report/run_mac_commands_2026_11_30.py                        # all of them (~30 min, the 96-episode curve is most of it)
+python scripts/report/run_mac_commands_2026_11_30.py --only m3 m7           # some; the others' results are kept
+python scripts/report/weekly_2026_11_30_figure.py                           # the week's marks on the Pipeline v4 figure
+python scripts/report/build_weekly_2026_11_30.py report/2026-11-30_weekly_review.ipynb
+python -m jupyter nbconvert --to notebook --execute --inplace report/2026-11-30_weekly_review.ipynb   # ~6 s, no simulator
+```
+
+m11-m13 and m15-m20 need the server (`ssh estar`): m11 three-way check, m12 `fetch_results.sh --dry-run` (1.83 GB, above its 1 GB limit, so the full fetch was
+not run), m13 `rsync` of AFFO-20's ten evaluation runs without videos (185 MB; used instead of `fetch_results.sh`), m15 lists the recorded rollouts, m16-m19 play two
+matched pairs offscreen (OpenDrawer and PickPlaceCounterToStove, episode 0, R2 condition A, true plan and moved plan; clips in `report/media/weekly_2026_11_30/plan_obedience/mac/`),
+m20 is `rc365.sh check-frame` (`affordance_vla/sim/rc365_rollout_check.py`) over six rollouts: the plan's base frame (rotation of `mobilebase0_base`, origin at the arm mount
+`robot0_link0`, 0.700 m above the body's origin) reproduces the recorded world contact to 0.022 mm at most.
+`scripts/data/rc365_interaction_overlay.py` now loads only the states of an episode (`actions=False`), so it also runs on the Mac (m14).
