@@ -173,7 +173,7 @@ def run_cell(
     """Episodes `indices` of one (task, condition) cell; each record is appended to `out_jsonl` as it finishes.
 
     `plan_settings` ({stats, mode, given, shift_m}) gives the policy the ground-truth plan
-    (affordance_vla.sim.rc365_plan_feed);
+    (affordance_vla.sim.rc365_plan_feed; with `source: predicted` and `preds` the plan of a learned map, AFFO-60);
     with `record_states` N the first N episodes of the cell also write their simulator states under `state_dir`.
     """
     env = make_env(task, condition)
@@ -182,8 +182,13 @@ def run_cell(
     if plan_settings:
         from affordance_vla.sim.rc365_plan_feed import PlanFeed, StateRecorder
 
-        feed = PlanFeed(plan_settings["stats"], task, plan_settings["mode"], plan_settings["given"],
-                        plan_settings["shift_m"])
+        args = (plan_settings["stats"], task, plan_settings["mode"], plan_settings["given"], plan_settings["shift_m"])
+        if plan_settings.get("source") == "predicted":  # AFFO-60: the plan from a learned map's record
+            from affordance_vla.sim.rc365_plan_feed_pred import PredictedPlanFeed
+
+            feed = PredictedPlanFeed(*args, plan_settings["preds"])
+        else:
+            feed = PlanFeed(*args)
         recorder = StateRecorder(state_dir) if record_states and state_dir else None
     horizon = horizon or task_horizon(task)
     records = []

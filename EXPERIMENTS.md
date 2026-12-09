@@ -698,3 +698,47 @@ one: VLA Lead's check, the delivered reading "FiLM ignores the direction" is wit
 highest closed-loop f (0.65 [0.52, 0.82]; paired on the same 80 scenes F - R2 = +0.26 [+0.08, +0.45]), yet reaches within 5 cm of the moved contact in
 16% of episodes; the map token barely uses the plan (gain 0.04, f 0.22). The open-loop job loads several
 routes in one process: its first run failed on a hook clash (fixed, `tests/rc365/test_s2_2_injection.py`).
+
+## 23. Residual-depth map head, calibration and the end-to-end closed loop (AFFO-60, S3-2 of AFFO-49; server)
+
+Record: `docs/vla/2026-12-09_VLA_branch_affordance模块_S3-2_端到端.md`. Section number set by VLA Lead (this is a proposal: it follows 22).
+Two parts. (a) The dense head with a **residual depth** (contact depth = the sensor's surface depth at the cell + a learned residual; `CellHead(residual=True)`,
+default off), retrained 3 seeds on S2-1's cache, labels and split, compared on far30 / far15 / lead30 with the confidence calibrated (reliability, ECE,
+temperature fitted on validation only). (b) The closed loop **from the image**: two third-person views at the episode start -> frozen S2-1 features -> that head ->
+deterministic decode -> the instruction's candidate -> `interaction_record/v1` -> the 21-number plan (frame change explicit, `affordance_vla/plan/rc365_map_plan.py`) -> FiLM F 4k
+(`s2_2_F_merged_4000`, AFFO-55), `plan_eval_A`, 8 tasks x the first 10 seeds, true-plan condition, 80 episodes, paired with F 4k's true-plan rows. `kind`, `motion`, `turn` and the plan end come from the
+simulator and are marked per episode (`plan.gt_fields`). New code is off by default (`plan.source: predicted`, `residual: true`); S2-1 and AFFO-20 runs resolve as before.
+Configs: `configs/affordance/s3_2_heads.yaml`, `s3_2_ref_sensor.yaml`, `configs/rc365/s3_2/closed_loop_pred.yaml`. Outputs: `$W/runs/affordance_module/s3_2_heads_v1/`, `$W/runs/affordance_module/s3_2_end_to_end_v1/`
+(each with `run_record.json`).
+
+```bash
+source envs/server/project_env.sh   # the affordance environment; the sim steps use envs/server/robocasa365_env.sh
+# 1. (CPU) the sensor's depth per cell for every cached frame; S2-1's heads decoded on it (the like-for-like reference)
+python scripts/affordance/s3_2_sensor_depth.py --config configs/affordance/s3_2_heads.yaml
+python scripts/affordance/s2_1_eval.py --config configs/affordance/s3_2_ref_sensor.yaml
+# 2. (GPU, queue, about 10 min) train the residual dense head, 3 seeds; then evaluate and tabulate (CPU)
+bash scripts/server/submit_queue_job.sh 164 s3_2_train_heads 16000 1 "cards=0 1 2 3 5 6 7" -- bash $PWD/scripts/affordance/run_s3_2_train_gpu.sh
+python scripts/affordance/s2_1_eval.py --config configs/affordance/s3_2_heads.yaml
+python scripts/affordance/s3_2_tables.py --config configs/affordance/s3_2_heads.yaml      # tables, ECE, temperature -> eval/s3_2_tables.md
+# 3. closed loop: (CPU) render the 80 episode starts, (GPU, 1 min) maps -> records, (GPU queue, about 45 min, 12 sim clients) the 80 episodes
+source envs/server/robocasa365_env.sh
+PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/s3_2_render_frames.py --config configs/rc365/s3_2/closed_loop_pred.yaml
+bash scripts/server/submit_queue_job.sh 164 s3_2_predict 16000 1 "cards=0 1 2 3 5 6 7" -- bash $PWD/scripts/affordance/run_s3_2_predict_gpu.sh
+bash scripts/server/submit_queue_job.sh 164 s3_2_eval 40000 1 "cards=0 1 2 3 5 6 7" -- bash $PWD/scripts/rc365/run_s3_2_eval_gpu.sh
+#    one episode as a smoke test (different run name): ... -- env RUN=s3_2_smoke "OVERRIDES=episodes=1 tasks=[OpenDrawer]" bash $PWD/scripts/rc365/run_s3_2_eval_gpu.sh
+# 4. (CPU) success, first event within 3 / 5 cm of the true and the given contact, failure classes overall and per task, AUROC; figures; run records
+PYTHONPATH=$W/repos/starVLA_rc365:. /data/xinyizheng/envs/starvla/bin/python scripts/rc365/s3_2_report.py --config configs/rc365/s3_2/closed_loop_pred.yaml
+python scripts/rc365/s3_2_plot.py --refresh                                                  # figures of the weekly section (Mac or server)
+python scripts/affordance/s3_2_run_record.py --commit <sha>
+# watch one end-to-end episode in the simulator (CPU, renders a video; the learned map's contact in red on the left, the true contact in green on the right)
+PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/render_end_to_end_episode.py \
+    --states $W/runs/affordance_module/s3_2_end_to_end_v1/closed_loop/s3_2_F_4000_pred_plan/states/OpenDrawer_A_true_000 --out OpenDrawer_000.mp4
+```
+
+Tests: `tests/affordance/test_s3_2_residual.py`, `tests/plan/test_rc365_map_plan.py`, `tests/analysis/test_s3_2_attribution.py`, and the simulator test of the frame conversion
+`tests/rc365/test_s3_2_frames_sim.py` (RoboCasa365 environment; skipped without it).
+
+Cost: about 0.97 GPU hours of wall time in all (heads 0.17, predict 0.02, smoke 0.03, closed loop 0.75; approved <= 2). Result: residual depth lifts the far30 3 cm hit 16.0 -> 17.3 % (far15 9.2 -> 13.6, lead30 8.2 -> 11.0)
+and leaves the depth error at 4.9 cm; the confidence stays over-confident (ECE 0.25, temperature changes it by <= 0.011); from the image the closed loop succeeds in 17/80 episodes against 40/80 for the true plan
+(paired -0.29 [-0.40, -0.19]); 66 of 80 episodes start from a contact more than 3 cm off the true one, and the confidence does not tell them apart (AUROC 0.60 [0.45, 0.76]).
+`plan_eval_A` uses kitchens the policy has seen, the head's test set kitchens it has not: two different kinds of generalisation.

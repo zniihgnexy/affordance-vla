@@ -43,6 +43,9 @@ def main() -> None:
     parser.add_argument("--plan-given", choices=["true", "moved"], default="true")
     parser.add_argument("--plan-stats", type=Path, help="plan_stats json (build_plan_stats.py); needed by --plan-mode")
     parser.add_argument("--plan-shift", type=float, default=0.10, help="metres the contact moves, --plan-given moved")
+    parser.add_argument("--plan-source", choices=["oracle", "predicted"], default="oracle",
+                        help="AFFO-60: predicted = the plan from a learned map's record (--plan-preds)")
+    parser.add_argument("--plan-preds", type=Path, help="folder of <task>_<seed>.json (s3_2_predict_plans.py)")
     parser.add_argument("--record-states", type=int, default=0, help="write the states of the first N episodes")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -51,6 +54,8 @@ def main() -> None:
     if args.plan_mode:
         plan_settings = {"stats": json.loads(args.plan_stats.read_text()), "mode": args.plan_mode, "given": given,
                          "shift_m": args.plan_shift}
+        if args.plan_source == "predicted":
+            plan_settings |= {"source": "predicted", "preds": args.plan_preds}
 
     args.out.mkdir(parents=True, exist_ok=True)
     results = args.out / "episodes.jsonl"

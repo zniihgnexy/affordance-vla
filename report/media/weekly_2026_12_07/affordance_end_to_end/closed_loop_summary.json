@@ -1,0 +1,234 @@
+{
+ "episodes": 80,
+ "attribution": {
+  "all": {
+   "n": 80,
+   "map_wrong": 66,
+   "not_followed": 3,
+   "followed_failed": 3,
+   "success": 8,
+   "map_wrong_by": {
+    "nothing decoded": 0,
+    "wrong target": 29,
+    "position off": 37
+   },
+   "success_by_class": {
+    "map_wrong": 9,
+    "not_followed": 0,
+    "followed_failed": 0,
+    "success": 8
+   }
+  },
+  "by_task": {
+   "CoffeeSetupMug": {
+    "n": 10,
+    "map_wrong": 10,
+    "not_followed": 0,
+    "followed_failed": 0,
+    "success": 0,
+    "map_wrong_by": {
+     "nothing decoded": 0,
+     "wrong target": 4,
+     "position off": 6
+    },
+    "success_by_class": {
+     "map_wrong": 0,
+     "not_followed": 0,
+     "followed_failed": 0,
+     "success": 0
+    }
+   },
+   "OpenCabinet": {
+    "n": 10,
+    "map_wrong": 9,
+    "not_followed": 0,
+    "followed_failed": 0,
+    "success": 1,
+    "map_wrong_by": {
+     "nothing decoded": 0,
+     "wrong target": 1,
+     "position off": 8
+    },
+    "success_by_class": {
+     "map_wrong": 2,
+     "not_followed": 0,
+     "followed_failed": 0,
+     "success": 1
+    }
+   },
+   "OpenDrawer": {
+    "n": 10,
+    "map_wrong": 5,
+    "not_followed": 2,
+    "followed_failed": 1,
+    "success": 2,
+    "map_wrong_by": {
+     "nothing decoded": 0,
+     "wrong target": 2,
+     "position off": 3
+    },
+    "success_by_class": {
+     "map_wrong": 2,
+     "not_followed": 0,
+     "followed_failed": 0,
+     "success": 2
+    }
+   },
+   "PickPlaceCounterToCabinet": {
+    "n": 10,
+    "map_wrong": 5,
+    "not_followed": 0,
+    "followed_failed": 0,
+    "success": 5,
+    "map_wrong_by": {
+     "nothing decoded": 0,
+     "wrong target": 2,
+     "position off": 3
+    },
+    "success_by_class": {
+     "map_wrong": 1,
+     "not_followed": 0,
+     "followed_failed": 0,
+     "success": 5
+    }
+   },
+   "PickPlaceCounterToStove": {
+    "n": 10,
+    "map_wrong": 8,
+    "not_followed": 0,
+    "followed_failed": 2,
+    "success": 0,
+    "map_wrong_by": {
+     "nothing decoded": 0,
+     "wrong target": 3,
+     "position off": 5
+    },
+    "success_by_class": {
+     "map_wrong": 1,
+     "not_followed": 0,
+     "followed_failed": 0,
+     "success": 0
+    }
+   },
+   "PickPlaceSinkToCounter": {
+    "n": 10,
+    "map_wrong": 10,
+    "not_followed": 0,
+    "followed_failed": 0,
+    "success": 0,
+    "map_wrong_by": {
+     "nothing decoded": 0,
+     "wrong target": 3,
+     "position off": 7
+    },
+    "success_by_class": {
+     "map_wrong": 3,
+     "not_followed": 0,
+     "followed_failed": 0,
+     "success": 0
+    }
+   },
+   "TurnOffStove": {
+    "n": 10,
+    "map_wrong": 9,
+    "not_followed": 1,
+    "followed_failed": 0,
+    "success": 0,
+    "map_wrong_by": {
+     "nothing decoded": 0,
+     "wrong target": 8,
+     "position off": 1
+    },
+    "success_by_class": {
+     "map_wrong": 0,
+     "not_followed": 0,
+     "followed_failed": 0,
+     "success": 0
+    }
+   },
+   "TurnOnSinkFaucet": {
+    "n": 10,
+    "map_wrong": 10,
+    "not_followed": 0,
+    "followed_failed": 0,
+    "success": 0,
+    "map_wrong_by": {
+     "nothing decoded": 0,
+     "wrong target": 6,
+     "position off": 4
+    },
+    "success_by_class": {
+     "map_wrong": 0,
+     "not_followed": 0,
+     "followed_failed": 0,
+     "success": 0
+    }
+   }
+  },
+  "auroc_confidence_for_map_wrong": {
+   "value": 0.604978354978355,
+   "low": 0.4479529231313787,
+   "high": 0.7577512826492537,
+   "n_wrong": 66,
+   "n": 80
+  }
+ },
+ "paired_with_F_true_plan": {
+  "n": 80,
+  "seeds_equal": true,
+  "success_new": 17,
+  "success_ref": 40,
+  "success_diff": {
+   "value": -0.2875,
+   "low": -0.4,
+   "high": -0.1875
+  },
+  "both_success": 16,
+  "only_new": 1,
+  "only_ref": 24,
+  "first_event_to_true": {
+   "3cm": {
+    "new": 22,
+    "ref": 49
+   },
+   "5cm": {
+    "new": 36,
+    "ref": 60
+   }
+  },
+  "first_event_to_pred": {
+   "3cm": {
+    "new": 19,
+    "ref (its given contact = the true one)": 49
+   },
+   "5cm": {
+    "new": 31,
+    "ref (its given contact = the true one)": 60
+   }
+  }
+ },
+ "frame_match": {
+  "pixels": 75,
+  "base_body": 79
+ },
+ "nothing_decoded": 0,
+ "gt_fields": [
+  "kind",
+  "motion",
+  "turn"
+ ],
+ "map_fields": [
+  "reach_far",
+  "reach_near",
+  "approach",
+  "closing"
+ ],
+ "head": {
+  "config": "configs/affordance/s3_2_heads.yaml",
+  "seed": 2,
+  "checkpoint": "runs/affordance_module/s3_2_heads_v1/heads/dense_s2.pt",
+  "commit": "3297a2d+dirty",
+  "text_standardisation_max_diff": 0.0,
+  "residual_depth": true
+ }
+}

@@ -1,0 +1,255 @@
+{
+ "oracle_depth_3cm_reference": 0.469,
+ "far30": {
+  "s2_1 dense (as delivered)": {
+   "3 cm hit (%)": "16.0 \u00b1 1.0",
+   "1 cm / 2 cm hit (%)": "0.7 / 5.7",
+   "contact error median (cm)": "4.9 \u00b1 0.3",
+   "contact depth error at the contact cell, median (cm)": "5.0 \u00b1 0.2",
+   "named target ranked first (%)": "62.7 \u00b1 0.8",
+   "closing line median (deg)": "25.9 \u00b1 0.5",
+   "approach median (deg)": "21.3 \u00b1 0.3",
+   "frames": "541"
+  },
+  "s2_1 dense, sensor depth": {
+   "3 cm hit (%)": "16.0 \u00b1 1.0",
+   "1 cm / 2 cm hit (%)": "0.7 / 5.7",
+   "contact error median (cm)": "4.9 \u00b1 0.3",
+   "contact depth error at the contact cell, median (cm)": "5.0 \u00b1 0.2",
+   "named target ranked first (%)": "62.7 \u00b1 0.8",
+   "closing line median (deg)": "25.9 \u00b1 0.5",
+   "approach median (deg)": "21.3 \u00b1 0.3",
+   "frames": "541"
+  },
+  "S3-2 residual dense": {
+   "3 cm hit (%)": "17.3 \u00b1 1.1",
+   "1 cm / 2 cm hit (%)": "1.0 / 7.3",
+   "contact error median (cm)": "4.5 \u00b1 0.1",
+   "contact depth error at the contact cell, median (cm)": "4.9 \u00b1 0.2",
+   "named target ranked first (%)": "64.5 \u00b1 1.0",
+   "closing line median (deg)": "26.8 \u00b1 1.2",
+   "approach median (deg)": "21.2 \u00b1 0.3",
+   "frames": "541"
+  }
+ },
+ "far15": {
+  "s2_1 dense (as delivered)": {
+   "3 cm hit (%)": "9.2 \u00b1 1.6",
+   "1 cm / 2 cm hit (%)": "0.4 / 3.7",
+   "contact error median (cm)": "5.6 \u00b1 0.1",
+   "contact depth error at the contact cell, median (cm)": "6.2 \u00b1 0.2",
+   "named target ranked first (%)": "51.1 \u00b1 3.3",
+   "closing line median (deg)": "26.9 \u00b1 0.0",
+   "approach median (deg)": "20.2 \u00b1 0.4",
+   "frames": "541"
+  },
+  "s2_1 dense, sensor depth": {
+   "3 cm hit (%)": "9.2 \u00b1 1.6",
+   "1 cm / 2 cm hit (%)": "0.4 / 3.7",
+   "contact error median (cm)": "5.6 \u00b1 0.1",
+   "contact depth error at the contact cell, median (cm)": "6.2 \u00b1 0.2",
+   "named target ranked first (%)": "51.1 \u00b1 3.3",
+   "closing line median (deg)": "26.9 \u00b1 0.0",
+   "approach median (deg)": "20.2 \u00b1 0.4",
+   "frames": "541"
+  },
+  "S3-2 residual dense": {
+   "3 cm hit (%)": "13.6 \u00b1 1.1",
+   "1 cm / 2 cm hit (%)": "1.1 / 5.5",
+   "contact error median (cm)": "4.9 \u00b1 0.1",
+   "contact depth error at the contact cell, median (cm)": "6.6 \u00b1 0.1",
+   "named target ranked first (%)": "50.1 \u00b1 0.7",
+   "closing line median (deg)": "27.1 \u00b1 0.3",
+   "approach median (deg)": "20.5 \u00b1 0.1",
+   "frames": "541"
+  }
+ },
+ "lead30": {
+  "s2_1 dense (as delivered)": {
+   "3 cm hit (%)": "8.2 \u00b1 0.5",
+   "1 cm / 2 cm hit (%)": "0.6 / 3.4",
+   "contact error median (cm)": "5.8 \u00b1 0.3",
+   "contact depth error at the contact cell, median (cm)": "6.7 \u00b1 0.2",
+   "named target ranked first (%)": "46.5 \u00b1 2.0",
+   "closing line median (deg)": "28.2 \u00b1 0.7",
+   "approach median (deg)": "20.9 \u00b1 0.8",
+   "frames": "541"
+  },
+  "s2_1 dense, sensor depth": {
+   "3 cm hit (%)": "8.2 \u00b1 0.5",
+   "1 cm / 2 cm hit (%)": "0.6 / 3.4",
+   "contact error median (cm)": "5.8 \u00b1 0.3",
+   "contact depth error at the contact cell, median (cm)": "6.7 \u00b1 0.2",
+   "named target ranked first (%)": "46.5 \u00b1 2.0",
+   "closing line median (deg)": "28.2 \u00b1 0.7",
+   "approach median (deg)": "20.9 \u00b1 0.8",
+   "frames": "541"
+  },
+  "S3-2 residual dense": {
+   "3 cm hit (%)": "11.0 \u00b1 0.4",
+   "1 cm / 2 cm hit (%)": "0.7 / 3.8",
+   "contact error median (cm)": "5.1 \u00b1 0.1",
+   "contact depth error at the contact cell, median (cm)": "7.3 \u00b1 0.2",
+   "named target ranked first (%)": "45.5 \u00b1 1.3",
+   "closing line median (deg)": "27.6 \u00b1 0.3",
+   "approach median (deg)": "20.6 \u00b1 0.2",
+   "frames": "541"
+  }
+ },
+ "calibration": {
+  "seeds": [
+   {
+    "seed": 0,
+    "temperature": 1.0831742756158942,
+    "n_val": 690,
+    "n_test": 3797,
+    "ece_before": 0.26004672800133793,
+    "ece_after": 0.26353634953387267,
+    "mean_conf": 0.4299176787519306,
+    "hit_rate": 0.16987095075059258,
+    "rank_corr": 0.2100814207830234
+   },
+   {
+    "seed": 1,
+    "temperature": 0.8397414168887818,
+    "n_val": 687,
+    "n_test": 3828,
+    "ece_before": 0.2659513305896844,
+    "ece_after": 0.2588109268541015,
+    "mean_conf": 0.4196576487140283,
+    "hit_rate": 0.1538662486938349,
+    "rank_corr": 0.20974263034157095
+   },
+   {
+    "seed": 2,
+    "temperature": 0.8397414168887818,
+    "n_val": 683,
+    "n_test": 3805,
+    "ece_before": 0.2482978668249486,
+    "ece_after": 0.23708121960970144,
+    "mean_conf": 0.4062479325279709,
+    "hit_rate": 0.15795006570302234,
+    "rank_corr": 0.23238516534626455
+   }
+  ],
+  "reliability_before": [
+   {
+    "bin": 0,
+    "n": 451,
+    "mean_conf": 0.06554650586840743,
+    "hit_rate": 0.06208425720620843
+   },
+   {
+    "bin": 1,
+    "n": 1146,
+    "mean_conf": 0.15596581920696626,
+    "hit_rate": 0.07766143106457242
+   },
+   {
+    "bin": 2,
+    "n": 1711,
+    "mean_conf": 0.25212612329033013,
+    "hit_rate": 0.10637054354178843
+   },
+   {
+    "bin": 3,
+    "n": 1986,
+    "mean_conf": 0.3506203732064623,
+    "hit_rate": 0.10976837865055387
+   },
+   {
+    "bin": 4,
+    "n": 2049,
+    "mean_conf": 0.4502736319402925,
+    "hit_rate": 0.12445095168374817
+   },
+   {
+    "bin": 5,
+    "n": 1943,
+    "mean_conf": 0.5495830653977698,
+    "hit_rate": 0.1847658260422028
+   },
+   {
+    "bin": 6,
+    "n": 1417,
+    "mean_conf": 0.6460986236263803,
+    "hit_rate": 0.28722653493295697
+   },
+   {
+    "bin": 7,
+    "n": 671,
+    "mean_conf": 0.7399676599357706,
+    "hit_rate": 0.4202682563338301
+   },
+   {
+    "bin": 8,
+    "n": 56,
+    "mean_conf": 0.8234198261192341,
+    "hit_rate": 0.26785714285714285
+   }
+  ],
+  "reliability_after": [
+   {
+    "bin": 0,
+    "n": 633,
+    "mean_conf": 0.06143440204190373,
+    "hit_rate": 0.0631911532385466
+   },
+   {
+    "bin": 1,
+    "n": 1269,
+    "mean_conf": 0.15264811303060727,
+    "hit_rate": 0.08589440504334121
+   },
+   {
+    "bin": 2,
+    "n": 1688,
+    "mean_conf": 0.24993955912659593,
+    "hit_rate": 0.10900473933649289
+   },
+   {
+    "bin": 3,
+    "n": 1863,
+    "mean_conf": 0.34986259520565166,
+    "hit_rate": 0.10789049919484701
+   },
+   {
+    "bin": 4,
+    "n": 1890,
+    "mean_conf": 0.44976116444269465,
+    "hit_rate": 0.1259259259259259
+   },
+   {
+    "bin": 5,
+    "n": 1807,
+    "mean_conf": 0.5498542177916108,
+    "hit_rate": 0.1809629219701162
+   },
+   {
+    "bin": 6,
+    "n": 1389,
+    "mean_conf": 0.6468759974536635,
+    "hit_rate": 0.2735781137508999
+   },
+   {
+    "bin": 7,
+    "n": 762,
+    "mean_conf": 0.741154238646414,
+    "hit_rate": 0.41338582677165353
+   },
+   {
+    "bin": 8,
+    "n": 127,
+    "mean_conf": 0.8265044099529344,
+    "hit_rate": 0.30708661417322836
+   },
+   {
+    "bin": 9,
+    "n": 2,
+    "mean_conf": 0.9103030638560042,
+    "hit_rate": 1.0
+   }
+  ],
+  "s2_1_dense_ece_pooled": 0.2686069525459946
+ }
+}

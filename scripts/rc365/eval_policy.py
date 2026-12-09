@@ -85,6 +85,8 @@ def client_command(cfg: dict, job: tuple, port: int, out: Path) -> list[str]:
     if cfg.get("plan"):
         args |= {"plan-mode": cfg["plan"]["mode"], "plan-given": given, "plan-stats": W / cfg["plan"]["stats"],
                  "plan-shift": cfg["plan"].get("shift_m", 0.10)}
+        if cfg["plan"].get("source"):  # AFFO-60: the plan from a learned map
+            args |= {"plan-source": cfg["plan"]["source"], "plan-preds": W / cfg["plan"]["preds"]}
     if cfg.get("record_states"):
         args["record-states"] = cfg["record_states"]
     if cfg.get("probes"):

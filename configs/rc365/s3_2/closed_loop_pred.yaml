@@ -1,0 +1,13 @@
+# AFFO-60 (S3-2): AFFO-20's plan_eval_A (8 tasks, the first 10 of the 20 episode seeds) with the plan made from a learned map.
+# Only the "true plan" condition runs: the plan is the map's, not the oracle's; `plan.given` stays "true" and means "no
+# 10 cm shift". Paths are relative to $W. The same seeds as AFFO-55's `s2_2_F_4000_plan_A`, so the 80 episodes pair.
+base: ../plan_eval_A.yaml
+episodes: 10
+plan:
+  mode: F
+  given: ["true"]
+  stats: runs/rc365_plan/plan_stats_v2.json
+  shift_m: 0.10
+  source: predicted                                         # the map's contact, approach and closing; the oracle's kind, motion, turn
+  preds: runs/affordance_module/s3_2_end_to_end_v1/plans   # one JSON per episode, made by scripts/affordance/s3_2_predict_plans.py
+record_states: 3
