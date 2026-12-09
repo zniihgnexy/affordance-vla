@@ -49,6 +49,12 @@ def _carried(ax, ev: dict, view: tuple, title: str) -> None:
     ax.set_ylabel("y left (m)", fontsize=6)
 
 
+def _mug(n: dict) -> str:
+    """The mug instance of a scene (", mug_18"), empty for a drawer scene."""
+    key = n.get("scene", {}).get("objects", {}).get("obj")
+    return f", {key.split('/')[-1]}" if key else ""
+
+
 def _banner(ax, text: str) -> None:
     ax.set_axis_off()
     ax.add_patch(plt.Rectangle((0, 0), 1, 1, transform=ax.transAxes, fc="#ececec", ec=MUTE, lw=0.8))
@@ -61,7 +67,8 @@ def numbers_lines(scenes: list[dict]) -> list[str]:
     for k, sc in enumerate(scenes):
         n = sc["numbers"]
         text = (
-            f"scene {k} seed {n['seed']}: contact->surface {n['contact_to_surface_cm']:.2f} cm | on the handle: "
+            f"scene {k} seed {n['seed']}{_mug(n)}: contact->surface {n['contact_to_surface_cm']:.2f} cm | "
+            f"on the handle: "
             f"{'yes' if n['on_part'] else 'NO'} | closing line vs handle long axis "
             f"{n['closing_vs_handle_axis_deg']:.0f} deg"
         )
@@ -104,7 +111,7 @@ def scene_page(out: Path, name: str, head: list[str], model_field, scenes: list[
         draw.show_image(a, sc["frame"]["rgb"][0])
         e = sc["event"]
         draw.draw_candidate(a, vm.camera, e["body_point_base"], e["closing"], e["approach"], pages.MODEL)
-        a.set_title(f"scene {j}: seed {sc['numbers']['seed']}, {sc['numbers']['instance']}", fontsize=7.5, loc="left")
+        a.set_title(f"scene {j}: seed {sc['numbers']['seed']}{_mug(sc['numbers'])}", fontsize=7.5, loc="left")
     lines = numbers_lines(scenes) + [f"{k}: {v}" for k, v in extra.items()]
     fig.text(0.04, 0.13, "\n".join(lines), va="top", fontsize=8.6, family="monospace", color=INK)
     pages.header(fig, [f"Instance page (no demonstration): {name}", *head])

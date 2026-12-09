@@ -215,11 +215,11 @@ def generation_table_figure(summary: dict, out: Path) -> Path:
     for task, s in summary.items():
         for name, d in s["by_variant"].items():
             add(task, name, d)
-        add(task, "ALL (b) another grasp, same instance", s)
+        add(task, "ALL (b)", s)
         for name, d in s.get("swap", {}).get("by_variant", {}).items():
-            add(task, name.replace("=+0", "") + " (a) another instance", d)
+            add(task, name.replace("=+0", "") + " (a)", d)
         if "swap" in s:
-            add(task, "ALL (a) another instance, same category", s["swap"])
+            add(task, "ALL (a)", s["swap"])
             add(task, "ALL (a)+(b)", s["all"])
     fig, ax = plt.subplots(figsize=(9, 0.32 * len(rows) + 1.2))
     ax.axis("off")
@@ -239,7 +239,7 @@ def generation_table_figure(summary: dict, out: Path) -> Path:
         elif rows[i - 1][1].startswith("ALL"):
             cell.set_text_props(fontweight="bold")
     ax.set_title(
-        "Generation success per platform and variant (kept = environment success and exact replay)",
+        "Generation success: (b) another grasp, same instance; (a) another instance, same category",
         fontsize=9,
         loc="left",
         color=INK,
