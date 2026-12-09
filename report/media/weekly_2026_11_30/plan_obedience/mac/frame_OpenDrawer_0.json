@@ -1,0 +1,11 @@
+{
+ "rollout": "OpenDrawer_A_true_000",
+ "queries_with_plan": 18,
+ "contact_error_m_max": 2.215432301671905e-05,
+ "origin_offset_m": 0.7000000333248593,
+ "part": "stack_09_island_group_1_3_door_handle_main",
+ "part_found": true,
+ "contact_to_part_m": 0.015144733905260884,
+ "part_moved_m": 0.3189418647909295,
+ "motion_cosine": 0.9999999999997587
+}

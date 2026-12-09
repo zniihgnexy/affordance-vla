@@ -1,0 +1,10 @@
+{
+ "rollout": "TurnOffStove_A_true_000",
+ "queries_with_plan": 42,
+ "contact_error_m_max": 6.609314136114782e-06,
+ "origin_offset_m": 0.7000000221332303,
+ "part": "stovetop_left_group_1_knob_rear_left",
+ "part_found": true,
+ "contact_to_part_m": 0.2620446925838011,
+ "part_moved_m": 0.0112328457882263
+}

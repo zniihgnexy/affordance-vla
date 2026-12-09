@@ -65,6 +65,9 @@ replaces older content. Briefings for meetings sit beside them, named after the 
 - [Proposal briefing, 3 Dec](report/2026-12-03_proposal_briefing.ipynb) — in English, for the project meeting: the problem, the interaction
   representation for action, where it comes from, the model, training the actions to use it, how generalisation is tested,
   the evidence so far and the next steps; videos embedded. Built by `scripts/report/build_briefing_2026_12_03.py`.
+- [Weekly review, 30 Nov-6 Dec](report/2026-11-30_weekly_review.ipynb) — the week on the Pipeline v4 figure, the 3 Dec change of direction, does the action obey the plan (kitchen),
+  the 3D interaction sphere on parts and objects, closed-loop simulator tests, RoboCasa365 on the Mac, every Mac command of the week with its result, decisions
+  and timeline; images and clips linked by path. Built by `scripts/report/build_weekly_2026_11_30.py`; the briefing of 3 Dec sits above.
 - [Weekly review, 23-29 Nov](report/2026-11-23_weekly_review.ipynb) — RoboCasa365 set-up, interaction labels in the kitchens, the base policy and its
   checks, decisions 7A-13A and the research proposal.
 - [Weekly review, 16-22 Nov](report/2026-11-16_weekly_review.ipynb) — real demos first, the VLA model and data we build on and how the affordance map reaches the actions, how the pipeline changed this week, the Pipeline v3 figures with a block-by-block explanation, the new labels of 16 Nov, E0, the 3D canonical interaction maps (L), the LIBERO-10 baseline and the three-stage plan (executed notebook).

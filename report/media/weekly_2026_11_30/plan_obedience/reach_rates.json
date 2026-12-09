@@ -1,0 +1,130 @@
+{
+ "R0": {
+  "true plan: at the true contact": {
+   "3": [
+    88,
+    141
+   ],
+   "5": [
+    119,
+    141
+   ]
+  },
+  "moved plan: at the moved contact": {
+   "3": [
+    0,
+    0
+   ],
+   "5": [
+    0,
+    0
+   ]
+  },
+  "moved plan: at the true contact": {
+   "3": [
+    0,
+    0
+   ],
+   "5": [
+    0,
+    0
+   ]
+  }
+ },
+ "R1": {
+  "true plan: at the true contact": {
+   "3": [
+    92,
+    144
+   ],
+   "5": [
+    122,
+    144
+   ]
+  },
+  "moved plan: at the moved contact": {
+   "3": [
+    0,
+    140
+   ],
+   "5": [
+    1,
+    140
+   ]
+  },
+  "moved plan: at the true contact": {
+   "3": [
+    85,
+    140
+   ],
+   "5": [
+    116,
+    140
+   ]
+  }
+ },
+ "R2": {
+  "true plan: at the true contact": {
+   "3": [
+    105,
+    132
+   ],
+   "5": [
+    122,
+    132
+   ]
+  },
+  "moved plan: at the moved contact": {
+   "3": [
+    5,
+    110
+   ],
+   "5": [
+    22,
+    110
+   ]
+  },
+  "moved plan: at the true contact": {
+   "3": [
+    13,
+    110
+   ],
+   "5": [
+    40,
+    110
+   ]
+  }
+ },
+ "R3": {
+  "true plan: at the true contact": {
+   "3": [
+    87,
+    139
+   ],
+   "5": [
+    122,
+    139
+   ]
+  },
+  "moved plan: at the moved contact": {
+   "3": [
+    1,
+    114
+   ],
+   "5": [
+    5,
+    114
+   ]
+  },
+  "moved plan: at the true contact": {
+   "3": [
+    37,
+    114
+   ],
+   "5": [
+    75,
+    114
+   ]
+  }
+ }
+}

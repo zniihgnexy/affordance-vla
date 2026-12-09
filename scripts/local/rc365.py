@@ -8,6 +8,7 @@ what is downloaded, make stills, and check this Mac against what was recorded. S
     bash scripts/local/rc365.sh list    <evaluation run>                       # the recorded policy rollouts
     bash scripts/local/rc365.sh rollout <evaluation run> --task OpenDrawer --episode 0 [--given moved]   # MuJoCo window
     bash scripts/local/rc365.sh rollout <evaluation run> --task OpenDrawer --episode 0 --out clip.mp4    # no window
+    bash scripts/local/rc365.sh check-frame <run> --task OpenDrawer --episode 0   # base frame of the recorded plans
     bash scripts/local/rc365.sh record-fake --task OpenDrawer --episode 0 --out runs/rc365_rollout_fake  # test data
 Defaults come from configs/sim/rc365_local.yaml (--config picks another file, --set key=value overrides an entry).
 Labels are simulator truth (ORACLE), computed here by the same code as the server extraction, not model predictions.
@@ -39,7 +40,7 @@ HOME = Path(os.environ.get("RC365_MAIN", REPO))
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["list-demos", "demo", "shot", "check-labels", "check-render", "list", "rollout",
-                                        "record-fake"])
+                                        "check-frame", "record-fake"])
     ap.add_argument("path", nargs="?", type=Path, help="list / rollout: an evaluation run (or a folder of runs)")
     ap.add_argument("--given", help="rollout: true or moved, when both were recorded; record-fake: which plan to write")
     ap.add_argument("--condition", help="rollout: A or B, when both were recorded")
@@ -197,6 +198,23 @@ def cmd_rollout(config: dict, args) -> None:
     print("\n".join(ro.summary_lines(rollout)))
 
 
+def cmd_check_frame(config: dict, args) -> None:
+    from affordance_vla.sim import rc365_rollout as ro
+    from affordance_vla.sim import rc365_rollout_check as check
+    from affordance_vla.sim import rc365_rollout_render as render
+
+    if not (args.path and args.task and args.episode is not None):
+        raise SystemExit("check-frame needs <evaluation run> --task T --episode k (see `list`)")
+    rollout = ro.select(ro.find_rollouts(args.path), args.task, args.episode, args.given or "true", args.condition)
+    splits = (config["split"], "target" if config["split"] == "pretrain" else "pretrain")
+    env = render.open_env(demo.resolve_root(config), args.task, splits, offscreen=False)
+    report = check.check_frame(env, rollout, ro.load_states(rollout))
+    print(json.dumps(report))
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(report, indent=1))
+
+
 def cmd_record_fake(config: dict, args) -> None:
     from affordance_vla.sim import rc365_rollout_fake as fake
 
@@ -218,7 +236,7 @@ def main() -> None:
     config = load_config(args.config, args.set)
     {"list-demos": cmd_list, "demo": cmd_demo, "shot": cmd_shot, "check-labels": cmd_check_labels,
      "check-render": cmd_check_render, "list": cmd_list_rollouts, "rollout": cmd_rollout,
-     "record-fake": cmd_record_fake}[args.command](config, args)
+     "check-frame": cmd_check_frame, "record-fake": cmd_record_fake}[args.command](config, args)
 
 
 if __name__ == "__main__":
