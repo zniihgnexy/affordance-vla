@@ -49,3 +49,23 @@ def test_episode_table_marks_drawn_rows_and_names_the_built_object() -> None:
     table = g.episode_table(r, {("S", 1): "first 4"})
     assert table[0]["drawn"] is False and table[1]["drawn"] and table[1]["outcome"] == "fail"
     assert "mug_8" in table[1]["what"] and "0.80" in table[1]["what"]
+
+
+def test_after_contact_is_one_second_later_and_never_past_the_end() -> None:
+    eef = np.zeros((101, 3))
+    eef[:60, 0] = np.linspace(1, 0, 60)
+    part = np.zeros((101, 7))
+    contact = g.key_steps(eef, part)["contact"]
+    assert g.key_steps(eef, part)["after contact"] == contact + g.AFTER_CONTACT_STEPS
+    assert g.key_steps(eef[:70], part[:70])["after contact"] == 69
+
+
+def test_page_selection_is_two_first_plus_flips_up_to_four_and_a_subset_of_the_strips() -> None:
+    seen = rows("S", [1] * 12)
+    cell = rows("C", [1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0])      # flips at 1 4 5 6 8 ...
+    pages = g.select_pages(seen + cell, {"P": ["S", "C"]})
+    assert {i for (c, i) in pages if c == "C"} == {0, 1, 4, 5}
+    assert {i for (c, i) in pages if c == "S"} == {0, 1}
+    assert pages[("C", 1)] == "first 2" and pages[("C", 4)] == "seen solved, this failed"
+    strips = g.select_episodes(seen + cell, {"P": ["S", "C"]})
+    assert set(pages) <= set(strips)

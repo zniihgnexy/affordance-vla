@@ -82,6 +82,20 @@ class Episode:
         """Closest approach of the gripper centre to the part over the episode, in cm."""
         return float(np.linalg.norm(self.track["eef"] - self.track["part"][:, :3], axis=1).min() * 100)
 
+    def distance_cm(self) -> np.ndarray:
+        """Gripper centre to part (cm) per environment step (the part position stands for the true contact point)."""
+        return np.linalg.norm(self.track["eef"] - self.track["part"][:, :3], axis=1) * 100
+
+    def chunk_overlay(self, camera: str, query: int) -> dict[str, Any]:
+        """The frame of policy query `query`, the executed path so far, the part and that query's action path."""
+        step = int(self.chunks["step"][query])
+        frame = frame_index(self.track["frame_step"], step)
+        matrix = self.track[f"cam_{camera}"][frame]
+        eef = self.track["eef"]
+        path = chunk_path(eef[step], base_yaw(self.track["base_rot"][step]), self.chunks["actions"][query])
+        return {"image": self.frames(camera)[frame], "step": step, "past": project(matrix, eef[: step + 1]),
+                "part": project(matrix, self.track["part"][step: step + 1, :3])[0], "chunk": project(matrix, path)}
+
     def overlay(self, camera: str, step: int) -> dict[str, Any]:
         """Everything drawn on the frame of `step`: the image, the path so far / to come, the part, the chunk."""
         frame = frame_index(self.track["frame_step"], step)
@@ -119,15 +133,20 @@ def draw_overlay(ax, over: dict[str, Any]) -> None:
     ax.set_yticks([])
 
 
-def label_of(episode: Episode, failure: str | None) -> str:
-    """Short text naming what the episode is: cell, index, instance or scale or handle, outcome and failure type."""
+def what_of(episode: Episode) -> str:
+    """The instance, or handle model, with the scale if it was changed (the part the cell varies)."""
     built = episode.info.get("built", {})
     what = built.get("handle") or built.get("instance") or built.get("objects", {}).get("obj", "")
-    scale = built.get("object_scale")
+    scale = built.get("object_scale") or built.get("handle_scale")
     if isinstance(scale, list) and len({round(x, 6) for x in scale}) > 1:
         what += " scale " + "x".join(f"{x:g}" for x in scale)
+    return what
+
+
+def label_of(episode: Episode, failure: str | None) -> str:
+    """Short text naming what the episode is: cell, index, outcome and failure type, then instance / handle / scale."""
     outcome = "SUCCESS" if episode.info["success"] else f"FAIL ({failure})" if failure else "FAIL"
-    return f"{episode.info['cell']} #{episode.info['index']:02d}  {outcome}\n{what}"
+    return f"{episode.info['cell']} #{episode.info['index']:02d}  {outcome}\n{what_of(episode)}"
 
 
 def pair_figure(rows: list[tuple[Episode, str | None]], camera: str = "left", title: str = ""):

@@ -7,7 +7,12 @@ The rule is fixed here, before any result is looked at (it is repeated in the no
   3. every drawn episode of a non-seen cell is drawn next to the seen cell's episode of the same seed.
 Key moments of an episode (from the recorded track, no result needed): approach (first step the gripper is within
 APPROACH_M of the part, else a third of the way in), contact (closest approach of gripper and part), after contact
-(halfway between contact and the end), end.
+(AFTER_CONTACT_STEPS = 1 s later, at most the end), end.
+
+Full pages (panels A, F, G and a video, the review standard v1 of AFFO-49): at most PAGES_MAX per cell, chosen by
+`select_pages`: the first PAGES_FIRST episodes of the cell in seed order, then the episodes the seen cell solved and
+this cell failed (lowest index first) until PAGES_MAX. They are a subset of `select_episodes`. Every episode also
+gets a row on the all-episode thumbnail pages.
 """
 from __future__ import annotations
 
@@ -18,6 +23,9 @@ import numpy as np
 FIRST_PER_CELL = 4
 MAX_FLIPS = 8
 APPROACH_M = 0.25
+AFTER_CONTACT_STEPS = 20  # 1 s of simulated time (20 Hz control)
+PAGES_FIRST = 2
+PAGES_MAX = 4
 MOMENTS = ("approach", "contact", "after contact", "end")
 
 
@@ -43,6 +51,25 @@ def select_episodes(rows: list[dict], labels_by_platform: dict[str, list[str]]) 
     return chosen
 
 
+def select_pages(rows: list[dict], labels_by_platform: dict[str, list[str]]) -> dict[tuple[str, int], str]:
+    """{(cell, index): why} of the full pages: first PAGES_FIRST, then seen-solved-this-failed, PAGES_MAX per cell."""
+    result = {(r["condition"], r["index"]): bool(r["success"]) for r in rows}
+    chosen: dict[tuple[str, int], str] = {}
+    for labels in labels_by_platform.values():
+        seen = labels[0]
+        for label in labels:
+            indices = sorted(i for (c, i) in result if c == label)
+            picked = {i: f"first {PAGES_FIRST}" for i in indices[:PAGES_FIRST]}
+            if label != seen:
+                flips = [i for i in indices if result.get((seen, i)) and result[(label, i)] is False]
+                for i in flips:
+                    if len(picked) >= PAGES_MAX:
+                        break
+                    picked.setdefault(i, "seen solved, this failed")
+            chosen.update({(label, i): why for i, why in picked.items()})
+    return chosen
+
+
 def key_steps(eef: np.ndarray, part: np.ndarray) -> dict[str, int]:
     """Environment steps of the four moments (see the module docstring); `eef` (T,3) and `part` (T,>=3), world frame."""
     distance = np.linalg.norm(np.asarray(eef) - np.asarray(part)[:, :3], axis=1)
@@ -51,8 +78,8 @@ def key_steps(eef: np.ndarray, part: np.ndarray) -> dict[str, int]:
     approach = int(near[0]) if len(near) else last // 3
     contact = int(np.argmin(distance))
     approach = min(approach, contact)
-    after = (contact + last) // 2
-    return {"approach": approach, "contact": contact, "after contact": max(after, contact), "end": last}
+    return {"approach": approach, "contact": contact, "after contact": min(contact + AFTER_CONTACT_STEPS, last),
+            "end": last}
 
 
 def episode_table(rows: list[dict], chosen: dict[tuple[str, int], str]) -> list[dict[str, Any]]:

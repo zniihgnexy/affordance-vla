@@ -5,16 +5,22 @@ points to, applies the selection rule of `s4_0_gallery` and writes JPEGs into `m
   pairs/<cell>_<index>.jpg   seen episode (top) and the new cell's episode (bottom), the same seed, four moments
   overview.jpg               one tile per drawn episode (the contact moment), grouped by cell, border = outcome
 and returns the table of every recorded episode (drawn or not) and the list of written pairs.
+`render_pages` writes the standard's full pages (pages/<cell>_<index>.jpg and .mp4), `render_thumbs` the all-episode
+thumbnail pages (thumbs/<cell>.jpg), `render_summary` the base summary page (summary.jpg).
 """
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from affordance_vla.analysis.rc365_failures import classify_failure
 from affordance_vla.analysis.s4_0_draw import Episode, draw_overlay, pair_figure
-from affordance_vla.analysis.s4_0_gallery import episode_table, select_episodes
+from affordance_vla.analysis.s4_0_gallery import episode_table, select_episodes, select_pages
+from affordance_vla.analysis.s4_0_overview_pages import attributions, summary_page, thumb_page
+from affordance_vla.analysis.s4_0_pages import episode_page
+from affordance_vla.analysis.s4_0_video import episode_video
 
 JPEG_DPI = 80
 
@@ -89,6 +95,55 @@ def render_overview(eval_dir: Path, rows: list[dict], chosen: dict[tuple[str, in
     fig.savefig(path, dpi=JPEG_DPI * 1.25, pil_kwargs={"quality": 82})
     plt.close(fig)
     return path.name
+
+
+def render_pages(eval_dir: Path, rows: list[dict], labels_by_platform: dict[str, list[str]], media_dir: Path,
+                 ckpt: str, commit: str) -> list[dict[str, Any]]:
+    """Full page (A, F, G, header; B-E say no data) and video of every episode `select_pages` picks."""
+    import matplotlib.pyplot as plt
+
+    by_key = {(r["condition"], r["index"]): r for r in rows}
+    out_dir = Path(media_dir) / "pages"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for (cell, index), why in sorted(select_pages(rows, labels_by_platform).items()):
+        row = by_key[(cell, index)]
+        episode = _episode(eval_dir, row)
+        fig = episode_page(episode, row, ckpt, commit)
+        fig.savefig(out_dir / f"{cell}_{index:02d}.jpg", dpi=75, pil_kwargs={"quality": 82})
+        plt.close(fig)
+        episode_video(episode, failure_of(row), out_dir / f"{cell}_{index:02d}.mp4")
+        written.append({"cell": cell, "index": index, "why": why, "page": f"pages/{cell}_{index:02d}.jpg",
+                        "video": f"pages/{cell}_{index:02d}.mp4", "success": bool(row["success"])})
+    return written
+
+
+def render_thumbs(eval_dir: Path, rows: list[dict], chosen: dict[tuple[str, int], str], media_dir: Path) -> list[str]:
+    """One thumbnail page per cell with a row for every recorded episode."""
+    import matplotlib.pyplot as plt
+
+    out_dir = Path(media_dir) / "thumbs"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    files = []
+    for cell in sorted({r["condition"] for r in rows}):
+        fig = thumb_page(cell, rows, eval_dir, chosen)
+        fig.savefig(out_dir / f"{cell}.jpg", dpi=60, pil_kwargs={"quality": 78})
+        plt.close(fig)
+        files.append(f"thumbs/{cell}.jpg")
+    return files
+
+
+def render_summary(eval_dir: Path, rows: list[dict], summary: dict[str, Any], media_dir: Path) -> dict[str, Any]:
+    """The base summary page; returns {"file", "attribution": {cell: {class: n}}}."""
+    import matplotlib.pyplot as plt
+
+    by_cell = attributions(eval_dir, rows)
+    fig = summary_page(summary, by_cell)
+    path = Path(media_dir) / "summary.jpg"
+    fig.savefig(path, dpi=100, pil_kwargs={"quality": 85})
+    plt.close(fig)
+    return {"file": path.name,
+            "attribution": {c: dict(Counter(a["class"] for a in v.values())) for c, v in by_cell.items()}}
 
 
 def render_all(eval_dir: Path, media_dir: Path, labels_by_platform: dict[str, list[str]]) -> dict[str, Any]:
