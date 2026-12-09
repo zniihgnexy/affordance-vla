@@ -60,7 +60,7 @@ def timeline_cells(md) -> None:
 | Thu 3 Dec | Change of direction; proposal briefing for the project meeting |
 | Sun 6 Dec | The two acceptances re-armed; this review (AFFO-41) |
 
-**Next week.** No new experiment is issued yet (decision of 3 Dec). Open: the acceptance of AFFO-20 and AFFO-36 (their sections lose the "under review" mark
-when VLA Lead has accepted them); the next step follows the project lead's choice on the revised plan. Not delivered and without a result in this review: AFFO-35
+**Next week.** No new experiment is issued yet (decision of 3 Dec). Open: the acceptance of AFFO-20 (its section loses the "under review" mark
+when VLA Lead has accepted it; AFFO-36 was accepted on 9 Dec); the next step follows the project lead's choice on the revised plan. Not delivered and without a result in this review: AFFO-35
 (real-policy rollouts on the Mac), the RoboCasa365 part of AFFO-34, AFFO-33 second part, the second seed of 14A.
 """)

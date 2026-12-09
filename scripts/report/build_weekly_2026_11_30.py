@@ -7,7 +7,7 @@ Images and clips are linked by path (weekly_2026_11_30_media.py), so the execute
 tracked files of report/media/ and the results of the Mac commands (scripts/report/run_mac_commands_2026_11_30.py); nothing
 runs on a GPU or on the server, and the notebook computes no new numbers. In English.
 Sections: 0 and 1 summary.py, 2 plan_obedience.py (AFFO-20, under review) + plan_obedience_mac.py, 3 interaction_sphere.py (AFFO-32),
-4 objects_family.py (AFFO-36, under review), 5 closed_loop.py (AFFO-34), 6 mac_sim.py (AFFO-24, 25), 7-9 decisions.py, 8 run_on_mac.py.
+4 objects_family.py (AFFO-36, accepted 9 Dec), 5 closed_loop.py (AFFO-34), 6 mac_sim.py (AFFO-24, 25), 7-9 decisions.py, 8 run_on_mac.py.
 """
 
 import re
@@ -31,6 +31,8 @@ OUT = Path(sys.argv[1])
 cells = []
 md = lambda s: cells.append(nbf.v4.new_markdown_cell(s.strip("\n")))  # noqa: E731
 code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip("\n")))  # noqa: E731
+
+ACCEPTED_9_DEC = "> **Accepted on 9 Dec 2026** by VLA Lead; the numbers were checked against the task's record."
 
 UNDER_REVIEW = (
     "> **Under review:** delivered, the acceptance by VLA Lead is still open on 6 Dec 2026. The numbers are those of the task's own record "
@@ -64,7 +66,7 @@ bash -c 'source envs/local/rc365_env.sh; export W=$RC365_MAIN PYTHONPATH="$RC365
   "$RC365_PYTHON" scripts/data/rc365_interaction_overlay.py --task OpenDrawer --split pretrain --episode 0 --mode stills --out runs/rc365_demo/sphere'
 ```
 """)))
-section(4, "3D interaction sphere on objects (AFFO-36)", UNDER_REVIEW, lambda: (
+section(4, "3D interaction sphere on objects (AFFO-36)", ACCEPTED_9_DEC, lambda: (
     objects_family_cells(md, code),
     md("""
 **On the Mac:** no command yet for this section. The picture needs the list of grasp events of the 18 pick-and-place tasks
