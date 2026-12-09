@@ -1,0 +1,12 @@
+# AFFO-36 (27A), supplement: the mug grasps of CoffeeServeMug (pretrain human demonstrations). The pick-and-place
+# extraction (extract_objects.yaml) holds 4 mug grasps only and extract_v1 holds one body grasp; this task takes the
+# mug from the coffee machine, so it may add body grasps. Same rules and code as extract_v1.
+# Paths relative to the work directory $W (the NAS).
+name: extract_mug_v1
+data_root: data/robocasa365
+splits: [pretrain]
+skip_missing: true
+workers: 6
+tasks:
+  CoffeeServeMug: {kind: object, categories: [mug]}
+out: runs/rc365_labels/extract_mug_v1

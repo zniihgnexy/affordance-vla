@@ -1,0 +1,7 @@
+# AFFO-36: object action types = the object's category when it has >= min_events pretrain grasp events, else `other`
+# (scripts/data/rc365_object_groups.py). Decided from the counts of the extractions only. Paths relative to $W.
+extract: [runs/rc365_labels/extract_objects_v1, runs/rc365_labels/extract_v1]
+min_lift_m: 0.03
+rule: category
+min_events: 30
+out: runs/rc365_interaction/objects_v1/groups_category.json

@@ -10,8 +10,9 @@ from typing import Iterable
 
 
 def instance_key(mjcf_path: str) -> str:
-    """'objaverse/mug/mug_11' from an object's model.xml path (the registry key, whatever the checkout)."""
-    found = re.search(r"objects/(.+)/model\.xml$", str(mjcf_path))
+    """'objaverse/mug/mug_11' from an object's model.xml path (the registry key, whatever the checkout).
+    Some assets have `model_upright.xml` instead; the key is the same folder."""
+    found = re.search(r"objects/(.+)/model[^/]*\.xml$", str(mjcf_path))
     if not found:
         raise ValueError(f"not an object model path: {mjcf_path}")
     return found.group(1)

@@ -59,6 +59,19 @@ def split_jobs(items: list[tuple[str, str, int]], workers: int) -> list[list[tup
     return [[(s, t, eps) for (s, t), eps in b.items()] for b in buckets if b]
 
 
+def episodes_of(root: str, task: str, split: str, spec: dict, cfg: dict) -> list[int]:
+    """Episodes to replay of one (task, split); with `skip_missing: true` a split that was not downloaded gives none."""
+    try:
+        ds = rc.dataset_dir(root, task, split)
+    except FileNotFoundError:
+        if not cfg.get("skip_missing"):
+            raise
+        print(f"skipped (no bundle): {split} {task}", flush=True)
+        return []
+    limit = spec.get("limit", {}).get(split, cfg.get("max_episodes"))
+    return list_episodes(ds, spec.get("categories"), limit, spec.get("names"))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", required=True)
@@ -73,12 +86,7 @@ def main() -> None:
         (split, task, ep)
         for task, spec in cfg["tasks"].items()
         for split in cfg["splits"]
-        for ep in list_episodes(
-            rc.dataset_dir(root, task, split),
-            spec.get("categories"),
-            spec.get("limit", {}).get(split, cfg.get("max_episodes")),
-            spec.get("names"),
-        )
+        for ep in episodes_of(root, task, split, spec, cfg)
     ]
     print(f"{len(items)} episodes, {cfg['workers']} workers -> {out}", flush=True)
     jobs = split_jobs(items, min(cfg["workers"], len(items)))

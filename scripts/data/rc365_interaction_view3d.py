@@ -59,7 +59,8 @@ def main() -> None:
     args = ap.parse_args()
     cfg = load_config(REPO / args.config if not Path(args.config).is_absolute() else args.config, args.set)
     work = Path(os.environ.get("W", DEFAULT_WORK_DIR))
-    events = {e.name: e for e in list_events(work / cfg["interaction"])}
+    folders = cfg["interaction"] if isinstance(cfg["interaction"], list) else [cfg["interaction"]]
+    events = {e.name: e for e in list_events([work / f for f in folders])}
     out = REPO / cfg["out"]
     out.mkdir(parents=True, exist_ok=True)
     moments, radius = cfg["moments"], cfg["radius"]
@@ -76,7 +77,7 @@ def main() -> None:
         fontsize=9,
     )
     fig.tight_layout()
-    path = out / f"sphere_3d_r{int(round(radius * 100)):02d}.png"
+    path = out / f"{cfg.get('figure', 'sphere_3d')}_r{int(round(radius * 100)):02d}.png"
     fig.savefig(path, dpi=130)
     print(path)
 

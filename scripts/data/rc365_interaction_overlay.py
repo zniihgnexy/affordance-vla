@@ -34,10 +34,8 @@ GREEN, BLUE, MAGENTA, RED, WHITE = (40, 170, 60), (235, 190, 110), (200, 40, 170
 RENDER, CROP = 768, 300  # rendered size and the crop around the gripper, pixels
 
 
-def find_event(work: Path, task: str, split: str, episode: int, index: int) -> dict:
-    results = [
-        r for r in ev.load_results(work / "runs/rc365_labels/extract_v1") if (r["task"], r["split"]) == (task, split)
-    ]
+def find_event(work: Path, task: str, split: str, episode: int, index: int, extract: str) -> dict:
+    results = [r for r in ev.load_results(work / extract) if (r["task"], r["split"]) == (task, split)]
     chosen = [e for e in io.select_events([r for r in results if r["episode"] == episode]) if e]
     if index >= len(chosen):
         raise SystemExit(f"{task} {split} episode {episode} has {len(chosen)} events, not {index + 1}")
@@ -88,11 +86,12 @@ def main() -> None:
     ap.add_argument("--event", type=int, default=0, help="which event of the episode (0 for the part tasks)")
     ap.add_argument("--mode", choices=("stills", "video"), default="stills")
     ap.add_argument("--radius", type=float, default=0.10)
+    ap.add_argument("--extract", default="runs/rc365_labels/extract_v1", help="the extraction the event comes from")
     ap.add_argument("--camera", default="robot0_agentview_left")
     ap.add_argument("--out", default=str(REPO / "report/media/weekly_2026_11_30/interaction_sphere/demo"))
     args = ap.parse_args()
     work = Path(os.environ.get("W", DEFAULT_WORK_DIR))
-    event = find_event(work, args.task, args.split, args.episode, args.event)
+    event = find_event(work, args.task, args.split, args.episode, args.event, args.extract)
     ds = rc.dataset_dir(work / "data/robocasa365", args.task, args.split)
     env, episode = rc.make_env(ds), rc.load_episode(ds, args.episode)
     rc.reset_to_episode(env, episode)

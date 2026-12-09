@@ -447,6 +447,25 @@ export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
 | `check_v1` | radii 5 / 10 cm; sets S1..S5 and plan-only controls; kNN / ridge / MLP | radius r10 (0.679 against 0.661, leave-one-kitchen-out); objects: 103 of 104 pretrain grasps are mug handles, not decidable; parts: geometry alone below point + direction (0.86 against 0.94 leave-one-kitchen-out), S1-S4 + plan 0.92 against 0.87 on target kitchens; closing line no gain |
 | `encoder_v1` | PointNet on S1 point set, supervised contrastive, 40 epochs, 3 seeds, variants `s1` and `s1_side` | parts: 0.91 [0.89, 0.93] on target kitchens (plan-only 0.87), closing line 16-17 deg (plan-only 11 deg) |
 | `rc365_labels/check_v1_affo32` | AFFO-15's label check, same config, rerun | `objects.json`, `parts.json` byte-identical to `check_v1`; `counts.json` only lists more tasks (17 to 72) |
+| `objects_v1` | AFFO-36 (27A): the grasps of the 18 pick-and-place tasks (`extract_objects_v1`, human demonstrations), descriptor replay, 5 moments | 2549 events, no errors; with `interaction_v1` 3157 events: pretrain library 1902, target queries 1255, shared kitchens 0, shared instances 0; mug grasps: all handle, no body (`rc365_mug_body_count.py`) |
+| `check_objects_{cat,shape}_v1` | checks 1-3 on object groups: 31 category groups (r05) / 5 shape classes (r10); `groups_*.yaml` | shape, unseen kitchens: S1 0.88 [0.86, 0.90] against plan_base 0.66, plan_target 0.73; category: 0.64 against 0.54 / 0.55; closing line: no gain (19 deg against 22 / 9 deg) |
+| `encoder_objects_{cat,shape}_v1` | A2 on the object groups, 3 seeds (tables list seed 0) | shape 0.93 [0.91, 0.94] on target; category 0.67; closing line 25-28 deg, worse than plan_base 22 deg |
+
+Object family (AFFO-36, 27A; record `docs/vla/2026-12-02_VLA_branch_第1步_物体族交互描述子.md`), same environments; `W` as above:
+
+```bash
+source envs/server/robocasa365_env.sh; export PYTHONPATH=$PWD
+"$RC365_PYTHON" scripts/data/rc365_extract.py --config configs/rc365_labels/extract_objects.yaml                    # grasp events of the 18 pick-and-place tasks
+"$RC365_PYTHON" scripts/data/rc365_interaction_extract.py --config configs/rc365_interaction/extract_objects.yaml --set workers=6   # descriptors
+PY=/data/xinyizheng/envs/starvla/bin/python; export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+for k in category shape; do
+  $PY scripts/data/rc365_object_groups.py     --config configs/rc365_interaction/groups_$k.yaml
+  $PY scripts/data/rc365_interaction_check.py   --config configs/rc365_interaction/check_objects_$k.yaml
+  $PY scripts/data/rc365_interaction_encoder.py --config configs/rc365_interaction/encoder_objects_$k.yaml
+  $PY scripts/data/rc365_interaction_charts.py  --config configs/rc365_interaction/charts_objects_$k.yaml
+done
+$PY scripts/data/rc365_object_group_chart.py --config configs/rc365_interaction/group_chart.yaml
+```
 
 ## 18. Closed-loop bar drawers: interaction record and interaction-sphere sweep (AFFO-45, first part of AFFO-43; server, CPU only)
 

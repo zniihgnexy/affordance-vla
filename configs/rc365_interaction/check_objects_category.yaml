@@ -1,0 +1,29 @@
+# AFFO-36 (27A): checks 1-3 of the interaction descriptor on the object family, action type = the object's category (groups_category.json).
+# Events: objects_v1 (pick-and-place tasks) and interaction_v1's grasps (CoffeeSetupMug and the rest of AFFO-32);
+# a grasp in both counts once. Closing line and motion are labelled in the object's frame (object_frame_labels).
+# Nothing is fitted on the target split. Paths relative to $W.
+interaction: [runs/rc365_interaction/objects_v1, runs/rc365_interaction/interaction_v1]
+extract: runs/rc365_labels/extract_v1      # the mug items (handle-aligned frame) come from here
+kinds: [object]
+object_groups: runs/rc365_interaction/objects_v1/groups_category.json
+object_frame_labels: true
+radii: [0.05, 0.10]
+cells: 10
+point_count: 256
+workers: 12
+families:
+  objects: {kind: object}
+sets:
+  s1: [s1]
+  s1_s2: [s1, s2]
+  s1_s3: [s1, s3]
+  s1_s4: [s1, s4]
+  s1_to_s4: [s1, s2, s3, s4]
+  s1_to_s5: [s1, s2, s3, s4, s5]
+  plan_base: [plan_base]
+  plan_target: [plan_target]
+  s1_to_s4_plan_base: [s1, s2, s3, s4, plan_base]
+  s5_only: [s5]
+approach_moments: [0, 1]
+methods: [knn, ridge, mlp]
+out: runs/rc365_interaction/check_objects_cat_v1

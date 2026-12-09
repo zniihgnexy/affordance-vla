@@ -60,22 +60,30 @@ def save_event(path: Path, arrays: dict, meta: dict) -> None:
     tmp.rename(path)
 
 
-def list_events(folder: Path) -> list[Event]:
-    """Every stored event of a run, in file-name order."""
-    found = []
-    for path in sorted((Path(folder) / "events").glob("*.npz")):
-        with np.load(path) as data:
-            found.append(Event(path.stem, json.loads(str(data["meta"])), path))
+def list_events(folder: Path | list[Path], kinds: list[str] | None = None) -> list[Event]:
+    """Every stored event of a run (or of several runs, one after the other), in file-name order (a name already
+    seen is skipped); `kinds` keeps the events of these kinds ('object', 'part') only."""
+    found, seen = [], set()
+    for one in folder if isinstance(folder, (list, tuple)) else [folder]:
+        for path in sorted((Path(one) / "events").glob("*.npz")):
+            if path.stem in seen:  # the same (split, task, episode, index) in two runs: the first run's file counts
+                continue
+            seen.add(path.stem)
+            with np.load(path) as data:
+                meta = json.loads(str(data["meta"]))
+            if kinds is None or meta["kind"] in kinds:
+                found.append(Event(path.stem, meta, path))
     return found
 
 
-def action_type(meta: dict, handle_grasp: bool | None = None) -> str:
+def action_type(meta: dict, handle_grasp: bool | None = None, groups: dict[str, str] | None = None) -> str:
     """The action type of an event: a part task's part ('drawer', 'door', 'knob', 'faucet'), or the grasp of a mug
-    at its handle ('mug_handle') or body ('mug_body'), or of another object ('other_object')."""
+    at its handle ('mug_handle') or body ('mug_body'), or of another object ('other_object'). With `groups`
+    ({category: group}, AFFO-36) another object's type is the group of its category."""
     if meta["kind"] == "part":
         return PART_TASKS[meta["task"]]
     if meta["category"] != "mug":
-        return "other_object"
+        return "other_object" if groups is None else groups.get(meta["category"], "other_object")
     if handle_grasp is None:
         raise ValueError("a mug grasp needs handle_grasp (see mug_handle_flags)")
     return "mug_handle" if handle_grasp else "mug_body"
