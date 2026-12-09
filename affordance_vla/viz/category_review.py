@@ -262,11 +262,8 @@ def thumbnail_sheet(out: Path, media: Path, drawn: set[str]) -> Path:
 
 
 def draw_pages(cfg: dict, work: Path, out: Path, media: Path) -> None:
-    import matplotlib.pyplot as plt
-
     from affordance_vla.viz import category_scene_pages as sp
 
-    plt.rcParams["savefig.pil_kwargs"] = {"quality": 80}  # every page is a JPEG (round 2: media size)
     media.mkdir(parents=True, exist_ok=True)
     review = out / "counterfactual/review"
     sel = json.loads((review / "selection.json").read_text())
