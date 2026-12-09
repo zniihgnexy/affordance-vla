@@ -22,11 +22,13 @@ from __future__ import annotations
 
 import re
 import zlib
+from collections import deque
 
 import numpy as np
 
-from affordance_vla.plan.rc365_plan import PlanEvent, no_plan, plan_vector, quat_to_mat
+from affordance_vla.plan.rc365_plan import APPROACH_STEPS, PlanEvent, no_plan, plan_vector, quat_to_mat
 from affordance_vla.plan.rc365_plan_events import part_motion_vectors
+from affordance_vla.plan.rc365_pose import event_pose
 from affordance_vla.sim import rc365_scan as scan
 from affordance_vla.sim.rc365_episodes import episode_objects
 from affordance_vla.training.rc365_plan_samples import shifted_contact
@@ -42,8 +44,11 @@ def inner_env(env):
 
 
 class PlanOracle:
-    def __init__(self, stats: dict, task: str, given: str = "true", shift_m: float = 0.10):
-        """`given`: which contact the plan points at ("true", or "moved" by `shift_m`); the result reports both."""
+    def __init__(self, stats: dict, task: str, given: str = "true", shift_m: float = 0.10, record_pose: bool = False):
+        """`given`: which contact the plan points at ("true", or "moved" by `shift_m`); the result reports both.
+        `record_pose` (AFFO-59, off by default): at the first event also record the gripper's approach direction and
+        closing line against the plan's (`first_event_pose` in the result)."""
+        self.record_pose, self.first_event_pose, self.history = record_pose, None, deque(maxlen=APPROACH_STEPS + 1)
         if given not in TARGET_RULES:
             raise ValueError(f"given must be one of {TARGET_RULES}, got {given!r}")
         self.stats, self.task, self.given, self.shift_m = stats[task], task, given, shift_m
@@ -56,6 +61,8 @@ class PlanOracle:
         self.rig = scan.Rig(self.env)
         self.fallback, self.category = False, None
         self.event_step = self.reach_step = self.first_part = None
+        self.first_event_pose = None
+        self.history.clear()
         self.steps, self.held, self.touch, self.reach = 0, 0, 0, None
         self.contact_now = None
         self.shift_vec = self.shift = np.zeros(3)
@@ -165,6 +172,7 @@ class PlanOracle:
         self.steps += 1
         g1, g2, _ = self.rig.contacts()
         gripper_rel = self._rel(obs)
+        self.history.append(np.array(gripper_rel))
         true_contact = self._event(obs).contact
         self.contact_now = true_contact + self.shift
         gap = (np.linalg.norm(gripper_rel - true_contact), np.linalg.norm(gripper_rel - true_contact - self.shift_vec))
@@ -177,6 +185,7 @@ class PlanOracle:
                 self.first_part = self.model.body_id2name(body)
                 self.reach = (self.steps, float(np.linalg.norm(gripper_rel - self.contact_now)),
                               body in {b for b, _ in self.candidates}, gap)
+                self._note_pose(obs)
             on_target = scan._between(g1, g2, self.rig.fingers, self.part_geom_ids).any()
             self.touch = self.touch + 1 if on_target else 0
             if self.touch >= scan.MIN_TOUCH_STEPS and self.event_step is None:
@@ -184,10 +193,18 @@ class PlanOracle:
         else:
             if closing and self.reach is None:
                 self.reach = (self.steps, float(np.linalg.norm(gripper_rel - self.contact_now)), True, gap)
+                self._note_pose(obs)
             held = all(scan._between(g1, g2, self.rig.finger[k], self.geoms).any() for k in (0, 1))
             self.held = self.held + 1 if held else 0
             if self.held >= scan.MIN_HOLD_STEPS and self.event_step is None:
                 self.event_step = self.steps
+
+    def _note_pose(self, obs: dict) -> None:
+        """The pose at the first event (AFFO-59): approach direction and closing line against the plan's."""
+        if self.record_pose:
+            event = self._event(obs)
+            self.first_event_pose = {"step": self.steps, **event_pose(
+                np.array(self.history), obs["state.end_effector_rotation_relative"], event.approach, event.closing)}
 
     def result(self) -> dict:
         """What goes into the episode record under `plan`."""
@@ -200,4 +217,5 @@ class PlanOracle:
                 "distance_to_true": gap[0], "distance_to_moved": gap[1],
                 "reached_true": None if gap[0] is None else bool(gap[0] <= REACH_M),
                 "reached_moved": None if gap[1] is None else bool(gap[1] <= REACH_M),
-                "first_part": self.first_part, "first_part_is_target": is_target if self.is_part else None}
+                "first_part": self.first_part, "first_part_is_target": is_target if self.is_part else None,
+                **({"first_event_pose": self.first_event_pose} if self.record_pose else {})}

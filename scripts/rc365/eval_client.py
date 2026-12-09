@@ -43,6 +43,8 @@ def main() -> None:
     parser.add_argument("--plan-given", choices=["true", "moved"], default="true")
     parser.add_argument("--plan-stats", type=Path, help="plan_stats json (build_plan_stats.py); needed by --plan-mode")
     parser.add_argument("--plan-shift", type=float, default=0.10, help="metres the contact moves, --plan-given moved")
+    parser.add_argument("--record-pose", type=int, default=0,
+                        help="AFFO-59: 1 = also record the gripper pose (trace_quat, first_event_pose); default off")
     parser.add_argument("--record-states", type=int, default=0, help="write the states of the first N episodes")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -50,7 +52,7 @@ def main() -> None:
     plan_settings = None
     if args.plan_mode:
         plan_settings = {"stats": json.loads(args.plan_stats.read_text()), "mode": args.plan_mode, "given": given,
-                         "shift_m": args.plan_shift}
+                         "shift_m": args.plan_shift, "record_pose": bool(args.record_pose)}
 
     args.out.mkdir(parents=True, exist_ok=True)
     results = args.out / "episodes.jsonl"

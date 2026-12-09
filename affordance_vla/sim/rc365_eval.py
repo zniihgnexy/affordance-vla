@@ -117,6 +117,7 @@ def run_episode(
         recorder.start(env, seed)
     steps, first_success, queries, policy_seconds = 0, None, 0, 0.0
     trace: list[list[float]] = []
+    quats: list[list[float]] = []  # AFFO-59, only with a plan feed that records the pose
     frames: list[np.ndarray] = []
     while steps < horizon and first_success is None:
         asked = time.perf_counter()
@@ -126,6 +127,8 @@ def run_episode(
         queries += 1
         eef = np.round(obs["state.end_effector_position_relative"], 3)
         trace.append([steps, *eef, float(obs["state.gripper_qpos"][0])])
+        if plan is not None and plan.record_pose:
+            quats.append(np.round(obs["state.end_effector_rotation_relative"], 4).tolist())
         for action in chunk:
             if video_path is not None and steps % VIDEO_EVERY == 0:
                 frames.append(obs[f"video.{CAMERAS[0]}"])
@@ -158,6 +161,7 @@ def run_episode(
         "layout_id": _plain(getattr(inner, "layout_id", None)),
         "style_id": _plain(getattr(inner, "style_id", None)),
         "trace": trace,
+        **({"trace_quat": quats} if quats else {}),
         **{probe.name: probe.result() for probe in probes},
         **({} if plan is None else {"plan": plan.result()}),
     }
@@ -183,7 +187,7 @@ def run_cell(
         from affordance_vla.sim.rc365_plan_feed import PlanFeed, StateRecorder
 
         feed = PlanFeed(plan_settings["stats"], task, plan_settings["mode"], plan_settings["given"],
-                        plan_settings["shift_m"])
+                        plan_settings["shift_m"], plan_settings.get("record_pose", False))
         recorder = StateRecorder(state_dir) if record_states and state_dir else None
     horizon = horizon or task_horizon(task)
     records = []
