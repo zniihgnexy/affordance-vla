@@ -4,6 +4,7 @@
 # (configs/rc365/plan_obedience/R{0,1,2,3}.yaml: plan interface, moved plans) and share base.yaml.
 #   RUN [affo20_<config name>]  outputs: $W/runs/robocasa365_starvla/$RUN   CONFIG [configs/rc365/plan_obedience/R2.yaml]
 #   BASE_CKPT [$W/runs/robocasa365_starvla/affo16_base_oft_lora/checkpoints/steps_48000_pytorch_model.pt]  where it starts
+#   MAIN_PORT [accelerate default 29500; set another when two jobs start on one machine at once]
 #   STEPS  SAVE  BATCH [16]  EXTRA (more starVLA key/value overrides)   RESUME [1]: a queue restart continues from the latest checkpoint
 #   TRIAL=1: 300 steps, no intermediate checkpoint (measures peak memory and step time; use a RUN name that says so)
 # Submit (never run directly), from the repo root:
@@ -43,7 +44,7 @@ cd "$STARVLA" || exit 1
 echo "git: $(git -C "$REPO" rev-parse HEAD)  config=$CONFIG run=$RUN base=$BASE_CKPT steps=${STEPS:-config} trial=${TRIAL:-0}  $(date)" >> "$OUT/versions.txt"
 {
   date; nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv
-  accelerate launch --config_file starVLA/config/deepseeds/deepspeed_zero2.yaml --num_processes 1 \
+  accelerate launch --config_file starVLA/config/deepseeds/deepspeed_zero2.yaml --num_processes 1 ${MAIN_PORT:+--main_process_port $MAIN_PORT} \
     "$REPO/scripts/rc365/train_plan_launcher.py" starVLA/training/train_starvla.py \
     --config_yaml "$OUT/config_source.yaml" \
     --framework.qwenvl.base_vlm "$W/models/Qwen3-VL-4B-Instruct" \
