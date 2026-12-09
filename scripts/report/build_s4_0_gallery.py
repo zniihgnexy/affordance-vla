@@ -49,6 +49,8 @@ md("""
    seen 格只取前 2 个。成功和失败都要有；某格没有，就在页里写明。
 3. **并排条带（issue 原要求）：** 每格前 4 个回合，加 seen 成功而该格失败的回合（最多 8 个）；每个非 seen 回合上方画 seen 格同一个种子的回合。
    （精选全页是它的子集。）
+4. **评测后补的一条：** “seen 成功而该格失败”只在该格和 seen 格**厨房一致**（layout 和 style 相同）的回合里取；M 平台有 4–7 个回合/格厨房不同（D 没有），
+   这些回合如果因为“前 4 个”被画出，原因栏会写 `kitchen differs from seen`。
 
 四个关键帧：**approach**（夹爪第一次进到离部件 25 cm 内，否则取全程三分之一处）、**contact**（夹爪与部件最近）、
 **after contact**（contact 之后 1 s，最迟到结束）、**end**。时刻只由记录的轨迹决定，不看结果。
@@ -85,7 +87,7 @@ COMMIT = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, captu
 print(f"{len(rows)} episodes in {EVAL.name}; checkpoint {CKPT}; code {COMMIT}; platforms {labels}")
 """)
 
-md("## 0. 每个条件一张样例图（同一个种子，同一个厨房，只换杯子或把手）")
+md("## 0. 每个条件一张样例图（同一个种子；只换杯子或把手；M 格有少数回合厨房不同，见结果表下的说明）")
 code("""
 display(Image(filename=str(MEDIA / render_samples(EVAL, rows, labels, MEDIA)), width=1000))
 """)

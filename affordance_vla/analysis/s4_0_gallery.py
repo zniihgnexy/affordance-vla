@@ -5,6 +5,8 @@ The rule is fixed here, before any result is looked at (it is repeated in the no
   2. every cell except the seen one: the episodes the policy solved in the seen cell and failed in this cell (same
      seed), the lowest indices first, at most MAX_FLIPS per cell;
   3. every drawn episode of a non-seen cell is drawn next to the seen cell's episode of the same seed.
+Added after the evaluation: the "seen solved, this failed" episodes are taken only where the cell has the seen cell's
+kitchen (layout and style, see s4_0_kitchen_match); a drawn episode whose kitchen differs says so in its reason.
 Key moments of an episode (from the recorded track, no result needed): approach (first step the gripper is within
 APPROACH_M of the part, else a third of the way in), contact (closest approach of gripper and part), after contact
 (AFTER_CONTACT_STEPS = 1 s later, at most the end), end.
@@ -20,6 +22,8 @@ from typing import Any
 
 import numpy as np
 
+from affordance_vla.analysis.s4_0_kitchen_match import kitchen_differs
+
 FIRST_PER_CELL = 4
 MAX_FLIPS = 8
 APPROACH_M = 0.25
@@ -29,9 +33,14 @@ PAGES_MAX = 4
 MOMENTS = ("approach", "contact", "after contact", "end")
 
 
+def _flag_kitchen(chosen: dict[tuple[str, int], str], differs: set[tuple[str, int]]) -> dict[tuple[str, int], str]:
+    return {k: why + (" · kitchen differs from seen" if k in differs else "") for k, why in chosen.items()}
+
+
 def select_episodes(rows: list[dict], labels_by_platform: dict[str, list[str]]) -> dict[tuple[str, int], str]:
     """{(cell, index): why it is drawn}; seen-cell partners of drawn episodes are included (reason `partner`)."""
     result = {(r["condition"], r["index"]): bool(r["success"]) for r in rows}
+    differs = kitchen_differs(rows, labels_by_platform)
     chosen: dict[tuple[str, int], str] = {}
     for labels in labels_by_platform.values():
         seen = labels[0]
@@ -41,19 +50,21 @@ def select_episodes(rows: list[dict], labels_by_platform: dict[str, list[str]]) 
                 chosen.setdefault((label, index), f"first {FIRST_PER_CELL}")
             if label == seen:
                 continue
-            flips = [i for i in indices if result.get((seen, i)) and result.get((label, i)) is False]
+            flips = [i for i in indices if result.get((seen, i)) and result.get((label, i)) is False
+                     and (label, i) not in differs]
             for index in flips[:MAX_FLIPS]:
                 chosen[(label, index)] = "seen solved, this failed" if (label, index) not in chosen else \
                     f"first {FIRST_PER_CELL} and seen solved, this failed"
         for (label, index) in [k for k in chosen if k[0] != seen and k[0] in labels]:
             if (seen, index) in result:
                 chosen.setdefault((seen, index), "partner")
-    return chosen
+    return _flag_kitchen(chosen, differs)
 
 
 def select_pages(rows: list[dict], labels_by_platform: dict[str, list[str]]) -> dict[tuple[str, int], str]:
     """{(cell, index): why} of the full pages: first PAGES_FIRST, then seen-solved-this-failed, PAGES_MAX per cell."""
     result = {(r["condition"], r["index"]): bool(r["success"]) for r in rows}
+    differs = kitchen_differs(rows, labels_by_platform)
     chosen: dict[tuple[str, int], str] = {}
     for labels in labels_by_platform.values():
         seen = labels[0]
@@ -61,13 +72,14 @@ def select_pages(rows: list[dict], labels_by_platform: dict[str, list[str]]) -> 
             indices = sorted(i for (c, i) in result if c == label)
             picked = {i: f"first {PAGES_FIRST}" for i in indices[:PAGES_FIRST]}
             if label != seen:
-                flips = [i for i in indices if result.get((seen, i)) and result[(label, i)] is False]
+                flips = [i for i in indices if result.get((seen, i)) and result[(label, i)] is False
+                         and (label, i) not in differs]
                 for i in flips:
                     if len(picked) >= PAGES_MAX:
                         break
                     picked.setdefault(i, "seen solved, this failed")
             chosen.update({(label, i): why for i, why in picked.items()})
-    return chosen
+    return _flag_kitchen(chosen, differs)
 
 
 def key_steps(eef: np.ndarray, part: np.ndarray) -> dict[str, int]:

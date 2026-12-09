@@ -69,3 +69,16 @@ def test_page_selection_is_two_first_plus_flips_up_to_four_and_a_subset_of_the_s
     assert pages[("C", 1)] == "first 2" and pages[("C", 4)] == "seen solved, this failed"
     strips = g.select_episodes(seen + cell, {"P": ["S", "C"]})
     assert set(pages) <= set(strips)
+
+
+def test_flips_skip_episodes_with_another_kitchen_and_flag_drawn_ones() -> None:
+    seen = rows("S", [1] * 6)
+    cell = rows("C", [1, 0, 0, 1, 1, 1])
+    for r in seen + cell:
+        r.update(layout_id=1, style_id=1)
+    cell[1]["layout_id"] = 2                           # flip at 1, but another kitchen
+    chosen = g.select_episodes(seen + cell, {"P": ["S", "C"]})
+    assert chosen[("C", 1)] == "first 4 · kitchen differs from seen"        # drawn only as one of the first four
+    assert chosen[("C", 2)] == "first 4 and seen solved, this failed"      # the same-kitchen flip
+    pages = g.select_pages(seen + cell, {"P": ["S", "C"]})
+    assert pages[("C", 1)].endswith("kitchen differs from seen") and "kitchen" not in pages[("C", 2)]

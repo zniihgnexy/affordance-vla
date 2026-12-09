@@ -721,7 +721,7 @@ routes in one process: its first run failed on a hook clash (fixed, `tests/rc365
 ## 25 (provisional; the number is assigned at merge). Hard test set and base-policy drop gate: S4-0 (AFFO-62, of AFFO-49; server, GPU one job <= 3 h)
 
 Platforms M = CoffeeSetupMug x grasp the handle, D = OpenDrawer x pull open; seven cells evaluated (nine defined in `configs/rc365/s4_0/conditions.yaml`), 60 paired
-episodes per cell (a seed gives the same kitchen in every cell of a platform), the AFFO-16 base policy `steps_48000`, 12 simulator clients. Outputs (NAS only): `$W/runs/rc365_category/s4_0_v1/`
+episodes per cell (a seed should give the same kitchen in every cell of a platform: true in D, not in 4-7 of 60 episodes per M cell, see the Result), the AFFO-16 base policy `steps_48000`, 12 simulator clients. Outputs (NAS only): `$W/runs/rc365_category/s4_0_v1/`
 (`conditions/`, `feasibility/`, `eval/`, `run_record.json`). Doc: `docs/vla/2026-12-10_VLA_branch_类别泛化_S4-0_难测试集.md`.
 
 ```bash
@@ -752,4 +752,4 @@ Unit tests (no simulator): `tests/sim/test_rc365_variants.py` (variants off = th
 
 Result (60 paired episodes per cell, base `steps_48000`; details and the gate in the doc): `M_tall_thin` 17/60 against `M_seen` 34/60, drop +28.3 points [+15.0, +41.7] (gate met on M);
 `D_heldout_handle` 33/60 against `D_seen` 41/60, drop +13.3 points [-1.7, +28.3] (gate not met on D); no training was started, the issue is `blocked` with three options. GPU 2.90 h of 3
-(trial 0.18 h, evaluation 2.72 h). The completability rule (< 0.8 excluded) was applied to the goal-state check (1.00 in all 7 cells), not to the weaker open-loop replay (0.57-0.97).
+(trial 0.18 h, evaluation 2.72 h). Kitchen pairing (found after the run, `scripts/rc365/s4_0_kitchen_match.py`): in M, 5 / 7 / 4 episodes of tall_thin / short_wide / long_handle have another layout or style than M_seen for the same seed (D: none); on the same-kitchen episodes only, M_tall_thin is +29.1 points [+16.4, +41.8] (55 episodes), M_short_wide -5.7, M_long_handle +3.6; the gate verdict is unchanged. The completability rule (< 0.8 excluded) was applied to the goal-state check (1.00 in all 7 cells), not to the weaker open-loop replay (0.57-0.97).

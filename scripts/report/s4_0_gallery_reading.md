@@ -2,6 +2,7 @@
 
 **事实（数字来自 `episodes.jsonl`，每格 60 个配对回合）**
 - 关口：平台 M 过（`M_tall_thin`：28 % 对 seen 57 %，配对降幅 +28.3 点，bootstrap 95 % 区间 +15.0 到 +41.7；seen 成功而它失败的 20 个，反过来 3 个）；平台 D **不过**（`D_heldout_handle` +13.3 点 [−1.7, +28.3]，`D_handle_small` +8.3 点 [−3.3, +21.7]，都不到 15 点，区间含 0）。整体关口不通过。
+- 厨房配对（评测后发现）：M 的 `tall_thin`/`short_wide`/`long_handle` 分别有 5/7/4 个回合的 layout 或 style 和 `M_seen` 不同（D 没有）。只留厨房一致的回合：`M_tall_thin` +29.1 点 [+16.4, +41.8]（55 回合），`M_short_wide` −5.7 [−18.9, +7.5]，`M_long_handle` +3.6 [−7.1, +14.3]；关口结论不变。图集里“seen 成功而它失败”只取厨房一致的回合。
 - 另外两个 M 格子没有掉分：`M_short_wide` −5.0 点 [−18.3, +8.3]，`M_long_handle` +3.3 点 [−8.3, +15.0]。
 - 瘦高杯（`M_tall_thin`）43 个失败里，AFFO-16 的末态类是 `open_end` 24、`closed_empty` 13、`holding` 6；seen 的 26 个失败是 16、7、3。也就是说多出来的失败里 `closed_empty`（夹爪闭在空气上）和 `open_end` 都多了，不是单一一类。
 - 抽屉的失败几乎都是 `kept_moving`（`D_heldout_handle` 27 个失败里 26 个；seen 19 个里 17 个）：夹爪一直在动直到时间到。按“夹爪最近离部件多远”的归因，**没跟上**（最近也没进到 5 cm）在留出把手上是 11/60，seen 是 7/60，小把手 7/60。

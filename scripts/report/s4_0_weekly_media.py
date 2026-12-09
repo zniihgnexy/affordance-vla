@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from affordance_vla.analysis.s4_0_draw import Episode  # noqa: E402
+from affordance_vla.analysis.s4_0_kitchen_match import matched_indices  # noqa: E402
 from affordance_vla.analysis.s4_0_render import failure_of, read_rows  # noqa: E402
 from affordance_vla.analysis.s4_0_video import side_by_side  # noqa: E402
 
@@ -22,8 +23,10 @@ PAIRS = {"M": ("M_seen", "M_tall_thin"), "D": ("D_seen", "D_heldout_handle")}
 
 
 def first_flip(rows: list[dict], seen: str, cell: str) -> int:
+    """Lowest index the seen cell solved and this cell failed, among the episodes with the seen cell's kitchen."""
     won = {(r["condition"], r["index"]): r["success"] for r in rows}
-    return next(i for i in range(60) if won.get((seen, i)) and won.get((cell, i)) is False)
+    same = matched_indices(rows, seen, cell)
+    return next(i for i in range(60) if i in same and won.get((seen, i)) and won.get((cell, i)) is False)
 
 
 def main() -> None:
