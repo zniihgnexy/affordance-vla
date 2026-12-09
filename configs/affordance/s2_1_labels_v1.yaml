@@ -1,0 +1,18 @@
+# AFFO-54 (S2-1): labels for the map-head comparison. Extends the S1-1 v3 settings; differences:
+#  - the main frame is "far30": the last step before the contact at which the gripper centre is >= 30 cm from the demonstrated
+#    contact (step 0, rule first_frame, if it never is; the count is in the run record); "far15" (the S1-1 far frame) and
+#    "lead30" stay as extra test sets (project lead, AFFO-51 option 2A);
+#  - 224 px renders: the size the policy sees, so the VLM encoder gives 14 x 14 patches of 16 px per view;
+#  - about twice the samples of S1-1 (1973 instead of 871).
+base: s1_1_labels_v3.yaml
+name: s2_1_labels_v1
+out: runs/affordance_module/s2_1_labels_v1
+image_size: 224
+frames:
+  - {name: far30, rule: far, min_dist_m: 0.30}
+  - {name: far15, rule: far, min_dist_m: 0.15}
+  - {name: lead30, rule: lead, lead_steps: 30}
+sampling:
+  part_per_task_split: 120
+  object_per_category_split: 10
+  splits: [pretrain, target]

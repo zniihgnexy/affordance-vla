@@ -1,0 +1,18 @@
+# Step 1 (5), AFFO-32: charts of checks 1-3 (scripts/data/rc365_interaction_charts.py). Paths relative to $W; out to the repo.
+check: runs/rc365_interaction/check_v1
+encoder: runs/rc365_interaction/encoder_v1
+out: report/media/weekly_2026_11_30/interaction_sphere
+predict_moment: 1                # 0 = t0-20, 1 = t0-10
+retrieval_sets:                  # label: [feature set of check.yaml, colour]
+  plan base: [plan_base, "#8c8c8c"]
+  plan target: [plan_target, "#8c8c8c"]
+  S1: [s1, "#2a6fbb"]
+  S1-S4: [s1_to_s4, "#2a6fbb"]
+  S1-S5: [s1_to_s5, "#2a6fbb"]
+  S1-S4 + plan: [s1_to_s4_plan_base, "#2a6fbb"]
+predict_sets:                    # label: [feature set of check 3, colour]
+  point + approach: [plan_app, "#8c8c8c"]
+  S1: [s1, "#2a6fbb"]
+  S1-S4: [s1_to_s4, "#2a6fbb"]
+  S5 back (+axis): [s5_back, "#2a6fbb"]
+  S1-S4 + point + approach: [plan_app_s1_to_s4, "#2a6fbb"]

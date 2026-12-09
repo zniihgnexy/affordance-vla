@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 from pathlib import Path
@@ -25,6 +24,12 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 from affordance_vla.config import load_config  # noqa: E402
+from affordance_vla.sim.closed_loop_libero import (  # noqa: E402
+    contact_offsets,
+    grasp_targets,
+    prepare_libero,
+)
+from affordance_vla.sim.closed_loop_libero import object_positions as positions  # noqa: E402
 from affordance_vla.sim.live_view import LiveView, Marker, offscreen_without_windows  # noqa: E402
 
 BLUE = (0.2, 0.45, 0.9, 0.8)
@@ -34,15 +39,6 @@ GRASP_PHASES = {"above": "move above the grasp point", "descend": "descend to th
                 "close": "close the gripper", "lift": "lift", "carry": "move above the place point",
                 "lower": "lower to the place point", "release": "open the gripper", "retreat": "move up and away",
                 "done": "done"}
-
-
-def prepare_libero(config: dict) -> None:
-    """LIBERO reads its paths at import: point it at the local checkout before anything imports it."""
-    checkout, settings = REPO / config["libero_pro"], REPO / config["libero_config"]
-    if not (settings / "config.yaml").is_file() or not checkout.is_dir():
-        raise SystemExit(f"no LIBERO-PRO at {checkout}; run scripts/local/fetch_sim_data.sh first")
-    os.environ["LIBERO_CONFIG_PATH"] = str(settings)
-    sys.path.insert(0, str(checkout))
 
 
 def open_scene(config: dict, cameras: bool) -> tuple:
@@ -57,24 +53,6 @@ def open_scene(config: dict, cameras: bool) -> tuple:
     instruction = benchmark_instruction(scene["suite"], task)
     explain_scene(scene["suite"], task, env, names, instruction, int(scene["episode"]), int(scene["seed"]))
     return env, names, obs
-
-
-def contact_offsets(config: dict, suite: str, names: list[str], required: bool = True):
-    """Grasp / release offsets measured on the training demonstrations of the suite's base (None if absent)."""
-    from affordance_vla.plan.plan_input import offsets_from_json, with_same_kind
-    from affordance_vla.sim.episode import base_suite
-
-    path = REPO / config["offsets"].get(base_suite(suite), "")
-    if not path.is_file():
-        if required:
-            raise SystemExit(f"no contact offsets at {path}; run scripts/local/fetch_sim_data.sh first")
-        return None
-    return with_same_kind(offsets_from_json(path.read_text()), names)
-
-
-def positions(env, names: list[str]) -> dict[str, np.ndarray]:
-    inner = env.env
-    return {name: inner.sim.data.body_xpos[inner.obj_body_id[name]].copy() for name in names}
 
 
 def cmd_scene(config: dict, view: LiveView) -> None:
@@ -143,16 +121,6 @@ def cmd_map(config: dict, view: LiveView) -> None:
         if not view.show(env, map_markers(maps, env, names, config["map"])):
             break
         env.step(DUMMY_ACTION)
-
-
-def grasp_targets(offsets, env, names: list[str], target: str):
-    from affordance_vla.plan.plan_input import grasp_contact, release_contact
-    from affordance_vla.sim.episode import goal_container
-    from affordance_vla.sim.scripted_grasp import Targets
-
-    where = positions(env, names)
-    container = goal_container(env, names)
-    return Targets(grasp_contact(offsets, target, where[target]), release_contact(offsets, where[container]))
 
 
 def cmd_grasp(config: dict, view: LiveView) -> None:

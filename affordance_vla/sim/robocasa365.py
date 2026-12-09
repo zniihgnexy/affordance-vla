@@ -10,6 +10,7 @@ Needs the robocasa365 env (envs/server/robocasa365_env.sh): software rendering, 
 
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
 
@@ -28,33 +29,62 @@ def dataset_dir(root: str | Path, task: str, split: str = "target") -> Path:
     return hits[-1]
 
 
-def make_env(ds: Path):
-    """The task's environment with the arguments the demonstrations were recorded with, offscreen, no obs."""
-    import robocasa.utils.lerobot_utils as lu
+def env_metadata(ds: Path) -> dict:
+    """The arguments the demonstrations were recorded with (`env_name`, `env_kwargs`), from the bundle's extras."""
+    return json.loads((ds / "extras/dataset_meta.json").read_text())["env_args"]
+
+
+def _extras(ds: Path, ep: int) -> Path:
+    return ds / "extras" / f"episode_{ep:06d}"
+
+
+def make_env(ds: Path, offscreen: bool = True):
+    """The task's environment with the arguments the demonstrations were recorded with, offscreen, no obs.
+    `offscreen=False` builds no robosuite render context (the Mac viewer and pictures draw through MuJoCo itself)."""
     import robosuite
 
-    meta = lu.get_env_metadata(ds)
+    from affordance_vla.sim.rc365_compat import import_robocasa
+
+    import_robocasa()
+    meta = env_metadata(ds)
     kwargs = dict(meta["env_kwargs"], env_name=meta["env_name"])
-    kwargs.update(has_renderer=False, has_offscreen_renderer=True, use_camera_obs=False)
+    kwargs.update(has_renderer=False, has_offscreen_renderer=offscreen, use_camera_obs=False)
     return robosuite.make(**kwargs)
 
 
-def load_episode(ds: Path, ep: int) -> dict:
-    import robocasa.utils.lerobot_utils as lu
-
-    return dict(
-        states=lu.get_episode_states(ds, ep),
-        model=lu.get_episode_model_xml(ds, ep),
-        ep_meta=lu.get_episode_meta(ds, ep),
-        actions=lu.get_episode_actions(ds, ep),
+def load_episode(ds: Path, ep: int, actions: bool = True) -> dict:
+    """states, model xml and meta of an episode from its `extras/` folder; the actions (LeRobot parquet, needs the
+    lerobot package) only if asked for."""
+    extras = _extras(ds, ep)
+    out = dict(
+        states=np.load(extras / "states.npz")["states"],
+        model=gzip.open(extras / "model.xml.gz", "rb").read().decode("utf-8"),
+        ep_meta=json.loads((extras / "ep_meta.json").read_text()),
     )
+    if actions:
+        import robocasa.utils.lerobot_utils as lu
+
+        out["actions"] = lu.get_episode_actions(ds, ep)
+    return out
 
 
 def reset_to_episode(env, episode: dict) -> None:
-    """Rebuild the episode's scene (same layout, style, objects) and set its first state."""
-    from robocasa.scripts.dataset_scripts.playback_dataset import reset_to
-
-    reset_to(env, dict(states=episode["states"][0], model=episode["model"], ep_meta=json.dumps(episode["ep_meta"])))
+    """Rebuild the episode's scene (same layout, style, objects) and set its first state. The same steps as RoboCasa's
+    `playback_dataset.reset_to` (model + state branch, robosuite >= 1.4), without importing that script (it needs h5py,
+    lerobot and more than the Mac's simulator environment has)."""
+    ep_meta = episode["ep_meta"]
+    if hasattr(env, "set_attrs_from_ep_meta"):
+        env.set_attrs_from_ep_meta(ep_meta)
+    elif hasattr(env, "set_ep_meta"):
+        env.set_ep_meta(ep_meta)
+    env.reset()  # a full reset: reset_from_xml_string only resets softly
+    env.reset_from_xml_string(env.edit_model_xml(episode["model"]))
+    env.sim.reset()
+    env.sim.set_state_from_flattened(episode["states"][0])
+    env.sim.forward()
+    for update in ("update_sites", "update_state"):
+        if hasattr(env, update):
+            getattr(env, update)()
 
 
 def set_state(env, flat_state: np.ndarray) -> None:
@@ -98,9 +128,13 @@ def body_of_geom(env, geom: np.ndarray) -> np.ndarray:
 
 def read_video(ds: Path, cam: str, ep: int) -> np.ndarray:
     """All frames of one recorded camera of one episode, (T, H, W, 3) uint8."""
-    import av
-
     path = next(ds.glob(f"videos/*/{VIDEO_KEY.format(cam=cam)}/episode_{ep:06d}.mp4"))
+    try:
+        import av
+    except ImportError:  # the Mac's simulator env has imageio-ffmpeg instead of PyAV
+        import imageio.v2 as imageio
+
+        return np.stack([np.asarray(frame)[..., :3] for frame in imageio.get_reader(str(path), format="FFMPEG")])
     with av.open(str(path)) as container:
         return np.stack([f.to_ndarray(format="rgb24") for f in container.decode(video=0)])
 

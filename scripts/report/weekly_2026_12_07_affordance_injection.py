@@ -53,8 +53,11 @@ the moved contact, 0 = did not move; dashed 0.5). Right: task success.
 ### What we found
 
 - **No route's open-loop edit effect is clearly above the random-direction control:** real − control is at most +0.04 and its interval contains 0 for R2, R3 and F (M: +0.01 [0.01, 0.02] on a gain of 0.04).
-- **FiLM has the highest gain (0.49) but the control is 0.48:** it reacts to how much the plan changes, not to the direction. (Inference, untested.)
-- **FiLM also has the highest closed-loop f (0.65 [0.52, 0.82]; R2 0.39 [0.26, 0.52], the intervals touch at 0.52; no paired test):** yet only 16% of its episodes reach within 5 cm of the moved contact, and success falls from 50% to 11% when the plan is moved. The other routes barely change.
+- **FiLM has the highest gain (0.49) and the control is 0.48, because it follows the direction of either edit:** on the random edit its
+  output moves along that edit (cosine 0.73), not along the real one (0.03). Real ≈ control means the routes treat a plan on a real object and
+  a plan in empty space alike: they follow the plan's geometry, with no pull of their own towards real objects. (VLA Lead's check at acceptance; the
+  delivered text said FiLM ignores the direction, which the data do not support.)
+- **FiLM also has the highest closed-loop f (0.65 [0.52, 0.82]; R2 0.39 [0.26, 0.52]; paired on the same 80 scenes F − R2 = +0.26 [+0.08, +0.45]):** yet only 16% of its episodes reach within 5 cm of the moved contact, and success falls from 50% to 11% when the plan is moved. The other routes barely change.
 - **The map token barely uses the plan:** gain 0.04, f median 0.04, success 34% / 36% before and after the move. Not tuned; 4000 steps only. (Inference: the zero-initialised cross-attention needs more steps or a larger learning rate.)
 - **Drawing the plan on the image (R3) is not better than adding it (R2)** in either test, and in the open loop it does almost nothing with grey images (0.03).
 - **Limits:** one seed; 4000 of 12000 steps; no tuning of F and M; 80 episodes per cell; no random-direction control in the closed loop; the open-loop edit only moves the reach slots; ORACLE plans.
@@ -68,5 +71,15 @@ the moved contact, 0 = did not move; dashed 0.5). Right: task success.
 /data/xinyizheng/envs/starvla/bin/python scripts/rc365/s2_2_plot_injection.py
 ```
 
-The GPU parts (training, the open-loop job, the closed-loop jobs; 9.73 GPU hours in all, through the shared queue) are in `EXPERIMENTS.md`, section 14.
+Watch one closed-loop episode of F, true and moved plan side by side (server, CPU, renders a video):
+
+```bash
+source envs/server/robocasa365_env.sh
+R=$W/runs/affordance_module/s2_2_injection_v1/closed_loop/s2_2_F_4000_plan_A/states
+PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/render_plan_episode.py --states $R/OpenDrawer_A_true_000 \
+    --states $R/OpenDrawer_A_moved_000 --label "true plan" --label "moved plan" --out F_OpenDrawer_000.mp4
+```
+
+The commands run on branch `agent/vla-engineer/affo-55` (the code comes to `main` with AFFO-20). The GPU parts (training, the open-loop job,
+the closed-loop jobs; 9.73 GPU hours in all, through the shared queue) are in `EXPERIMENTS.md`, section 22.
 """)

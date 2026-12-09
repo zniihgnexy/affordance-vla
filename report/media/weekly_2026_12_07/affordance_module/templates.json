@@ -1,0 +1,507 @@
+{
+ "door_handle": {
+  "n": 25,
+  "width": 0.09658421353871399,
+  "hold_width": 0.06636073944254944,
+  "motion": {
+   "joint_type": "hinge",
+   "axis_rule": "up",
+   "axis_rule_median_error_deg": {
+    "a": 92.06832309202156,
+    "-a": 87.93167690797844,
+    "up": 0.0,
+    "-up": 180.0
+   },
+   "travel": 1.5709420500625986,
+   "q_range": [
+    0.0,
+    1.57
+   ]
+  }
+ },
+ "drawer_handle": {
+  "n": 15,
+  "width": 0.09617574677138986,
+  "hold_width": 0.06489442985967216,
+  "motion": {
+   "joint_type": "slide",
+   "axis_rule": "-a",
+   "axis_rule_median_error_deg": {
+    "a": 164.32808028075576,
+    "-a": 15.671919719244253,
+    "up": 90.0,
+    "-up": 90.0
+   },
+   "travel": 0.4909683767663258,
+   "q_range": [
+    -0.6,
+    0.0
+   ]
+  }
+ },
+ "faucet_handle": {
+  "n": 9,
+  "width": 0.09676394657103986,
+  "hold_width": 0.0974183187542649,
+  "motion": {
+   "joint_type": "hinge",
+   "axis_rule": "a",
+   "axis_rule_median_error_deg": {
+    "a": 77.8813668342663,
+    "-a": 102.1186331657337,
+    "up": 90.0,
+    "-up": 90.0
+   },
+   "travel": 0.278832935771215,
+   "q_range": [
+    -0.7853981633974483,
+    0.7853981633974483
+   ]
+  }
+ },
+ "knob": {
+  "n": 20,
+  "width": 0.09642874126485625,
+  "hold_width": 0.0756677835215045,
+  "motion": {
+   "joint_type": "hinge",
+   "axis_rule": "a",
+   "axis_rule_median_error_deg": {
+    "a": 12.100315789194354,
+    "-a": 167.89968421080565,
+    "up": 90.0,
+    "-up": 90.0
+   },
+   "travel": 1.7188412749909645,
+   "q_range": [
+    0.0,
+    3.141592653589793
+   ]
+  }
+ },
+ "object:aluminum_foil": {
+  "n": 4,
+  "width": 0.09678499734944152,
+  "hold_width": 0.07752233480439114
+ },
+ "object:apple": {
+  "n": 3,
+  "width": 0.09665297600715825,
+  "hold_width": 0.07433895116400618
+ },
+ "object:avocado": {
+  "n": 1,
+  "width": 0.09656533902227134,
+  "hold_width": 0.08564671349280426
+ },
+ "object:baguette": {
+  "n": 3,
+  "width": 0.09660762238495829,
+  "hold_width": 0.06528285657950136
+ },
+ "object:banana": {
+  "n": 4,
+  "width": 0.09668738411895383,
+  "hold_width": 0.05605871858794022
+ },
+ "object:bar": {
+  "n": 1,
+  "width": 0.09631356326273534,
+  "hold_width": 0.06656225142506905
+ },
+ "object:bar_soap": {
+  "n": 3,
+  "width": 0.09692204040551017,
+  "hold_width": 0.08540972925209486
+ },
+ "object:beer": {
+  "n": 1,
+  "width": 0.09668677846708915,
+  "hold_width": 0.09287415936102798
+ },
+ "object:bell_pepper": {
+  "n": 2,
+  "width": 0.09700002221004739,
+  "hold_width": 0.08320467223334813
+ },
+ "object:bottled_drink": {
+  "n": 2,
+  "width": 0.09671588836950434,
+  "hold_width": 0.051519565678362716
+ },
+ "object:bowl": {
+  "n": 2,
+  "width": 0.09449108311101656,
+  "hold_width": 0.03957391629628561
+ },
+ "object:boxed_drink": {
+  "n": 2,
+  "width": 0.0965837975002849,
+  "hold_width": 0.06293266510374468
+ },
+ "object:boxed_food": {
+  "n": 1,
+  "width": 0.09630886493765821,
+  "hold_width": 0.058430250668808935
+ },
+ "object:bread": {
+  "n": 3,
+  "width": 0.0968996987494221,
+  "hold_width": 0.07823191172839246
+ },
+ "object:bread_flat": {
+  "n": 2,
+  "width": 0.0964909083746707,
+  "hold_width": 0.08489869365232212
+ },
+ "object:broccoli": {
+  "n": 3,
+  "width": 0.09682540200806569,
+  "hold_width": 0.05187449035042309
+ },
+ "object:cake": {
+  "n": 4,
+  "width": 0.09655015897045073,
+  "hold_width": 0.05203064127339048
+ },
+ "object:can": {
+  "n": 2,
+  "width": 0.096605425399237,
+  "hold_width": 0.07953881462552638
+ },
+ "object:candle": {
+  "n": 1,
+  "width": 0.09682251745861557,
+  "hold_width": 0.05127281702025901
+ },
+ "object:canned_food": {
+  "n": 1,
+  "width": 0.09591663692903635,
+  "hold_width": 0.07516895238831191
+ },
+ "object:carrot": {
+  "n": 4,
+  "width": 0.09666748586480957,
+  "hold_width": 0.0565912028413149
+ },
+ "object:cereal": {
+  "n": 1,
+  "width": 0.09674615544132821,
+  "hold_width": 0.057256636649310515
+ },
+ "object:cheese": {
+  "n": 3,
+  "width": 0.0965887365901418,
+  "hold_width": 0.05671265423425794
+ },
+ "object:chicken_drumstick": {
+  "n": 4,
+  "width": 0.09676730536493887,
+  "hold_width": 0.05815019146002377
+ },
+ "object:colander": {
+  "n": 3,
+  "width": 0.09623659268148153,
+  "hold_width": 0.04020626553670962
+ },
+ "object:condiment_bottle": {
+  "n": 1,
+  "width": 0.09684556063349092,
+  "hold_width": 0.055077042838583556
+ },
+ "object:cookie_dough_ball": {
+  "n": 1,
+  "width": 0.09641691698715123,
+  "hold_width": 0.06656394227713881
+ },
+ "object:corn": {
+  "n": 3,
+  "width": 0.09651199648533472,
+  "hold_width": 0.08007039314273634
+ },
+ "object:cream_cheese_stick": {
+  "n": 4,
+  "width": 0.09673164062738522,
+  "hold_width": 0.04842332716686417
+ },
+ "object:croissant": {
+  "n": 2,
+  "width": 0.09583982413317829,
+  "hold_width": 0.07976311209538473
+ },
+ "object:cucumber": {
+  "n": 4,
+  "width": 0.09679311476076677,
+  "hold_width": 0.06767613924571989
+ },
+ "object:cup": {
+  "n": 1,
+  "width": 0.09667141532837979,
+  "hold_width": 0.028740750211137707
+ },
+ "object:dish_brush": {
+  "n": 4,
+  "width": 0.09677080417425732,
+  "hold_width": 0.03997979906099381
+ },
+ "object:egg": {
+  "n": 3,
+  "width": 0.09677631060330953,
+  "hold_width": 0.06892539311269916
+ },
+ "object:eggplant": {
+  "n": 2,
+  "width": 0.09649306087487336,
+  "hold_width": 0.07202834663216191
+ },
+ "object:fish": {
+  "n": 4,
+  "width": 0.09663576879889088,
+  "hold_width": 0.06195709908433118
+ },
+ "object:garlic": {
+  "n": 3,
+  "width": 0.09686906183787725,
+  "hold_width": 0.08974444383381361
+ },
+ "object:hot_dog": {
+  "n": 4,
+  "width": 0.09683183383002417,
+  "hold_width": 0.0774757651273137
+ },
+ "object:hotdog_bun": {
+  "n": 3,
+  "width": 0.09669925456951939,
+  "hold_width": 0.07372219831494943
+ },
+ "object:jam": {
+  "n": 2,
+  "width": 0.09652174618943808,
+  "hold_width": 0.07983024551543588
+ },
+ "object:juice": {
+  "n": 3,
+  "width": 0.0967194911628454,
+  "hold_width": 0.08351057071457964
+ },
+ "object:kebab_skewer": {
+  "n": 2,
+  "width": 0.0965715684700478,
+  "hold_width": 0.047145410742384306
+ },
+ "object:kettle_non_electric": {
+  "n": 1,
+  "width": 0.09677693264549946,
+  "hold_width": 0.027738835062773318
+ },
+ "object:kiwi": {
+  "n": 3,
+  "width": 0.09695138846851174,
+  "hold_width": 0.06629820017600954
+ },
+ "object:ladle": {
+  "n": 2,
+  "width": 0.09685555883437379,
+  "hold_width": 0.028377145097386064
+ },
+ "object:lemon": {
+  "n": 3,
+  "width": 0.0965630132270595,
+  "hold_width": 0.08280936349309179
+ },
+ "object:lemon_wedge": {
+  "n": 4,
+  "width": 0.09659919373690132,
+  "hold_width": 0.04145340686875684
+ },
+ "object:lime": {
+  "n": 1,
+  "width": 0.0963608942577359,
+  "hold_width": 0.073156327663987
+ },
+ "object:liquor": {
+  "n": 2,
+  "width": 0.09678613089356114,
+  "hold_width": 0.06804742370706791
+ },
+ "object:mango": {
+  "n": 3,
+  "width": 0.0969026002769749,
+  "hold_width": 0.07371657358447553
+ },
+ "object:marshmallow": {
+  "n": 3,
+  "width": 0.09672943338379629,
+  "hold_width": 0.059254241443250394
+ },
+ "object:mayonnaise": {
+  "n": 1,
+  "width": 0.0967358873406969,
+  "hold_width": 0.09755133318670067
+ },
+ "object:measuring_cup": {
+  "n": 2,
+  "width": 0.09660945218230813,
+  "hold_width": 0.040007487842619906
+ },
+ "object:milk": {
+  "n": 2,
+  "width": 0.09676988780719645,
+  "hold_width": 0.0820500085694127
+ },
+ "object:mug": {
+  "n": 1,
+  "width": 0.09685073194133055,
+  "hold_width": 0.02868355964106334
+ },
+ "object:mushroom": {
+  "n": 3,
+  "width": 0.09685603796619205,
+  "hold_width": 0.06418848528084266
+ },
+ "object:onion": {
+  "n": 2,
+  "width": 0.09684918760495996,
+  "hold_width": 0.08391440060116774
+ },
+ "object:orange": {
+  "n": 3,
+  "width": 0.09662560848951714,
+  "hold_width": 0.07517961290423825
+ },
+ "object:peach": {
+  "n": 3,
+  "width": 0.09694868218984308,
+  "hold_width": 0.07052450277522757
+ },
+ "object:pear": {
+  "n": 1,
+  "width": 0.09592456462685212,
+  "hold_width": 0.08516747341681254
+ },
+ "object:peeler": {
+  "n": 4,
+  "width": 0.09685208353024174,
+  "hold_width": 0.045246847531142206
+ },
+ "object:pizza_cutter": {
+  "n": 4,
+  "width": 0.09679276623633934,
+  "hold_width": 0.050124667330367426
+ },
+ "object:pot": {
+  "n": 1,
+  "width": 0.09565612517676479,
+  "hold_width": 0.03354999896935407
+ },
+ "object:potato": {
+  "n": 4,
+  "width": 0.09645922170249974,
+  "hold_width": 0.08785843713357624
+ },
+ "object:rolling_pin": {
+  "n": 4,
+  "width": 0.09686894471004519,
+  "hold_width": 0.0637728031603972
+ },
+ "object:salt_and_pepper_shaker": {
+  "n": 3,
+  "width": 0.09673312771045219,
+  "hold_width": 0.051094107499166326
+ },
+ "object:shrimp": {
+  "n": 2,
+  "width": 0.09677685549995112,
+  "hold_width": 0.03946941586238549
+ },
+ "object:soap_dispenser": {
+  "n": 1,
+  "width": 0.09682972078980191,
+  "hold_width": 0.05948731963677445
+ },
+ "object:sponge": {
+  "n": 4,
+  "width": 0.09670134308751148,
+  "hold_width": 0.0761068771368693
+ },
+ "object:spray": {
+  "n": 2,
+  "width": 0.09660130261929706,
+  "hold_width": 0.0659937924054672
+ },
+ "object:squash": {
+  "n": 3,
+  "width": 0.09659122535769404,
+  "hold_width": 0.09101540083820187
+ },
+ "object:steak": {
+  "n": 4,
+  "width": 0.09652911197319244,
+  "hold_width": 0.07130300145450633
+ },
+ "object:sugar_cube": {
+  "n": 2,
+  "width": 0.09645394286841404,
+  "hold_width": 0.03928457802949646
+ },
+ "object:sweet_potato": {
+  "n": 3,
+  "width": 0.0962019639083704,
+  "hold_width": 0.06938186729844235
+ },
+ "object:syrup_bottle": {
+  "n": 1,
+  "width": 0.09685576356903242,
+  "hold_width": 0.06078342212670171
+ },
+ "object:tangerine": {
+  "n": 2,
+  "width": 0.09685672902776091,
+  "hold_width": 0.07159869281941689
+ },
+ "object:teapot": {
+  "n": 2,
+  "width": 0.09658356588991968,
+  "hold_width": 0.030810457420568746
+ },
+ "object:tomato": {
+  "n": 3,
+  "width": 0.09691078326867214,
+  "hold_width": 0.0794689972165172
+ },
+ "object:tongs": {
+  "n": 2,
+  "width": 0.09631232153539915,
+  "hold_width": 0.051771687390437096
+ },
+ "object:tupperware": {
+  "n": 3,
+  "width": 0.09636693388045903,
+  "hold_width": 0.027208330181566227
+ },
+ "object:turmeric": {
+  "n": 1,
+  "width": 0.09713972185212151,
+  "hold_width": 0.09351909044851052
+ },
+ "object:water_bottle": {
+  "n": 2,
+  "width": 0.09622275355275797,
+  "hold_width": 0.09048556399171612
+ },
+ "object:whisk": {
+  "n": 2,
+  "width": 0.09687373817022177,
+  "hold_width": 0.043101340925563815
+ },
+ "object:wooden_spoon": {
+  "n": 4,
+  "width": 0.09658041161433763,
+  "hold_width": 0.03890120122146741
+ },
+ "object:yogurt": {
+  "n": 2,
+  "width": 0.09684709380483367,
+  "hold_width": 0.07989449169127968
+ }
+}

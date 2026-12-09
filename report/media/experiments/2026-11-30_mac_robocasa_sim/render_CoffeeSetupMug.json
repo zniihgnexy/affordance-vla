@@ -1,0 +1,16 @@
+{
+ "task": "CoffeeSetupMug",
+ "split": "pretrain",
+ "episode": 0,
+ "steps": [
+  0,
+  55,
+  110,
+  165
+ ],
+ "robot0_agentview_left": 35.89425332741646,
+ "robot0_agentview_right": 36.28593607963,
+ "robot0_eye_in_hand": 34.24387589570908,
+ "min": 33.27642926021795,
+ "mean": 35.474688434251846
+}

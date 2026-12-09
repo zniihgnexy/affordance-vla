@@ -1,0 +1,27 @@
+你将接手 affordance-vla 项目的 demo 准备工作。本轮只读。请先读取仓库根目录的 AGENTS.md，然后在仓库根目录按顺序查看以下材料。
+
+1. 最新融合方案：docs/vla/2026-12-07_affordance-memory/README.md
+   流程图：docs/vla/2026-12-07_affordance-memory/figures/integrated-pipeline.svg
+   PDF：docs/vla/2026-12-07_affordance-memory/figures/integrated-pipeline.pdf
+   可读源文件：docs/vla/2026-12-07_affordance-memory/figures/integrated-pipeline.tex
+2. 3D memory 设计与文献背景：docs/vla/2026-12-07_affordance-memory/3D_affordance_memory_review.md
+3. 按失败补数据的参考：项目页 https://xinyuezhu.com/agentic-data-curation/
+   论文 https://arxiv.org/abs/2612.06252
+   全文 https://www.alphaxiv.org/pdf/2612.06252
+   重点读 §3.3、图 4、图 5 和 §5.2。
+4. 核对现有实现。当前分支先看 affordance_vla/plan/rc365_interaction.py 和 AFFO-32 说明 docs/vla/2026-12-01_VLA_branch_第1步_3D交互描述子.md。在本地引用 origin/agent/vla-engineer/affo-20 上用 git show <分支>:<路径> 读取以下文件，避免切换工作树：
+   affordance_vla/sim/rc365_plan_feed.py
+   affordance_vla/sim/rc365_plan_oracle.py
+   affordance_vla/plan/rc365_plan.py
+   scripts/rc365/serve_plan_policy.py
+   scripts/rc365/eval_policy.py
+
+用环形把手抽屉贯穿方案。B 从 RGB-D 定位功能部件，复用相似把手的抓持经验和直线拉动类型，再估计新实例的抓位、朝向、开度、滑轨方向和行程。交互球用沿程余量筛掉不可行候选。A 让 VLA 响应可编辑的部件级 3D 记录，C 在接触后继续跟踪接触和关节进度，D 用同一记录做冻结 VLA 引导或独立规划器对照。训练支路在开发场景定位学生首次失败阶段，选要补的「抓持方式 × 运动约束」组合，在同一初态和指令下生成并验证成对示范。最终留出的组合单独评估。
+
+请交付一份简短的 demo 准备说明：
+- 按一个完整回合描述各模块的输入、输出和接触前后的状态变化。
+- 按分支和行号列出已有实现、可复用的 oracle 或离线模块、仍处于设计阶段的部分。
+- 核对 OpenDrawer 的现有场景能否提供环形把手和两个可行抓位，给出仿真真值版和观测估计版的入口、依赖与最小补齐项。将未核实的能力标为待确认。
+- 列出 demo 中能直接看见的验收现象：抓位、夹爪朝向、滑轨方向、真实关节进度。若能配对回放，说明如何比较只编辑记录前后的 VLA 原始输出与最终执行结果。
+
+本轮不改代码、不运行仿真、不启动训练、不提交作业。完成只读准备后停下来等我确认。

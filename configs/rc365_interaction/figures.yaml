@@ -1,0 +1,14 @@
+# Step 1 (5), AFFO-32: the interaction sphere of chosen events, 3D view (scripts/data/rc365_interaction_view3d.py) and
+# projected onto the rendered frame (scripts/data/rc365_interaction_overlay.py). Paths relative to $W; out to the repo.
+interaction: runs/rc365_interaction/interaction_v1
+data_root: data/robocasa365
+out: report/media/weekly_2026_11_30/interaction_sphere
+radius: 0.10                    # sphere radius drawn (m); 0.05 is the small one
+moments: [0, 2, 4]              # which of t0-20, -10, t0, +10, +20 the 3D view shows
+camera: robot0_agentview_left
+size: 384
+events:                         # one per action type
+  mug_handle: pretrain_CoffeeSetupMug_0000_0
+  drawer: pretrain_OpenDrawer_0000_0
+  knob: pretrain_TurnOffStove_0001_0
+  faucet: pretrain_TurnOnSinkFaucet_0000_0

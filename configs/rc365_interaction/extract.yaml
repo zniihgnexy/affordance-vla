@@ -1,0 +1,11 @@
+# Step 1 (5), AFFO-32: replay the interaction events found by extract_v1 (a lifted grasp of mug / cup / bowl, the
+# first touch of a handle or knob) and store the 3D interaction descriptor around the gripper at t0-20, -10, 0, +10,
+# +20 steps (scripts/data/rc365_interaction_extract.py). Paths relative to the work directory $W (the NAS). CPU only.
+name: interaction_v1
+events: runs/rc365_labels/extract_v1     # the events (task, split, episode, step, object or part) come from here
+data_root: data/robocasa365
+min_lift_m: 0.03                         # an object grasp counts when the object rises this much while held (as AFFO-15)
+workers: 6                               # replay processes; <= 6 while an AFFO-20 evaluation runs, <= 12 otherwise
+seed: 0
+limit_per_group: null                    # smoke runs: events per (split, task); null = all
+out: runs/rc365_interaction/interaction_v1

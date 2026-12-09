@@ -1,0 +1,95 @@
+{
+ "part": {
+  "id": "stack_02_main_group_1_2_door_handle_main",
+  "role": "drawer_handle",
+  "parent_frame": "stack_02_main_group_1_2_door_main",
+  "source": "oracle",
+  "confidence": 1.0,
+  "model": "stack_02_main_group_1_2_door_handle_CabinetHandle038_vis"
+ },
+ "grasps": [
+  {
+   "id": "g0",
+   "kind": "demonstration",
+   "point": [
+    0.3282616168128922,
+    0.557818401089559,
+    0.7608177923305584
+   ],
+   "approach": [
+    0.9592007885929376,
+    -0.20499527701273254,
+    -0.19470691709633756
+   ],
+   "closing": [
+    0.19996621921495616,
+    0.005053343165173766,
+    0.9797897605587288
+   ],
+   "width": 0.09612519808666417,
+   "hold_width": 0.03858986870693225,
+   "target_pose": {},
+   "contact_patch": {}
+  }
+ ],
+ "motion": {
+  "joint_type": "slide",
+  "joint": "stack_02_main_group_1_2_slidejoint",
+  "axis": [
+   0.9999999999989337,
+   -1.4603358420773257e-06,
+   0.0
+  ],
+  "point": [
+   0.34789689039661237,
+   0.6095539383734682,
+   0.7639999999999999
+  ],
+  "open_sign": -1.0,
+  "q": -0.00012152305606178223,
+  "q_target": -0.5079298850087868,
+  "q_range": [
+   -0.6,
+   0.0
+  ],
+  "success_threshold": 0.0,
+  "target_progress": 0.0
+ },
+ "feasibility": [],
+ "selected": "g0",
+ "version": 1,
+ "schema": "interaction_record/v1",
+ "meta": {
+  "sample": "pretrain_OpenDrawer_0001",
+  "task": "OpenDrawer",
+  "bundle_split": "pretrain",
+  "episode": 1,
+  "layout_id": 54,
+  "style_id": 34,
+  "lang": "Open the left drawer.",
+  "seed": 0,
+  "target_pixels": [
+   50,
+   36
+  ],
+  "contact_visible": [
+   true,
+   true
+  ],
+  "contact_depth_gap_m": [
+   0.000848278970182692,
+   0.0015746384187493856
+  ],
+  "contact_on_target": [
+   true,
+   true
+  ],
+  "surface_snapped": true,
+  "label_step": 122,
+  "event_step": 152,
+  "kind": "drawer_handle"
+ },
+ "frame": "base",
+ "provenance": {},
+ "decode_log": []
+}

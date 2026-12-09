@@ -1,0 +1,10 @@
+{
+ "task": "TurnOffStove",
+ "split": "pretrain",
+ "episode": 2,
+ "identical_structure": true,
+ "max_abs_diff": 1.3322676295501878e-15,
+ "worst_field": "events.0.ee_path",
+ "differing": [],
+ "contact_points_max_diff": 8.881784197001252e-16
+}

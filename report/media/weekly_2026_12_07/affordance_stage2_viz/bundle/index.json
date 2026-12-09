@@ -1,0 +1,224 @@
+{
+ "samples": [
+  {
+   "sample": "target_OpenDrawer_0015",
+   "roles": [
+    "type:drawer_handle"
+   ],
+   "type": "drawer_handle",
+   "kind": "drawer_handle",
+   "task": "OpenDrawer",
+   "failure": "position off",
+   "contact_m": 0.0505463244315865,
+   "along_ray_m": -0.0150442874695373,
+   "pixel_px": 8.017124455274558,
+   "id": "target_OpenDrawer_0015_far30",
+   "cache_index": 3462
+  },
+  {
+   "sample": "target_OpenCabinet_0001",
+   "roles": [
+    "type:door_handle"
+   ],
+   "type": "door_handle",
+   "kind": "door_handle",
+   "task": "OpenCabinet",
+   "failure": "position off",
+   "contact_m": 0.0399032126571194,
+   "along_ray_m": -0.0067807633201133,
+   "pixel_px": 8.724294912995184,
+   "id": "target_OpenCabinet_0001_far30",
+   "cache_index": 3081
+  },
+  {
+   "sample": "target_TurnOffStove_0017",
+   "roles": [
+    "type:knob"
+   ],
+   "type": "knob",
+   "kind": "knob",
+   "task": "TurnOffStove",
+   "failure": "depth wrong",
+   "contact_m": 0.0572166432786689,
+   "along_ray_m": 0.0434083748843647,
+   "pixel_px": 3.8289017840198767,
+   "id": "target_TurnOffStove_0017_far30",
+   "cache_index": 5238
+  },
+  {
+   "sample": "target_PickPlaceCounterToCabinet_0004",
+   "roles": [
+    "type:object"
+   ],
+   "type": "object",
+   "kind": "object:carrot",
+   "task": "PickPlaceCounterToCabinet",
+   "failure": "wrong target",
+   "contact_m": 0.0901151932725571,
+   "along_ray_m": -0.0824439378377479,
+   "pixel_px": 8.38561823759877,
+   "id": "target_PickPlaceCounterToCabinet_0004_far30",
+   "cache_index": 3810
+  },
+  {
+   "sample": "target_PickPlaceCounterToCabinet_0095",
+   "roles": [
+    "gallery:hit"
+   ],
+   "type": "object",
+   "kind": "object:sponge",
+   "task": "PickPlaceCounterToCabinet",
+   "failure": "hit",
+   "contact_m": 0.0253049615041011,
+   "along_ray_m": 0.0009720823164078,
+   "pixel_px": 4.141038970621495,
+   "id": "target_PickPlaceCounterToCabinet_0095_far30",
+   "cache_index": 4059
+  },
+  {
+   "sample": "target_PickPlaceCounterToStove_0043",
+   "roles": [
+    "gallery:hit"
+   ],
+   "type": "object",
+   "kind": "object:lime",
+   "task": "PickPlaceCounterToStove",
+   "failure": "hit",
+   "contact_m": 0.0179440245685958,
+   "along_ray_m": 0.0112329679158655,
+   "pixel_px": 2.582703420703245,
+   "id": "target_PickPlaceCounterToStove_0043_far30",
+   "cache_index": 4326
+  },
+  {
+   "sample": "target_PickPlaceSinkToCounter_0081",
+   "roles": [
+    "gallery:hit"
+   ],
+   "type": "object",
+   "kind": "object:bell_pepper",
+   "task": "PickPlaceSinkToCounter",
+   "failure": "hit",
+   "contact_m": 0.0212948205785002,
+   "along_ray_m": 0.0060341153947476,
+   "pixel_px": 2.4281086293168626,
+   "id": "target_PickPlaceSinkToCounter_0081_far30",
+   "cache_index": 4983
+  },
+  {
+   "sample": "target_PickPlaceCounterToStove_0121",
+   "roles": [
+    "gallery:hit"
+   ],
+   "type": "object",
+   "kind": "object:bell_pepper",
+   "task": "PickPlaceCounterToStove",
+   "failure": "hit",
+   "contact_m": 0.0114154126496655,
+   "along_ray_m": -0.001331360773519,
+   "pixel_px": 1.7665002028796497,
+   "id": "target_PickPlaceCounterToStove_0121_far30",
+   "cache_index": 4509
+  },
+  {
+   "sample": "target_OpenCabinet_0017",
+   "roles": [
+    "gallery:fail"
+   ],
+   "type": "door_handle",
+   "kind": "door_handle",
+   "task": "OpenCabinet",
+   "failure": "depth wrong",
+   "contact_m": 0.0352333457685854,
+   "along_ray_m": 0.0347483118383251,
+   "pixel_px": 3.659688575882433,
+   "id": "target_OpenCabinet_0017_far30",
+   "cache_index": 3117
+  },
+  {
+   "sample": "target_PickPlaceSinkToCounter_0094",
+   "roles": [
+    "gallery:fail"
+   ],
+   "type": "object",
+   "kind": "object:tomato",
+   "task": "PickPlaceSinkToCounter",
+   "failure": "depth wrong",
+   "contact_m": 0.0967166044961808,
+   "along_ray_m": -0.0791931419218963,
+   "pixel_px": 5.957567414135895,
+   "id": "target_PickPlaceSinkToCounter_0094_far30",
+   "cache_index": 5022
+  },
+  {
+   "sample": "target_PickPlaceCounterToCabinet_0038",
+   "roles": [
+    "gallery:fail"
+   ],
+   "type": "object",
+   "kind": "object:cereal",
+   "task": "PickPlaceCounterToCabinet",
+   "failure": "target missed",
+   "contact_m": null,
+   "along_ray_m": null,
+   "pixel_px": null,
+   "id": "target_PickPlaceCounterToCabinet_0038_far30",
+   "cache_index": 3906
+  },
+  {
+   "sample": "target_PickPlaceSinkToCounter_0007",
+   "roles": [
+    "gallery:fail"
+   ],
+   "type": "object",
+   "kind": "object:yogurt",
+   "task": "PickPlaceSinkToCounter",
+   "failure": "position off",
+   "contact_m": 0.0697682324532056,
+   "along_ray_m": 0.034776530203231,
+   "pixel_px": 6.652619361605011,
+   "id": "target_PickPlaceSinkToCounter_0007_far30",
+   "cache_index": 4812
+  }
+ ],
+ "config": {
+  "name": "s2_viz_v1",
+  "heads_run": "runs/affordance_module/s2_1_heads_v1",
+  "labels_run": "runs/affordance_module/s2_1_labels_v1",
+  "q7_run": "runs/affordance_module/s1_2_diag_v1/q7",
+  "q7_ckpt": "affo20_R2_12000",
+  "bundle": "report/media/weekly_2026_12_07/affordance_stage2_viz/bundle",
+  "frame": "far30",
+  "split": "unseen_both",
+  "seed": 0,
+  "types": [
+   "drawer_handle",
+   "door_handle",
+   "knob",
+   "object"
+  ],
+  "gallery": {
+   "hits": 4,
+   "fails": 4,
+   "rng_seed": 0
+  },
+  "q7_snapshots": 6,
+  "q7_seed": 0,
+  "max_mb": 20
+ },
+ "commit": "2db2452",
+ "source": {
+  "heads_run": "runs/affordance_module/s2_1_heads_v1",
+  "train_commit": "49ec0aa",
+  "seeds": [
+   0,
+   1,
+   2
+  ]
+ },
+ "head_params": {
+  "regression": 2473230,
+  "grid": 2058575,
+  "dense": 1760591
+ }
+}

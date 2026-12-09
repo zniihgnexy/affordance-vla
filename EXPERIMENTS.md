@@ -301,52 +301,245 @@ AFFO-16 in 39 of 40 outcomes. (3) four pick tasks, 75 episodes per cell (AFFO-16
 from 80 to 75 by `EXTRA="episodes=75"` to fit the GPU budget, the folder keeps the name `_20_79`): A 170/300, B 163/300,
 paired only-A 47 / only-B 40, p = 0.52, A-B = +2.3 points (95 %: -3.8 to +8.4).
 
-## 12. RoboCasa365 plan obedience (Pipeline v4 step 1 (4b), AFFO-20; server)
+## 12. RoboCasa365 on the Mac and the full dataset (AFFO-24, part of AFFO-22)
 
-Record: `docs/vla/2026-12-02_VLA_branch_第1步_服从计划.md`. Does the action follow a plan, and does a right plan raise the
-success rate? Four 12000-step fine-tunes of the AFFO-16 base policy (QwenOFT + LoRA, step 48000, new optimiser, 200 warm-up steps then
-cosine, peak learning rates halved), one seed, the same data (`configs/rc365/data_registry_affo20`: MimicGen weight 1.0, human demonstrations
-1.5), the same entrypoint `scripts/rc365/run_train_plan_gpu.sh`; they differ only in `configs/rc365/plan_obedience/R{0,1,2,3}.yaml`:
-R0 no plan, R1 plan embedding (route A), R2 route A + moved plans, R3 plan drawn on the images (route D) + moved plans. Cap 40 GPU hours,
-one card at a time, queue priority 164. The plan (21 numbers, base frame) is defined in `affordance_vla/plan/rc365_plan.py`.
+**Download of the whole dataset (server, CPU + network, no GPU).** One resumable entrypoint for every RoboCasa365 bundle
+(`affordance_vla/data/rc365_fetch.py`; `scripts/rc365/fetch_pretrain_demos.sh` is a wrapper of it and keeps its AFFO-16 command line):
 
 ```bash
-# labels (CPU): the three pick tasks AFFO-15 did not scan, the faucet again with its on/off joint, then the per-step plan table and statistics
-source envs/server/robocasa365_env.sh; export PYTHONPATH=$PWD
-"$RC365_PYTHON" scripts/data/rc365_extract.py --config configs/rc365_plan/extract_picks.yaml     # 324 episodes, 24 processes, minutes
-"$RC365_PYTHON" scripts/data/rc365_extract.py --config configs/rc365_plan/extract_faucet.yaml    # 107 episodes, joint_suffix: handle_joint
-/data/xinyizheng/envs/starvla/bin/python scripts/rc365/build_plan_table.py        # -> $W/runs/rc365_plan/plans_v2/ (+ summary.json: counts)
-/data/xinyizheng/envs/starvla/bin/python scripts/rc365/build_plan_stats.py        # -> $W/runs/rc365_plan/plan_stats_v2.json (evaluation's plan)
-PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/check_plan_oracle.py   # evaluation plan vs the demonstrations' contacts
-# checks (CPU): loader with the hook; counterfactual and drawing figures; the evaluation path with a zero-action policy
-PYTHONPATH=$W/repos/starVLA_rc365:. /data/xinyizheng/envs/starvla/bin/python scripts/rc365/check_plan_loader.py --config configs/rc365/plan_obedience/R2.yaml
-/data/xinyizheng/envs/starvla/bin/python scripts/rc365/plot_counterfactual_paths.py --out report/media/weekly_2026_11_30/plan_obedience
-/data/xinyizheng/envs/starvla/bin/python scripts/rc365/draw_plan_check.py [--shift]
-PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/check_plan_eval_cpu.py --tasks OpenDrawer PickPlaceCounterToStove
-# trial (GPU job): route A numerical check on the real checkpoint, then 300 steps of R2 and R3 (peak memory, step time)
-bash scripts/server/submit_queue_job.sh 164 rc365_affo20_trial 40000 1 "cards=1 2 3 5 6 7" -- bash $PWD/scripts/rc365/run_plan_trial_gpu.sh
-# training (restartable: the same RUN continues from its latest checkpoint)
-bash scripts/server/submit_queue_job.sh 164 rc365_affo20_R2 40000 1 "cards=1 2 3 5 6 7" -- \
-    env RUN=affo20_R2 CONFIG=configs/rc365/plan_obedience/R2.yaml bash $PWD/scripts/rc365/run_train_plan_gpu.sh
-# evaluation: A with the true and the moved plan, B with the true plan; MODE A | D | none (R0)
-bash scripts/server/submit_queue_job.sh 164 rc365_affo20_eval_R2 40000 1 "cards=1 2 3 5 6 7" -- \
-    env TRAIN=affo20_R2 MODE=A bash $PWD/scripts/rc365/run_eval_plan_gpu.sh    # -> $W/runs/robocasa365_eval/affo20_R2_plan_{A,B}/
-python scripts/rc365/summarise_plan_eval.py --model R0=affo20_R0 --model R1=affo20_R1 --model R2=affo20_R2 --model R3=affo20_R3 \\
-    --out $W/runs/rc365_plan/eval_tables_all4
-python scripts/rc365/plot_plan_follow.py --model R0=affo20_R0 --model R1=affo20_R1 --model R2=affo20_R2 --model R3=affo20_R3 \\
-    --out report/media/weekly_2026_11_30/plan_obedience     # reach_rates.png / .json
-# a recorded episode, true plan and moved plan side by side (CPU): scripts/rc365/render_plan_episode.py, see its docstring
+bash scripts/data/fetch_robocasa365.sh list --all --manifest $W/logs/rc365_full/manifest.json      # sizes only (410 bundles, 501 GB)
+nohup bash scripts/data/fetch_robocasa365.sh --all --jobs 4 --manifest $W/logs/rc365_full/manifest.json \
+    > $W/logs/rc365_full/fetch_<stamp>.log 2>&1 &    # resumes by running the same command again; skips bundles that exist
 ```
 
-Evaluation: every episode seed is `crc32(1234/task/index)` as in AFFO-16/19. `plan.given`: `true` (the plan points at the ground-truth contact),
-`moved` (10 cm in a random direction drawn from the episode seed); the record of each episode has `plan` (distance to the true and the moved
-contact at the first event: gripper closed, or a finger touched a handle or knob; within 3 cm = reached). `record_states: 3` writes the
-simulator states of the first three episodes of every cell under `<eval run>/states/<task>_<cond>_<given>_<index>/`: `model.xml.gz`
-(`env.sim.model.get_xml()`), `ep_meta.json`, `states.npz` (`states`: one flattened `sim.get_state()` per environment step, float32, row 0 =
-after reset), `actions.npy` (executed 12-d actions), `episode.json` (seed, result, the plan given at every policy query). Off by default
-(no `record_states`, no `plan` section: the records are those of AFFO-16/19).
+Options: `--split pretrain|target|all`, `--source human|mg|all`, `--category atomic|composite|all`, `--max-gb N`, `--jobs N` (<= 4),
+task names. Refuses when the NAS would drop below 10 % free. Output: `$W/data/robocasa365/v1.0/<split>/<category>/<Task>/<date>[/mg/...]/lerobot`.
 
-## 13. Interface diagnostics: Q1 re-score and Q7 open-loop gain (AFFO-53, S1-2 of AFFO-49; server)
+**Downloaded in full (2026-11-30).** Started 12:29 UTC, finished about 18:51 UTC: all 383 missing bundles (439.4 GB) fetched,
+size-checked and unpacked, 0 failures; with the 62 GB already there, all 410 bundles (501 GB) are on the NAS as `lerobot/`
+folders and no `lerobot.tar` is left. NAS afterwards: 5.9 TB free of 42 TB (87 % used). Log: `$W/logs/rc365_full/fetch_20261130T122935Z.log`.
+
+**RoboCasa365 simulator on the Mac (CPU, MuJoCo window).** It runs inside the project's one Mac env `affordance-vla-sim`
+(Python 3.10, MuJoCo 3.2.3, numpy 1.24.4); nothing is installed into it: the pinned robosuite 1.5.2 (`5ce6643`) and RoboCasa
+1.0.1 (`7bfc60c`) sources, the assets and 3 small packages sit under `third_party/rc365/` and are put in front of the env with
+`PYTHONPATH` by `rc365.sh` only (`affordance_vla/sim/rc365_compat.py`). Set up once (about 25.6 GB on disk, 11 GB download):
+
+```bash
+bash envs/local/setup_sim_env.sh                     # the project's Mac env (once)
+bash envs/local/setup_rc365_assets.sh                # code + assets + 3 packages; stops below 35 GB free; re-run resumes
+bash scripts/local/fetch_rc365_data.sh               # pretrain human demonstrations of the 8 tasks (0.8 GB); target ones only within 30 GB in total
+```
+
+Test-level commands (from the repository root; defaults in `configs/sim/rc365_local.yaml`, `--set key=value` overrides):
+
+```bash
+bash scripts/local/rc365.sh list-demos
+bash scripts/local/rc365.sh demo --task TurnOffStove --episode 0 --labels          # MuJoCo window, 20 Hz, labels drawn, stages explained
+bash scripts/local/rc365.sh shot --task OpenDrawer --episode 0 --out still.png     # the still of the touch, no window
+bash scripts/local/rc365.sh check-labels --task TurnOffStove --episode 0           # Mac labels against the server's extract_v1 record
+bash scripts/local/rc365.sh check-render --task TurnOffStove --episode 0           # rendered state against the recorded video (PSNR)
+bash scripts/local/rc365_report_media.sh                                           # everything the appendix notebook shows
+python scripts/report/build_mac_robocasa_sim.py report/experiments/2026-11-30_mac_robocasa_sim.ipynb
+```
+
+The labels are simulator truth (ORACLE), computed by `affordance_vla/sim/rc365_label_episode.process`, the function of the server
+extraction (`scripts/data/rc365_extract.py` imports it; output checked byte-identical on two episodes before and after the move).
+For `check-labels` the server's records of the episodes compared must be in `runs/rc365_labels/extract_v1/episodes/`
+(`scp` them from `$W/runs/rc365_labels/extract_v1/episodes/`). Policy rollouts are section 14 (AFFO-25).
+
+## 13. Closed-loop simulator tests without a window (Mac, CPU; AFFO-34)
+
+Controller -> simulator -> task goal check, step by step (nothing replayed), offscreen frames from MuJoCo's own renderer, so no
+window and no `mjpython`. One shared runner (`affordance_vla/sim/closed_loop.py`), config `configs/sim/closed_loop.yaml`,
+results to a new folder under `runs/closed_loop/` (never overwritten). Env `affordance-vla-sim`, repository root, at most 2 simulator processes.
+
+```bash
+export PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH
+python scripts/local/closed_loop.py libero-grasp --suite libero_object_swap --task 2 --shift 0.04   # one task; --episodes N, --shift metres
+python scripts/local/closed_loop.py libero-curve                    # tasks 0 2 4 x shifts 0/2/4/6 cm x 8 start states, 4 min
+bash scripts/local/sim.sh grasp --suite libero_object_swap --task 2   # the same scripted grasp in a MuJoCo window (a person runs this)
+python scripts/report/build_closed_loop_sim_tests.py report/experiments/2026-11-30_closed_loop_sim_tests.ipynb
+python -m jupyter nbconvert --to notebook --execute --inplace report/experiments/2026-11-30_closed_loop_sim_tests.ipynb   # 1 min
+```
+
+Result (2026-11-30, run `libero_curve_main`, 96 episodes; table in `report/media/weekly_2026_11_30/closed_loop/libero_curve_full.json`):
+the scripted grasp to the ORACLE plan's contact points on `libero_object_swap` tasks 0, 2, 4: shift 0 cm 24/24, 2 cm 16/24, 4 cm 0/24,
+6 cm 0/24; every failure is a miss (object not held after the lift). Unperturbed over all ten tasks (5 start states): 45/50, task 9 0/5
+(carried, ends outside the basket; not diagnosed). RoboCasa365 (execute by the interaction labels) is the second part of AFFO-34 (AFFO-24 reached `main` on 2026-11-30).
+
+## 14. Policy rollouts on the Mac, three-way check, small results (Mac, CPU, network; AFFO-25)
+
+No GPU, no model on the Mac. All three are Mac commands from the repository root (`export PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH`).
+
+```bash
+bash scripts/local/sync_status.sh [--json]            # read-only: Mac clone / GitHub / server `main`, uncommitted changes, unmerged agent/* branches
+bash scripts/local/fetch_results.sh --dry-run         # how many files / MB of the server's runs/ would come (rules: configs/local/fetch_results.yaml)
+bash scripts/local/fetch_results.sh                   # fetch them into <main clone>/runs/ (no deletion; same-size files skipped; > 1 GB needs --allow-large)
+bash scripts/local/rc365.sh list runs/robocasa365_eval/<run>                                  # recorded rollouts (AFFO-20 record_states)
+bash scripts/local/rc365.sh rollout runs/robocasa365_eval/<run> --task OpenDrawer --episode 0 --given moved             # MuJoCo window
+bash scripts/local/rc365.sh rollout runs/robocasa365_eval/<run> --task OpenDrawer --episode 0 --given moved --out clip.mp4   # no window
+bash scripts/local/rc365.sh record-fake --task OpenDrawer --episode 0             # FAKE rollouts (true + moved plan) from a demonstration -> runs/rc365_rollout_fake
+python -m pytest tests/localsync tests/sim/test_rc365_rollout.py -q
+```
+
+`rollout` rebuilds the scene from the recorded `model.xml.gz` / `ep_meta.json` and sets `states.npz` state by state (as `demo` does); the plan
+of the latest policy query is drawn (green = true contact, red = the moved plan given, grey = offset, orange / blue / green / purple =
+approach / closing line / motion / turn) and the terminal narrates queries, gripper events and the result. `record-fake` writes the same
+folder layout from a demonstration and marks it (`fake` in `episode.json`); it exists to test the viewer and is not a policy result.
+Needs `pyarrow` (added to `envs/local/requirements_sim.txt`) to read the demonstration's actions.
+
+## 15. One server environment (decision 24B, AFFO-33 first part; server, CPU only)
+
+Record: `docs/vla/2026-11-30_VLA_branch_服务器环境合并.md`. One conda env, `/data/xinyizheng/envs/affordance-vla`, in place of
+`starvla`, `robocasa365`, `libero` and `hot3d` (kept as they are until the project lead lets them go; no script points to the
+new env yet). Base = the starvla pins; the simulators' own pins that conflict with them (RoboCasa365: numpy 2.2.5, mujoco 3.3.1,
+robosuite 1.5.2, lerobot; LIBERO: numpy 1.24.4) are in directories next to the env and reach `PYTHONPATH` only through
+`project_env.sh rc365` / `libero*`. No GPU is used.
+
+```bash
+bash envs/server/setup_project_env.sh                 # once: env + $W/cache/rc365_pydeps + $W/cache/libero_pydeps (about 9 GB)
+source envs/server/project_env.sh                     # training, policy server, pytest, HOT3D
+source envs/server/project_env.sh libero-pro          # LIBERO-PRO (libero: the LIBERO checkout); one of libero*, rc365 per shell
+source envs/server/project_env.sh rc365               # RoboCasa365; $LIBERO_PYTHON, $RC365_PYTHON are the same interpreter
+
+# equivalence checks: the same command under the old env script (OLD) and under project_env.sh (NEW), then compare
+O=$W/runs/affo33_env_check
+C="scripts/env_check/capture.py"
+source envs/server/libero_pro_env.sh && "$LIBERO_PYTHON" $C libero --out $O/old/libero                 # 128 steps of a logged LIBERO-PRO episode
+source envs/server/robocasa365_env.sh && "$RC365_PYTHON" $C rc365-demo --out $O/old/rc365_demo         # renders + action replay of 3 tasks x 2 demos
+source envs/server/robocasa365_env.sh && "$RC365_PYTHON" $C rc365-eval --out $O/old/rc365_eval         # AFFO-16 evaluation scenes, fixed actions
+source envs/server/hot3d_env.sh && python $C hot3d --out $O/old/hot3d                                  # the AFFO-11 demo
+/data/xinyizheng/envs/starvla/bin/python $C train-batches --out $O/old/train                           # first 3 batches of the starVLA loader
+source envs/server/project_env.sh libero-pro && python $C libero --out $O/new/libero                   # ... and the same five under NEW:
+source envs/server/project_env.sh rc365 && python $C rc365-demo --out $O/new/rc365_demo                #     rc365-eval, hot3d (no flavour),
+python $C train-batches --out $O/new/train                                                             #     train-batches (no flavour)
+python scripts/env_check/compare.py $O/old/libero $O/new/libero                                        # every array: identical or the largest difference
+# label extraction on a small slice (2 simulator processes), compared without the timings
+env PYTHONPATH=. "$RC365_PYTHON" scripts/data/rc365_extract.py --config configs/env_check/rc365_extract_small.yaml --set out=runs/affo33_env_check/old/extract
+python scripts/env_check/compare.py $O/old/extract $O/new/extract --ignore-key seconds out overrides
+```
+
+Results of the first comparison (2026-11-30): training batches, LIBERO-PRO replay (with numpy 1.24.4), RoboCasa365 renders,
+evaluation scenes, label extraction and the HOT3D numbers are byte-identical; the exceptions and the rest are in the record.
+
+## 16. 3D interaction descriptor, "interaction sphere" (Pipeline v4 step 1 (5), AFFO-32; server, CPU only)
+
+Record: `docs/vla/2026-12-01_VLA_branch_第1步_3D交互描述子.md`. No GPU, no VLA training. Replay needs the `robocasa365` env
+(`envs/server/robocasa365_env.sh`); checks, encoder and charts run in the `starvla` env (numpy, scipy, torch, matplotlib).
+Settings in `configs/rc365_interaction/`; outputs on the NAS (`$W/runs/rc365_interaction/`). At most 6 replay processes while an AFFO-20
+evaluation runs (`~/vid_tokenizer/queue/running`), 12 otherwise. Fitting uses pretrain events only; target events are queries.
+
+```bash
+source envs/server/robocasa365_env.sh; export PYTHONPATH=$PWD
+# one demonstration with its sphere drawn (offscreen, software rendering; stills + mp4 under report/media/weekly_2026_11_30/interaction_sphere/demo)
+"$RC365_PYTHON" scripts/data/rc365_interaction_extract.py --config configs/rc365_interaction/extract.yaml   # all 1708 events, ~2 h at 6 processes, resumable
+"$RC365_PYTHON" scripts/data/rc365_interaction_overlay.py --task OpenDrawer --split pretrain --episode 0 --mode video --radius 0.10
+export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+/data/xinyizheng/envs/starvla/bin/python scripts/data/rc365_interaction_check.py   --config configs/rc365_interaction/check.yaml     # checks 1-3, ~15 min
+/data/xinyizheng/envs/starvla/bin/python scripts/data/rc365_interaction_encoder.py --config configs/rc365_interaction/encoder.yaml   # A2, ~30 min at 4 threads
+/data/xinyizheng/envs/starvla/bin/python scripts/data/rc365_interaction_charts.py  --config configs/rc365_interaction/charts.yaml
+/data/xinyizheng/envs/starvla/bin/python scripts/data/rc365_interaction_view3d.py  --config configs/rc365_interaction/figures.yaml --set radius=0.10
+```
+
+| Run | Settings | Result |
+| --- | --- | --- |
+| `interaction_v1` | the 1708 events of `extract_v1` (grasp of an object, first touch of a part), 5 moments t0-20..t0+20, faucet = `handle_joint` | 1708 events, no errors; 1707 usable (1 incomplete window) |
+| `check_v1` | radii 5 / 10 cm; sets S1..S5 and plan-only controls; kNN / ridge / MLP | radius r10 (0.679 against 0.661, leave-one-kitchen-out); objects: 103 of 104 pretrain grasps are mug handles, not decidable; parts: geometry alone below point + direction (0.86 against 0.94 leave-one-kitchen-out), S1-S4 + plan 0.92 against 0.87 on target kitchens; closing line no gain |
+| `encoder_v1` | PointNet on S1 point set, supervised contrastive, 40 epochs, 3 seeds, variants `s1` and `s1_side` | parts: 0.91 [0.89, 0.93] on target kitchens (plan-only 0.87), closing line 16-17 deg (plan-only 11 deg) |
+| `rc365_labels/check_v1_affo32` | AFFO-15's label check, same config, rerun | `objects.json`, `parts.json` byte-identical to `check_v1`; `counts.json` only lists more tasks (17 to 72) |
+
+## 18. Closed-loop bar drawers: interaction record and interaction-sphere sweep (AFFO-45, first part of AFFO-43; server, CPU only)
+
+> On `main` this section has only the record, figures and commands (VLA Lead, 2026-12-08). The code it runs is on branch `agent/vla-engineer/affo-45`, which also carries AFFO-20 (section 17 there, still under review); both come to `main` together once AFFO-20 is accepted. Run the commands from a checkout of that branch.
+
+Record: `docs/vla/2026-12-07_VLA_branch_环形把手抽屉_记录与交互球.md`. The ground-truth record (part, two candidate grasps, motion, feasibility, g\*) of
+a closed-loop-bar drawer, and the clearance of an arm-less gripper proxy swept along the whole travel of every such drawer in the 102 OpenDrawer
+pretrain demonstrations (initial states only). CPU only, at most 12 processes (default 8). Settings: `configs/rc365_ring_drawer/{candidates,sweep_v1}.yaml`
+(candidates g1, g2\_post\_pos, g2\_post\_neg, g2\_over; q\* = opened fraction 0.97; step 1 cm; feasible above 0 cm clearance).
+
+```bash
+source envs/server/project_env.sh rc365; export PYTHONPATH="$PYTHONPATH:$W/repos/starVLA_rc365:."
+# 1. every scene: scene table, summary, distribution figure, recommended scenes with overlays  -> $W/runs/rc365_ring_drawer/sweep_v1/
+"$RC365_PYTHON" scripts/rc365/ring_sweep.py --config configs/rc365_ring_drawer/sweep_v1.yaml          # 102 scenes, 8 processes
+"$RC365_PYTHON" scripts/rc365/ring_sweep.py --config configs/rc365_ring_drawer/sweep_v1.yaml --table-only   # table, figure, overlays from the saved scenes/
+# 2. one scene: record JSON (+ overlay.png)    -> $W/runs/rc365_ring_drawer/sweep_v1/scenes/ep0043/{record.json,overlay.png}
+"$RC365_PYTHON" scripts/rc365/ring_record.py --episode 43
+# checks: the handle model can be chosen (one scene rebuilt with other handles), the merge did not change the oracle plan
+"$RC365_PYTHON" scripts/rc365/ring_handle_control.py --episode 43 --models CabinetHandle004 CabinetHandle016 CabinetHandle012
+"$RC365_PYTHON" scripts/rc365/dump_oracle_plan.py --out $W/runs/rc365_ring_drawer/merge_check/after   # then cmp with the same call on origin/main
+```
+
+`sweep_config.yaml` in the output folder is the resolved configuration (with the git commit); `scenes/ep*.json` hold the per-scene rows, records and
+curves; `scene_table.csv` (one row per scene), `handles.csv` (one row per handle model), `summary.json`, `picks.json`, `clearance_distribution.png` and
+`overlays/` are the report; the small ones are copied to `report/media/weekly_2026_12_07/ring_drawer_demo/sweep/`. Nothing is random (the geometry is
+read from the replayed initial state); the seed in the config is 0 and unused.
+
+## 19. Affordance module: dense map labels, decoding and the round trip (AFFO-52, S1-1 of AFFO-49; server, CPU only)
+
+> Merged into `main` with its code by VLA Lead on 2026-12-08, after the second review of AFFO-52; S1-2 (AFFO-53) is section 20. Record: `docs/vla/2026-12-08_VLA_branch_affordance模块_S1-1.md`.
+
+The module is `affordance_vla/affordance/` (numpy only; no starVLA, RoboCasa, robosuite or MuJoCo: a test imports it in a fresh interpreter and checks).
+The RoboCasa side is an adapter outside it (`affordance_vla/sim/rc365_afford_*.py`). CPU only, at most 12 simulator processes. Settings:
+`configs/affordance/{s1_1_labels_v2,s1_1_labels_v3,splits_v1}.yaml`. Outputs: `$W/runs/affordance_module/s1_1_labels_v2/` (v2) and `s1_1_labels_v3/` (v3, below) (`samples/`, `roundtrip_v1/`, `overlays/`,
+`overlays_pixel/`, `scene_demo/`), each with its resolved configuration and git commit; nothing is overwritten (a new run takes a new `name`/`out`).
+`s1_1_labels_v1` is an aborted partial run (clipped-heatmap labels, replaced by the ray labels of v2 after the first checks); it is not used.
+
+```bash
+source envs/server/project_env.sh rc365; export PYTHONPATH="$PWD:$PYTHONPATH"; R=$W/runs/affordance_module/s1_1_labels_v2
+# 1. labels: replay the demonstrations, render the two cameras, paint the dense maps, write the true records (871 samples, ~25 min, 12 processes)
+"$RC365_PYTHON" scripts/affordance/gen_labels.py --config configs/affordance/s1_1_labels_v2.yaml
+# 2. splits: fill the unseen-kitchen layouts and held-out part models into configs/affordance/splits_v1.yaml (rule in the script; commit the result)
+"$RC365_PYTHON" scripts/affordance/make_splits.py --run $R --write
+# 3. round trip: true maps -> decode -> record vs the true record, six variants, tables by part type / category / split   (~5 min, 12 processes)
+"$RC365_PYTHON" scripts/affordance/roundtrip.py --run $R                 # -> $R/roundtrip_v1/{rows.csv,tables.json,templates.json}
+"$RC365_PYTHON" scripts/affordance/report_tables.py --run $R --out $R/roundtrip_v1/report   # Markdown / CSV tables
+"$RC365_PYTHON" scripts/affordance/make_figures.py --run $R --out $R/roundtrip_v1/report    # two charts
+"$RC365_PYTHON" scripts/affordance/closing_diagnosis.py --run $R         # why 2D angle + depth loses the 3D closing line -> roundtrip_v1/closing_diagnosis.csv
+# 4. overlays: 2 per part type and per object category (12 most frequent); pixel_3d by default, --variant pixel for the 2D-only decode
+"$RC365_PYTHON" scripts/affordance/draw_overlays.py --run $R --per 2
+# one scene: dense map, decoded record JSON (with provenance and decode log) and overlay (from a generated sample; no simulator needed) ...
+python scripts/affordance/scene_demo.py --sample $R/samples/pretrain_OpenDrawer_0001 --templates $R/roundtrip_v1/templates.json --out $R/scene_demo/OpenDrawer_0001
+# ... or straight from a demonstration (replays it)
+"$RC365_PYTHON" scripts/affordance/scene_demo.py --task OpenDrawer --split pretrain --episode 1 --out $R/scene_demo/OpenDrawer_0001_replay
+# tests (the module's tests need no simulator)
+pytest tests/affordance -q
+```
+
+Nothing random: the sample selection is evenly spaced over sorted (layout, episode) lists, surface points use seed 0 (`seed` in the config). The simulator's
+rendering is software OpenGL (deterministic on one machine, not guaranteed across machines). The small outputs (overlays, charts, tables) are copied to
+`report/media/weekly_2026_12_07/affordance_module/`.
+
+### 19b. v3 (after the AFFO-52 review): every labelled instance in the frame, contact-depth layer, a "far" main frame
+
+Record: `docs/vla/2026-12-08_VLA_branch_affordance模块_S1-1.md` §11. Same 871 samples as v2, two frames each (`far`: last step before the grasp event with the fingertip
+midpoint >= 15 cm from the demonstrated contact; `lead30`: 30 steps before the event, as v2), 1742 frames. `all_instances`, `cdepth` and the frame list are config switches,
+default off: `s1_1_labels_v2.yaml` still reproduces v2. The templates for the instances that are not the demonstrated one are fitted on `pretrain` events only
+(`instance_templates_v1.json`, committed). Output: `$W/runs/affordance_module/s1_1_labels_v3/` (`samples/<name>/{far,lead30}/`, `roundtrip/`, `overlays/`); logs `$W/logs/affo52_*_v3.log`.
+Use `"$RC365_PYTHON"` for the generator (plain `python` has no robocasa).
+
+```bash
+source envs/server/project_env.sh rc365; export PYTHONPATH="$PWD:$PYTHONPATH"; R=$W/runs/affordance_module/s1_1_labels_v3
+# 0. templates (no simulator; already committed as configs/affordance/instance_templates_v1.json; refit only to change the rule)
+python scripts/affordance/fit_instance_templates.py
+# 1. labels: 871 samples x 2 frames, ~29 min, 12 processes (resumable: a frame with targets.json is skipped)
+"$RC365_PYTHON" scripts/affordance/gen_labels.py --config configs/affordance/s1_1_labels_v3.yaml
+# 2. round trip: 12 variants (pixel / 1 view / 3D layers / 16 px, each also reading the contact-depth layer *_cd), per target and per frame   (~2 min, 12 processes)
+python scripts/affordance/roundtrip_scene.py --run $R --workers 12      # -> $R/roundtrip/{target_rows,frame_rows,summary}.csv, templates.json
+python scripts/affordance/report_tables_scene.py --run $R               # -> $R/roundtrip/tables.md
+# 3. overlays: green = demo truth, yellow = template truth, red = decoded (pixel_3d_cd); 2 per part type and per object category, both frames
+python scripts/affordance/draw_overlays_scene.py --run $R --per 2 --objects 6
+# 4. one frame: maps, decoded records (JSON) and overlays; the v2 script reads a v3 frame folder (checked by VLA Lead at the review)
+python scripts/affordance/scene_demo.py --sample $R/samples/pretrain_OpenDrawer_0097/far --templates $R/roundtrip/templates.json --variant pixel_3d --out $R/scene_demo_v3/OpenDrawer_0097_far
+# tests (no simulator)
+pytest tests/affordance -q
+```
+
+Nothing random. The first launch of step 1 used a python without robocasa and failed on every sample without writing data (`errors_first_launch_no_robocasa/`); the run in `samples/` is the second launch.
+The v2 scripts (`roundtrip.py`, `report_tables.py`, `draw_overlays.py`, `scene_demo.py`, `make_figures.py`) read the v2 sample layout and are unchanged; `roundtrip_scene.py` imports `tags` from `roundtrip.py`.
+
+## 20. Interface diagnostics: Q1 re-score and Q7 open-loop gain (AFFO-53, S1-2 of AFFO-49; server)
+
+> On `main` this section has only the record, figures and commands (VLA Lead, 2026-12-08). The code it runs is on branch `agent/vla-engineer/affo-53`, which also carries AFFO-20 (section 17 there, still under review); both come to `main` together once AFFO-20 is accepted. Section 13 on that branch is this section. Section 19 is reserved for AFFO-52 (S1-1).
 
 Record: `docs/vla/2026-12-08_VLA_branch_affordance模块_S1-2接口诊断.md`. Does the additive plan interface of AFFO-20 use the plan?
 Q1 re-scores AFFO-20's evaluation logs with every episode in the denominator (CPU, no rerun); Q7 gives the AFFO-20
@@ -377,7 +570,86 @@ Cost and result: Q1 about 10 minutes of CPU; Q7 alternates about 9 minutes on 6 
 5 cm) found no other target in OpenDrawer, SinkToCounter and CounterToStove; the config now has 8-70 cm and 15 cm, the first-pass
 files are kept in `q7/snapshots_first_try/`. `run_record.json` in the output folder holds the commit, seeds and queue times.
 
-## 14. Plan injection routes: additive, FiLM, map token, drawn on the image (AFFO-55, S2-2 of AFFO-49; server)
+## 21. Map heads on frozen VLM features: regression vs 8 x 8 grid vs 16 x 16 dense (AFFO-54, S2-1 of AFFO-49; server, CPU labels, GPU about 0.8 h)
+
+> Merged into `main` with its code by VLA Lead on 2026-12-08 after the review of AFFO-54; S2-2 (AFFO-55) will be section 22.
+> Review checks (VLA Lead, outputs in `$W/runs/affordance_module/affo54_accept/`): 6 label samples regenerated at the recorded
+> commit `a148540` are byte-identical (108 files); the S1-1 v3 round trip rerun with this code is byte-identical; the eval
+> rerun from the delivered predictions gives every number of `eval/tables.md` again (two cosmetic differences: one heading
+> was reworded before the commit, and the "12 most frequent object categories" table picks among categories tied at n = 10,
+> so its rows can change between runs; decoded confidences differ below 3e-4 in 1.8 % of rows, BLAS-level float noise).
+> With the true contact depth swapped in for the heads' own (`affo54_accept/oracle_depth/`), the 3 cm hit rate on the main
+> split goes from 16.0 to 46.9 % (dense) and from 6.2 to 18.1 % (grid): the contact depth along the ray, predicted from RGB
+> features alone (test error 4.8 cm, training frames 1.2 cm), is what limits the 3D numbers.
+
+Record: `docs/vla/2026-12-09_VLA_branch_affordance模块_S2-1_map头对比.md`. Three heads read the same cached, frozen Qwen3-VL-4B vision
+features (two third-person views) plus a frozen instruction embedding and output the interactable score, 3D closing line,
+approach direction, contact depth and confidence; every output is decoded by the module's decoder into `interaction_record/v1`.
+Labels: `configs/affordance/s2_1_labels_v1.yaml` (1973 samples, frames `far30` (main), `far15`, `lead30`, 224 px, the S1-1 adapter
+unchanged). Heads: `configs/affordance/s2_1_heads.yaml`. Code: `affordance_vla/affordance/heads/` (torch + numpy only, outside the
+module core), `scripts/affordance/s2_1_*.py`, queue wrappers `run_s2_1_{features,train}_gpu.sh`. Outputs:
+`$W/runs/affordance_module/s2_1_labels_v1/` (`samples/`, `roundtrip/`) and `$W/runs/affordance_module/s2_1_heads_v1/`
+(`cache/`, `heads/`, `preds/`, `eval/`, `overlays/`, `scenes/`; `cache_config.json`, `train_record.json`, `cache/features_record.json`
+hold the resolved config, commit and seeds). Logs: `$W/logs/affo54_*.log`, queue logs `164_s2_1_{features,train}.log`.
+
+```bash
+source envs/server/project_env.sh; export W=/mnt/nas/xinyizheng/affordance_vla PYTHONPATH="$PWD:$PYTHONPATH:$PWD/scripts/affordance"
+# 1. labels (CPU, 12 processes, ~85 min) and their round trip (CPU, ~8 min) with the S1-1 tools
+"$RC365_PYTHON" scripts/affordance/gen_labels.py --config configs/affordance/s2_1_labels_v1.yaml
+"$RC365_PYTHON" scripts/affordance/roundtrip_scene.py --run $W/runs/affordance_module/s2_1_labels_v1 --workers 10
+"$RC365_PYTHON" scripts/affordance/report_tables_scene.py --run $W/runs/affordance_module/s2_1_labels_v1   # -> roundtrip/tables.md
+# 2. cache (CPU), frozen features (GPU job, ~6 min), three heads x 3 seeds (GPU job, ~26 min)
+"$RC365_PYTHON" scripts/affordance/s2_1_build_cache.py --config configs/affordance/s2_1_heads.yaml --workers 12
+bash scripts/server/submit_queue_job.sh 164 s2_1_features 16000 1 "cards=0 2 3 1" -- bash $PWD/scripts/affordance/run_s2_1_features_gpu.sh
+bash scripts/server/submit_queue_job.sh 164 s2_1_train 16000 1 "cards=0 2 3 1" -- bash $PWD/scripts/affordance/run_s2_1_train_gpu.sh
+# 3. decode + score every head (CPU, under 15 min), tables with the Protocol O pass line, overlays, figures of the weekly section
+"$RC365_PYTHON" scripts/affordance/s2_1_eval.py --config configs/affordance/s2_1_heads.yaml --workers 12
+"$RC365_PYTHON" scripts/affordance/s2_1_tables.py --config configs/affordance/s2_1_heads.yaml      # -> eval/tables.md, eval/summary.json
+"$RC365_PYTHON" scripts/affordance/s2_1_overlays.py --config configs/affordance/s2_1_heads.yaml    # -> overlays/<head>/<type>_<k>.png
+"$RC365_PYTHON" scripts/affordance/s2_1_figures.py --config configs/affordance/s2_1_heads.yaml
+# 4. one scene end to end: learned map, decoded interaction_record/v1 JSON and overlay (CPU, seconds)
+"$RC365_PYTHON" scripts/affordance/s2_1_scene.py --config configs/affordance/s2_1_heads.yaml --sample target_OpenDrawer_0015 \
+    --frame far30 --head dense --seed 0 --out $W/runs/affordance_module/s2_1_heads_v1/scenes/OpenDrawer_0015_dense   # overlay.png, records.json, maps.npz
+```
+
+Cost: GPU 355 s (features) + 1538 s (training) = 0.53 h for the final runs; with the earlier small trial runs in the queue about
+0.8 h (budget 3 h). Result (far30 frame, unseen kitchen + instance, 541 frames, mean of 3 seeds): 3 cm hit rate 1.2 / 6.2 / 16.0 %
+(regression / grid / dense), named target ranked first 20.3 / 44.5 / 62.7 % (chance 14.8 %). Protocol O pass line **not passed**:
+dense beats regression by 14.8 points but the 8 x 8 grid by only 9.8 points (threshold 10).
+
+## 21b. Stage 2 in pictures: visualisation bundle and notebook (AFFO-57, sub-issue of AFFO-49; server CPU for the bundle, Mac for the notebook; no GPU)
+
+> Merged into `main` by VLA Lead on 2026-12-08 after the project lead confirmed the figures on AFFO-57 (choice A, with the
+> figure 1 and figure 17 fixes of `dde033d`); numbered 21b, next to the S2-1 run it draws, so that section 22 stays for S2-2 (AFFO-55).
+
+Record: `docs/vla/2026-12-08_VLA_branch_affordance模块_S2可视化.md`. Figures of what stage 2 trained (overview, supervision signals) and
+learned (layer-by-layer maps, 3D scenes, error plots, a gallery of dense-head hits and misses, training curves) on the real data of
+S2-1 (AFFO-54, read only), plus the interface part of S2-2: a schematic of the four injection routes and the edit-effect figure from
+S1-2's R2 run (labelled "R2 (S1-2)", read only; AFFO-55 had not delivered). Config: `configs/affordance/s2_viz.yaml`. Code:
+`affordance_vla/viz/` (matplotlib/plotly, numpy-only module untouched), `scripts/affordance/s2_viz_export_bundle.py`,
+`scripts/report/build_affordance_stage2_viz.py` (+ `stage2_viz_text.py`, the captions), weekly section
+`scripts/report/weekly_2026_12_07_affordance_stage2_viz.py`. Outputs: `report/media/weekly_2026_12_07/affordance_stage2_viz/`
+(PNG figures, `scene3d_drawer_interactive.html`, `bundle/` = 4.3 MB of data) and `report/experiments/2026-12-08_affordance_stage2_viz.ipynb`.
+
+```bash
+# 1. the bundle (server, CPU, reads $W/runs/affordance_module/{s2_1_heads_v1,s2_1_labels_v1,s1_2_diag_v1/q7}; git add the bundle afterwards)
+source envs/server/project_env.sh; export W=/mnt/nas/xinyizheng/affordance_vla PYTHONPATH="$PWD:$PYTHONPATH"
+python scripts/affordance/s2_viz_export_bundle.py --config configs/affordance/s2_viz.yaml
+# 2. the figures and the executed notebook (Mac, env affordance-vla-sim, reads only the bundle, ~20 s)
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/report/build_affordance_stage2_viz.py
+# later, S2-2's edit effect: export a bundle of its Q7-format run, then build from it (the figures take any Q7 bundle)
+python scripts/affordance/s2_viz_export_bundle.py --config configs/affordance/s2_viz.yaml --set q7_run=<S2-2 run dir> --set q7_ckpt=<checkpoint> --set bundle=<new bundle dir>
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/report/build_affordance_stage2_viz.py --bundle <new bundle dir>
+```
+
+Cost: no GPU. Not a result: the figures show the S2-1 numbers (3 cm hit rate 1.2 / 6.2 / 16.0 %, regression / grid / dense, far30, unseen
+kitchen + instance) and the S1-2 numbers (gamma 0.56 real edit, 0.51 random control, R2 12k) in pictures.
+
+## 22. Plan injection routes: additive, FiLM, map token, drawn on the image (AFFO-55, S2-2 of AFFO-49; server)
+
+> On `main` this section has only the record, figures and commands (VLA Lead, 2026-12-09, after acceptance). The code it runs is on branch
+> `agent/vla-engineer/affo-55` (from `agent/vla-engineer/affo-53`, so it carries AFFO-20 and AFFO-53); it comes to `main` with AFFO-20.
+> Section 14 on that branch is this section. The acceptance recomputations and one correction are in section 10 of the record.
 
 Record: `docs/vla/2026-12-09_VLA_branch_affordance模块_S2-2_注入方式对比.md`. Which way of giving the policy the ground-truth plan makes it follow it?
 Four routes on the same base (AFFO-16 `steps_48000`), data, counterfactual plans (`p_moved 0.5`, `p_other 0.15`, `seed 42`) and the 12k-step
@@ -402,7 +674,8 @@ PYTHONPATH=$W/repos/starVLA_rc365:. /data/xinyizheng/envs/starvla/bin/python scr
 bash scripts/rc365/s2_2_merge.sh                                                                             # CPU: fold the LoRA adapters
 bash scripts/server/submit_queue_job.sh 164 s2_2_openloop 30000 1 "cards=0 1 2 3 5" -- bash $PWD/scripts/rc365/run_s2_2_openloop_gpu.sh   # about 13 min
 /data/xinyizheng/envs/starvla/bin/python scripts/rc365/s1_2_q7_report.py --config configs/rc365/s2_2/openloop.yaml
-# 3. closed loop of one route, plan moved 10 cm as plan_eval_A (GPU queue job, 12 simulator clients, about 1.2 h; NAME=R2 R3 F M)
+# 3. closed loop of one route, plan moved 10 cm as plan_eval_A (GPU queue job, 12 simulator clients, about 1.2 h; NAME=R2 R3 F M;
+#    one route at a time: two at once is 24 clients, over the limit of 12)
 bash scripts/server/submit_queue_job.sh 164 s2_2_eval_F 40000 1 "cards=0 1 2 3 5" -- env NAME=F OVERRIDES="episodes=10" bash $PWD/scripts/rc365/run_s2_2_eval_gpu.sh
 /data/xinyizheng/envs/starvla/bin/python scripts/rc365/s2_2_closed_loop_report.py --config configs/rc365/s2_2/closed_loop.yaml   # CPU: FR, f, success
 # 4. figures of the weekly section, run record, config comparison (CPU)
@@ -419,6 +692,9 @@ PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/render_plan_ep
 
 Cost: training F 2.37 h on one card (1.95 s/step), M 2.07 h (1.76 s/step); open-loop job 0.22 h; closed loop 1.1-1.3 h per route (160 rollouts: 8 tasks x 10
 seeds x true and moved plan); 9.73 GPU hours in all (budget 10). Checks (`scripts/rc365/check_injection.py`, 0.03 h): with the interface at zero, loss and
-actions equal the base model's. Result: no route's open-loop gain beats the random-direction control by more than 0.04; FiLM has the highest gain (0.49,
-control 0.48) and the highest closed-loop f (0.65 [0.52, 0.82]); the map token barely uses the plan (gain 0.04, f 0.22). The open-loop job loads several
+actions equal the base model's. Result: no route's open-loop gain beats the random-direction control by more than 0.04, which means the routes follow a plan in empty space as
+much as one on a real object (each edit moves the actions along its own direction; FiLM cosine 0.73 on the control edit, 0.03 projected on the real
+one: VLA Lead's check, the delivered reading "FiLM ignores the direction" is withdrawn). FiLM has the highest gain (0.49, control 0.48) and the
+highest closed-loop f (0.65 [0.52, 0.82]; paired on the same 80 scenes F - R2 = +0.26 [+0.08, +0.45]), yet reaches within 5 cm of the moved contact in
+16% of episodes; the map token barely uses the plan (gain 0.04, f 0.22). The open-loop job loads several
 routes in one process: its first run failed on a hook clash (fixed, `tests/rc365/test_s2_2_injection.py`).

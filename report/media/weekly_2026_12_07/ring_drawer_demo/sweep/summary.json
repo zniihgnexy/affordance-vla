@@ -1,0 +1,206 @@
+{
+ "scenes": 102,
+ "by_class": {
+  "loop": 83,
+  "knob": 12,
+  "solid_backing": 7
+ },
+ "handle_models": 38,
+ "loop_scenes": 83,
+ "candidates": {
+  "g1": {
+   "scenes": 83,
+   "complete": 77,
+   "blocked_mid_travel": 0,
+   "blocked_from_start": 6,
+   "min_clearance_cm": {
+    "min": -0.76,
+    "p10": 0.04,
+    "median": 0.76,
+    "p90": 2.79,
+    "max": 6.12
+   },
+   "static_min_clearance_cm": {
+    "min": 0.38,
+    "p10": 1.75,
+    "median": 2.73,
+    "p90": 4.71,
+    "max": 6.12
+   },
+   "static_blocked_scenes": 0,
+   "nearest_geom_at_minimum": [
+    [
+     "door_g1",
+     3
+    ],
+    [
+     "door_g1",
+     3
+    ],
+    [
+     "door_g1",
+     2
+    ],
+    [
+     "door_g1",
+     2
+    ],
+    [
+     "door_g1",
+     2
+    ],
+    [
+     "door_g1",
+     2
+    ]
+   ]
+  },
+  "g2_post_pos": {
+   "scenes": 83,
+   "complete": 77,
+   "blocked_mid_travel": 0,
+   "blocked_from_start": 6,
+   "min_clearance_cm": {
+    "min": -0.76,
+    "p10": 0.04,
+    "median": 0.76,
+    "p90": 2.79,
+    "max": 6.12
+   },
+   "static_min_clearance_cm": {
+    "min": 0.38,
+    "p10": 1.75,
+    "median": 2.73,
+    "p90": 4.71,
+    "max": 6.12
+   },
+   "static_blocked_scenes": 0,
+   "nearest_geom_at_minimum": [
+    [
+     "door_g1",
+     3
+    ],
+    [
+     "door_g1",
+     3
+    ],
+    [
+     "door_g1",
+     2
+    ],
+    [
+     "door_g1",
+     2
+    ],
+    [
+     "door_g1",
+     2
+    ],
+    [
+     "door_g1",
+     2
+    ]
+   ]
+  },
+  "g2_post_neg": {
+   "scenes": 83,
+   "complete": 77,
+   "blocked_mid_travel": 0,
+   "blocked_from_start": 6,
+   "min_clearance_cm": {
+    "min": -0.76,
+    "p10": 0.04,
+    "median": 0.76,
+    "p90": 2.79,
+    "max": 6.12
+   },
+   "static_min_clearance_cm": {
+    "min": 0.38,
+    "p10": 1.75,
+    "median": 2.73,
+    "p90": 4.71,
+    "max": 6.12
+   },
+   "static_blocked_scenes": 0,
+   "nearest_geom_at_minimum": [
+    [
+     "door_g1",
+     3
+    ],
+    [
+     "door_g1",
+     3
+    ],
+    [
+     "door_g1",
+     2
+    ],
+    [
+     "door_g1",
+     2
+    ],
+    [
+     "door_g1",
+     2
+    ],
+    [
+     "door_g1",
+     2
+    ]
+   ]
+  },
+  "g2_over": {
+   "scenes": 83,
+   "complete": 0,
+   "blocked_mid_travel": 0,
+   "blocked_from_start": 83,
+   "min_clearance_cm": {
+    "min": -9.04,
+    "p10": -8.47,
+    "median": -7.57,
+    "p90": -5.97,
+    "max": -2.53
+   },
+   "static_min_clearance_cm": {
+    "min": -3.15,
+    "p10": -2.94,
+    "median": -0.86,
+    "p90": 1.08,
+    "max": 1.39
+   },
+   "static_blocked_scenes": 67,
+   "nearest_geom_at_minimum": [
+    [
+     "door_g1",
+     4
+    ],
+    [
+     "door_g1",
+     3
+    ],
+    [
+     "door_g1",
+     3
+    ],
+    [
+     "door_g1",
+     3
+    ],
+    [
+     "door_g1",
+     3
+    ],
+    [
+     "door_g1",
+     3
+    ]
+   ]
+  }
+ },
+ "both_feasible_with_g1": {
+  "g2_post_pos": 77,
+  "g2_post_neg": 77,
+  "g2_over": 0
+ },
+ "failed_scenes": []
+}

@@ -63,5 +63,5 @@ demonstration episodes, 95% intervals over episodes. **The frames are in the tra
 /data/xinyizheng/envs/starvla/bin/python scripts/rc365/s1_2_plot_diagnostics.py
 ```
 
-The GPU part (about 16 minutes on one card, through the shared queue) is in `EXPERIMENTS.md`, section 13.
+The GPU part (about 16 minutes on one card, through the shared queue) is in `EXPERIMENTS.md`, section 20.
 """)

@@ -1,0 +1,16 @@
+{
+ "task": "TurnOffStove",
+ "split": "pretrain",
+ "episode": 0,
+ "steps": [
+  0,
+  74,
+  149,
+  224
+ ],
+ "robot0_agentview_left": 36.433818757879095,
+ "robot0_agentview_right": 36.48985630589493,
+ "robot0_eye_in_hand": 38.22067754645806,
+ "min": 35.952503540594634,
+ "mean": 37.04811753674403
+}

@@ -1,6 +1,6 @@
 # affordance 模块 S1-2：接口诊断（Q1 重新计分 + Q7 开环增益）
 
-AFFO-53（AFFO-49 的 S1-2），VLA Engineer，2026-12-08。分支 `agent/vla-engineer/affo-53`。命令登记在 `EXPERIMENTS.md` 第 13 节。
+AFFO-53（AFFO-49 的 S1-2），VLA Engineer，2026-12-08。分支 `agent/vla-engineer/affo-53`。命令登记在 `EXPERIMENTS.md` 第 20 节（`main` 上只有文档、图和命令；代码在这个分支上，带着 AFFO-20，和 AFFO-20 一起进 `main`）。
 对象是 AFFO-20 的四个模型（R0 无计划；R1 路线 A；R2 路线 A + 挪过的计划；R3 路线 D + 挪过的计划，各 12000 步，一个种子）。AFFO-20 的输出和脚本没有改动。
 
 **一句话结论（事实）：** R2 对挪动计划的反应是“走了一半”而不是“没动”：配对位移 f = 0.53 [0.47, 0.59]，3 cm 判据（0/160 到 5/160）看不见这一半；R1 才是真失败（f 中位数 0.05，开环增益 γ = 0.04，三个检查点都是低且平）；R3 的 f 和 R1 配对差 +0.05 [−0.18, 0.23]，开环 γ = 0.35。Q7 的预设分支：R1 落在“低且平”，R2、R3 落在“中间”（只报告，不做 P0 探针）。
@@ -100,4 +100,4 @@ R2 的轨迹有 62% 在某一点进过挪动接触点 5 cm 内（36% 进过 3 cm
 
 ## 5 位置与复现
 
-输出：`$W/runs/affordance_module/s1_2_diag_v1/`（`q1/`、`q7/`、`merged/`、`run_record.json`）。`q1_config_resolved.json`、`q7/predictions/infer_config_resolved.json` 记录解析后的配置，`q7/snapshots/snapshots_meta.json` 记录快照、编辑和代码提交，`run_record.json` 记录最终提交、种子、队列作业（`164_s1_2_q7`，卡 1，19:53–20:09）和 GPU 用量。命令见 `EXPERIMENTS.md` 第 13 节；图在 `report/media/weekly_2026_12_07/interface_diagnostics/`，周报部分是 `scripts/report/weekly_2026_12_07_interface_diagnostics.py`。
+输出：`$W/runs/affordance_module/s1_2_diag_v1/`（`q1/`、`q7/`、`merged/`、`run_record.json`）。`q1_config_resolved.json`、`q7/predictions/infer_config_resolved.json` 记录解析后的配置，`q7/snapshots/snapshots_meta.json` 记录快照、编辑和代码提交，`run_record.json` 记录最终提交、种子、队列作业（`164_s1_2_q7`，卡 1，19:53–20:09）和 GPU 用量。命令见 `EXPERIMENTS.md` 第 20 节；图在 `report/media/weekly_2026_12_07/interface_diagnostics/`，周报部分是 `scripts/report/weekly_2026_12_07_interface_diagnostics.py`。

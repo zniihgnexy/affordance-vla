@@ -1,0 +1,22 @@
+[
+ {
+  "role": "both_feasible",
+  "episode": 43,
+  "handle_model": "CabinetHandle027",
+  "why": "g1 and g2_post_pos, g2_post_neg feasible along the whole travel; smallest clearance of the three 6.1 cm"
+ },
+ {
+  "role": "blocked_from_start",
+  "episode": 7,
+  "handle_model": "CabinetHandle005",
+  "candidate": "g1",
+  "why": "g1 blocked from the start by stack_4_right_group_1_2_door_g2 (-0.8 cm)"
+ },
+ {
+  "role": "tightest_static",
+  "episode": 101,
+  "handle_model": "CabinetHandle015",
+  "candidate": "g1",
+  "why": "g1 feasible but the smallest margin to a fixed part of any scene: +0.38 cm to counter_2_main_group_top_left_1"
+ }
+]

@@ -1,0 +1,92 @@
+# VLA Pipeline v4 after the direction change of 3 Dec 2026 (docs/vla/2026-11-25_VLA_branch_Pipeline_v4.md, section 2),
+# simplified: the 30 Nov version listed inputs, outputs, borrowed and new parts in every box; this one keeps a noun
+# phrase per box and leaves the detail to the text. Top: test time. Bottom: training only.
+# Colours as in paper.yaml: gold = open-source starVLA; orange = ours; grey = data; red dashed = training only.
+# Crops: v4_agent.png (a recorded RoboCasa365 CoffeeSetupMug frame); v4d_knob.png (a TurnOffStove touch with its contact,
+# turning direction and turn axis, label_followups/TurnOffStove_ep8.png); v4s_outcome.png (the same CoffeeSetupMug
+# demonstration 20 steps after the grasp, weekly_2026_11_23/interaction_labels/CoffeeSetupMug_ep0.png, third panel).
+paper: paper.yaml
+figure:
+  id: v4_model_detail
+  width: 700
+  pptx_app: office
+
+layout: col
+gap: 16
+
+panels:
+  - id: band_test
+    frame: none
+    body:
+      - row:
+          gap: 16
+          align: center
+          body:
+            - col:
+                id: c_in
+                gap: 6
+                align: center
+                body:
+                  - {id: agent, shape: image, w: 56, snap: false, src: v4_agent.png, caption: "camera views"}
+                  - {id: instr, text: "**Instruction**\n“put the mug under\nthe coffee machine”", role: neutral}
+            - {id: vlm, shape: trapezoid, text: "**VLM**\nQwen3-VL + LoRA", role: backbone}
+            - group:
+                id: g_ours
+                title: "Interaction representation (ours)"
+                fill: orange.pale
+                pad: 7
+                body:
+                  - row:
+                      gap: 12
+                      align: center
+                      body:
+                        - {id: head, text: "**Interaction head**\nwhere · how ·\nwhat moves after", role: core}
+                        - {id: plan, shape: image, w: 64, snap: false, src: v4d_knob.png, caption: "interaction plan"}
+            - {id: act, text: "**Action head**\nexecutes the plan", role: backbone}
+            - {id: out, shape: image, w: 56, snap: false, src: v4s_outcome.png, caption: "actions"}
+
+  - id: band_train
+    title: "Training only"
+    title_align: left
+    frame: dashed
+    pad: 6
+    body:
+      - row:
+          gap: 14
+          align: center
+          body:
+            - {id: replay, text: "**Simulator replay**\nexact 3D contacts", role: neutral}
+            - {id: labels, text: "**3D interaction labels**\nper object category", role: neutral}
+            - {id: cf, text: "**Affordance counterfactuals**\nnew target → new plan", role: neutral}
+
+edges:
+  - {from: agent.e, to: vlm.w}
+  - {from: instr.e, to: vlm.w}
+  - {from: vlm.e, to: head.w}
+  - {from: head.e, to: plan.w}
+  - {from: plan.e, to: act.w}
+  - {from: act.e, to: out.w}
+  - {from: vlm.n, to: act.n, route: bus, bend: 44, label: "image features"}
+  - {from: replay.e, to: labels.w}
+  - {from: labels.e, to: cf.w}
+  - {from: labels.n, to: head.s, color: red, dash: true, label: "targets"}
+  - {from: cf.n, to: act.s, color: red, dash: true, label: "teaches it to obey"}
+
+legend:
+  corner: se
+  dir: row
+  box: false
+  items:
+    - {text: "open source (starVLA)", color: gold.light, kind: swatch}
+    - {text: "ours", color: orange.light, kind: swatch}
+    - {text: "training only", color: red, kind: dashed}
+
+caption: >-
+  \textbf{Pipeline v4: the VLA predicts how an object can be acted on, and its actions execute that prediction.}
+  A VLM (starVLA, open source, with a LoRA we train) reads the camera views and the instruction. Our interaction head
+  predicts where the target can be touched, how (approach and closing direction) and what moves after the touch; the
+  result is a short interaction plan that the action head, which also reads the VLM's features, turns into actions.
+  Training only (dashed): category-level 3D interaction labels from replayed simulator demonstrations supervise the
+  head, and affordance counterfactuals (switch the target, recompute its affordance, rewrite the actions) teach the
+  action head to follow the plan. Crops: a RoboCasa365 kitchen frame, a knob touch with its contact, turning
+  direction and axis, and the demonstration after the grasp.
