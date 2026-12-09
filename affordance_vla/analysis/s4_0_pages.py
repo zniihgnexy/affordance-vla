@@ -92,8 +92,9 @@ def episode_page(episode: Episode, row: dict, ckpt: str, commit: str):
     moments = episode.moments()
     steps = np.asarray(episode.chunks["step"])
     distance, attr = episode.distance_cm(), attribute(episode, row)
-    fig = plt.figure(figsize=(14, 15.5))
-    grid = fig.add_gridspec(7, 4, height_ratios=[0.45, 3.0, 0.35, 3.0, 2.4, 0.35, 3.0], hspace=0.3, wspace=0.08)
+    fig = plt.figure(figsize=(12.5, 13.5))
+    grid = fig.add_gridspec(7, 4, height_ratios=[0.45, 3.0, 0.35, 3.0, 2.4, 0.35, 3.0], hspace=0.3, wspace=0.08,
+                           top=0.93, bottom=0.03, left=0.05, right=0.97)
     fig.text(0.02, 0.992, header_text(episode, row, ckpt, commit), fontsize=7.5, va="top",
              color="red" if not row["success"] else "black")
     # A: the input, both cameras at their first frame (256 px shown larger); green star = true part position

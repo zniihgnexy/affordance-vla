@@ -120,13 +120,13 @@ def draw_overlay(ax, over: dict[str, Any]) -> None:
     """Paint one overlay dict on a matplotlib axis (gripper path cyan, part star, action chunk orange)."""
     ax.imshow(over["image"], extent=(0, 256, 256, 0))
     ax.plot(*over["future"].T, color="white", lw=0.8, ls=":", alpha=0.7)
-    ax.plot(*over["past"].T, color="cyan", lw=1.6)
+    ax.plot(*over["past"].T, color="#ff7f0e", lw=1.6)
     if over["chunk"] is not None:
         chunk = over["chunk"]
-        ax.plot(*chunk[: over["chunk_executed"] + 1].T, color="orange", lw=2.4, marker=".", ms=4)
-        ax.plot(*chunk[over["chunk_executed"]:].T, color="orange", lw=1.2, ls="--")
-    ax.plot(*over["part"], marker="*", color="yellow", ms=11, mec="black", mew=0.6)
-    ax.plot(*over["gripper"], marker="o", color="cyan", ms=5, mec="black", mew=0.6)
+        ax.plot(*chunk[: over["chunk_executed"] + 1].T, color="#1f77b4", lw=2.4, marker=".", ms=4)
+        ax.plot(*chunk[over["chunk_executed"]:].T, color="#1f77b4", lw=1.2, ls="--")
+    ax.plot(*over["part"], marker="*", color="#2ca02c", ms=11, mec="black", mew=0.6)
+    ax.plot(*over["gripper"], marker="o", color="#ff7f0e", ms=5, mec="black", mew=0.6)
     ax.set_xlim(0, 256)
     ax.set_ylim(256, 0)
     ax.set_xticks([])
@@ -166,10 +166,10 @@ def pair_figure(rows: list[tuple[Episode, str | None]], camera: str = "left", ti
             axes[r, c].set_title(f"{moment}  (step {over['step']})" if r == 0 else f"step {over['step']}", fontsize=8)
         axes[r, 0].text(4, 6, label_of(episode, failure), fontsize=6.5, va="top", color="black",
                         bbox={"facecolor": "white", "alpha": 0.85, "pad": 1.5, "lw": 0})
-    handles = [Line2D([], [], color="cyan", lw=1.6, label="executed gripper path"),
+    handles = [Line2D([], [], color="#ff7f0e", lw=1.6, label="executed gripper path"),
                Line2D([], [], color="white", lw=1, ls=":", label="path still to come"),
-               Line2D([], [], color="orange", lw=1.8, label="action chunk (xyz, scaled; first 8 steps solid)"),
-               Line2D([], [], marker="*", color="yellow", mec="black", ls="", label="manipulated part")]
+               Line2D([], [], color="#1f77b4", lw=1.8, label="action chunk (xyz, scaled; first 8 steps solid)"),
+               Line2D([], [], marker="*", color="#2ca02c", mec="black", ls="", label="manipulated part (true pos.)")]
     fig.legend(handles=handles, loc="lower center", ncol=4, fontsize=7, frameon=False)
     if title:
         fig.suptitle(title, fontsize=9)

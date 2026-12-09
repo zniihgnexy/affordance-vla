@@ -26,7 +26,7 @@ def _dot(draw, point: np.ndarray, fill, radius: int) -> None:
 
 
 def draw_frame(episode: Episode, camera: str, step: int, failure: str | None, chunk: bool = True,
-               green: bool = False):
+               green: bool = True):
     """One annotated frame (PIL image) of the episode at the recorded frame nearest to `step`."""
     from PIL import Image, ImageDraw
 
@@ -35,7 +35,7 @@ def draw_frame(episode: Episode, camera: str, step: int, failure: str | None, ch
     draw = ImageDraw.Draw(image)
     _line(draw, over["past"], (255, 127, 14) if green else (0, 255, 255), 3)
     if chunk and over["chunk"] is not None:
-        _line(draw, over["chunk"], (255, 165, 0), 3)
+        _line(draw, over["chunk"], (31, 119, 180), 3)
     _dot(draw, over["part"], (44, 160, 44) if green else (255, 255, 0), 7)
     _dot(draw, over["gripper"], (255, 127, 14) if green else (0, 255, 255), 5)
     draw.rectangle((0, 0, 256 * SCALE, 30), fill=(255, 255, 255))

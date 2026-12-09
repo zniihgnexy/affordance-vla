@@ -67,8 +67,9 @@ def summary_page(summary: dict[str, Any], by_cell: dict[str, dict[int, dict[str,
         ax.bar(names, counts, bottom=bottom, color=COLOURS[cls], label=cls)
         bottom += counts
     ax.set_ylabel("episodes")
-    ax.set_title("Attribution (record-wrong: n/a, the base has no record; 'other': none needed)", fontsize=9)
-    ax.legend(fontsize=7)
+    ax.set_title("Attribution (record-wrong: n/a, no record; 'other': none)", fontsize=9)
+    ax.set_ylim(0, 78)
+    ax.legend(fontsize=7, ncol=3, loc="upper center")
     for a in axes:
         a.tick_params(axis="x", labelrotation=35, labelsize=7)
     fig.tight_layout()
