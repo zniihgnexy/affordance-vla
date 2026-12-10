@@ -791,6 +791,49 @@ gives 17/80 vs 40/80, paired -0.287 [-0.400, -0.188] (episodes) / [-0.392, -0.18
 0.97 GPU h, no closed loop overlapping another; the render command reproduced on `PickPlaceCounterToCabinet_A_true_000`. Only the record, figures, weekly
 section and this section are in `main`; the code (derived from `agent/vla-engineer/affo-55`, carrying AFFO-20) stays on `agent/vla-engineer/affo-60` (`c44fd38`).
 
+## 24b. R0 visual review package: the learned map in use, 80 episodes of S3-2 (AFFO-65, S3-V of AFFO-49; server CPU for the data, one GPU minute for the maps, Mac for the notebook)
+
+The member's request (2026-12-09): see the learned map being used, step by step, for the 80 closed-loop episodes of S3-2 (AFFO-60): two views -> dense map -> decoded
+candidates -> `interaction_record/v1` -> the 21-number plan -> FiLM F 4k -> gripper path -> result, with the review standard v1 (AFFO-49 comment) of 7 panels per episode.
+Only new files (`affordance_vla/viz/r0_*.py`, the scripts below); nothing existing is changed. Selection rule (fixed before looking at results): A = the first 4 episodes of each task by seed order,
+B = episodes where the map plan and the true plan disagree, at most 8 per task by seed order; 43 episodes are drawn. Output: `$W/runs/affordance_module/s3_v_review_v1/`
+(`maps/` CPU, `maps_gpu/` GPU, `replay_v3/`, `bundle_v2/`, `logs/`; the first round's `replay/`, `replay_v2/` and `bundle/` stay). A map is drawn only for an episode whose recomputed decode matches
+the saved plan within 1 mm (same candidates, same selected one, selected contact <= 1 mm); the others are marked in the table. Round 1 (CPU, 28 of 80 within 1 mm) drew no maps; round 2 (GPU, 80 of 80) draws them.
+
+```bash
+source envs/server/project_env.sh
+# 1a. (CPU, about 4 s per episode, 8 threads) the dense map of every episode start again on the CPU, compared with plans/*.json (round 1: not within 1 mm, not used)
+python scripts/affordance/r0_recompute_maps.py --device cpu --text cache model       # -> maps/cpu_bf16_text_{cache,model}/compare.json
+# 1b. (GPU, shared queue, one card, about 1 minute) the same on the device and dtype of the S3-2 prediction; saves the raw dense output of every episode and compare.json
+bash scripts/server/submit_queue_job.sh 164 r0_recompute 16000 1 "cards=0 1 2 3 5 6 7" -- bash $PWD/scripts/affordance/run_r0_recompute_gpu.sh --out runs/affordance_module/s3_v_review_v1/maps_gpu
+# 2. (CPU, osmesa, one process per task, 8 in all, about 8 min) replay the states of episodes 0-2 of each task, map plan and true plan:
+#    trajectories, 4 key frames (JPEG; "no contact: closest approach" written on the ones that are not the event they are named after), a side by side video (<= 20 s, 10 fps)
+#    with the map's high-score cells drawn for the episodes whose map matches (--maps, default maps_gpu/cuda_bf16_text_model)
+source envs/server/project_env.sh rc365
+export PYTHONPATH=$PWD:$W/repos/starVLA_rc365:$PYTHONPATH
+for T in CoffeeSetupMug OpenCabinet OpenDrawer PickPlaceCounterToCabinet PickPlaceCounterToStove PickPlaceSinkToCounter TurnOffStove TurnOnSinkFaucet; do
+  "$RC365_PYTHON" scripts/rc365/r0_replay_states.py --task $T --out runs/affordance_module/s3_v_review_v1/replay_v3 &
+done; wait
+# 3. (CPU, seconds) the data bundle for the notebook (about 20 MB); the maps of the drawn episodes that match within 1 mm go in
+python scripts/report/r0_make_bundle.py --out $W/runs/affordance_module/s3_v_review_v1/bundle_v2 --replay $W/runs/affordance_module/s3_v_review_v1/replay_v3
+# 4. (Mac, env affordance-vla-sim, about 1.5 min) copy bundle_v2/ to report/media/2026-12-09_affordance_R0_review/bundle/ and the key frames and videos of replay_v3/ (not the *_traj.npz, *_keys.json)
+#    to .../replay/, then build and run the notebook (media 40 MB or less)
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/report/build_r0_review.py
+```
+
+Tests: `tests/viz/test_r0_select.py`, `tests/viz/test_r0_review.py`. Record: `docs/vla/2026-12-09_VLA_branch_affordance模块_S3-V_R0审核包.md`. Weekly section: `scripts/report/weekly_2026_12_07_affordance_r0_review.py`.
+Cost: GPU about 0.016 h (one queue job, 59 s on one card; approved <= 0.1 h of what S3-2 left unused).
+
+VLA Lead acceptance (2026-12-10, round 2 at `13a2911`; check outputs in `$W/runs/affordance_module/affo65_accept/`): the queue record shows one job, submitted
+once, on one card (card 1, 59 s, about 0.016 GPU h); two episodes decoded again from `maps_gpu/cuda_bf16_text_model/*.npz` give the same candidates and the
+same selected contact as `s3_2_end_to_end_v1/plans/*.json` (0.00 mm, `redecode.json`), and `compare.json` has 80 of 80 within 1 mm; media 35.4 MB (JPEG key
+frames and pages); the notebook was rebuilt and run on the Mac from the bundle in 65 s, no window opened; pytest 858 passed and ruff clean on the branch;
+on the NAS only new directories under `s3_v_review_v1/`. Checklist item 1 (the highest scores on the handle, mug handle or knob): not met. The top-score
+cell is within 3 cm of the true contact in 7 of the 43 drawn episodes; the high-score area is a broad patch. This is a finding of the package, not a defect.
+Only the notebook, its builder (`scripts/report/build_r0_review.py`, `scripts/report/r0_review_text.py`), the media, the record, the weekly section
+`scripts/report/weekly_2026_12_07_affordance_r0_review.py` and this section are in `main`. The builder imports `affordance_vla/viz/r0_*.py`, which stays
+with the other code and tests on `agent/vla-engineer/affo-65` (`13a2911`, carrying AFFO-20), so steps 1-4 are run from that branch.
+
 ## 25. Hard test set and base-policy drop gate: S4-0 (AFFO-62, of AFFO-49; server, GPU one job <= 3 h)
 
 Platforms M = CoffeeSetupMug x grasp the handle, D = OpenDrawer x pull open; seven cells evaluated (nine defined in `configs/rc365/s4_0/conditions.yaml`), 60 paired

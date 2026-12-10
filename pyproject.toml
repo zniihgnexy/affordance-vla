@@ -31,6 +31,7 @@ select = ["E", "F", "W", "I"]
 "scripts/report/build_*.py" = ["E501"]
 "scripts/report/weekly_*.py" = ["E501"]
 "scripts/report/stage2_viz_text.py" = ["E501"]  # the notebook captions
+"scripts/report/r0_review_text.py" = ["E501"]  # the R0 notebook text (AFFO-65)
 
 [tool.ruff.lint.isort]
 known-first-party = ["affordance_vla"]
