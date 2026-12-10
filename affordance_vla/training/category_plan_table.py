@@ -17,6 +17,11 @@ import numpy as np
 from affordance_vla.plan.rc365_plan import KINDS, PlanEvent, canonical_line, episode_plans
 
 # `closing` is written in the sign convention of rc365_plan.canonical_line (see table_arrays)
+# The frames: S4-1's labels are in the base BODY's frame (`rc365_afford_labels.base_pose`, the S2-1 heads' frame); the plan
+# vectors, `rel` (the gripper) and the policy live in the OBSERVATION's base frame (`state.base_position`). Same axes, and the
+# observation's origin is 0.70 m higher (checked in 12 scenes of M and D, `drot` 0 and `dpos` (0, 0, 0.7) in every one; AFFO-66
+# found it when the first K-GT plans pointed 35 cm above the gripper). Directions are unchanged; a point moves by this.
+OBS_FRAME_Z_M = 0.7
 EVENT_KEYS = ("kind", "contact", "approach", "closing", "motion", "turn", "event_step", "rel", "gripper")
 
 
@@ -30,6 +35,8 @@ def table_arrays(label: Mapping) -> dict:
         raise ValueError(f"unknown event kind {kind!r}; expected one of {KINDS}")
     rel = np.asarray(label["rel"], dtype=float)
     event = PlanEvent(kind, *(np.asarray(label[k], dtype=float) for k in ("contact", "approach", "closing", "motion", "turn")))
+    event = PlanEvent(event.kind, event.contact - np.array([0.0, 0.0, OBS_FRAME_Z_M]), event.approach, event.closing,
+                      event.motion, event.turn)
     # the closing line has one sign convention in every plan the policy sees: the largest component positive (rc365_plan);
     # S4-1's label uses "first component positive", which differs for lines nearly orthogonal to the first axis (4-9 %)
     event = PlanEvent(event.kind, event.contact, event.approach, canonical_line(event.closing), event.motion, event.turn)

@@ -2,7 +2,7 @@
 
 `CategoryOracle` is `PlanOracle` with the event of the plan taken from the category-level label of the instance the policy
 meets (S4-1: `rc365_category`, the test-time truth of I-GT and K-GT): the label is read once at the episode start, in the
-instance's body frame (`CategoryModel.target`, no demonstration read), and carried with the instance's pose at every query (as
+instance's body frame (`CategoryModel.target`, no demonstration read), and carried with the instance's pose, in the observation's base frame (the policy's, `PlanOracle._frame`), at every query (as
 `rc365_category.per_step_labels` does for the training labels), so the plan keeps pointing at the handle when the object or the
 drawer moves. The event fields are those of the K-GT plan tables (`rc365_category.event_arrays`): contact = the label's
 `centre`, approach = its `path`, closing = its line (`rc365_plan.canonical_line`), motion = its direction (drawer), turn = 0,
@@ -22,7 +22,7 @@ import numpy as np
 from affordance_vla.affordance import category as cat
 from affordance_vla.plan.rc365_plan import PlanEvent, canonical_line
 from affordance_vla.sim import rc365_category_data as data
-from affordance_vla.sim.rc365_afford_labels import _body_pose, base_pose
+from affordance_vla.sim.rc365_afford_labels import _body_pose
 from affordance_vla.sim.rc365_plan_feed import PlanFeed
 from affordance_vla.sim.rc365_plan_feed_pred import PredictedPlanFeed
 from affordance_vla.sim.rc365_plan_oracle import PlanOracle
@@ -44,7 +44,7 @@ class CategoryOracle(PlanOracle):
     def reset(self, env, seed: int, obs: dict) -> None:
         self._labels, self.first_point_gap = {}, None
         super().reset(env, seed, obs)
-        base_rot, base_pos = base_pose(self.env)
+        base_pos, base_rot = self._frame(obs)
         placed = self._placed(obs)
         self.start = {"centre_world": (base_pos + base_rot @ placed["centre"]).tolist(),
                       "point_world": (base_pos + base_rot @ placed["point"]).tolist()}
@@ -59,12 +59,12 @@ class CategoryOracle(PlanOracle):
 
     def _placed(self, obs: dict) -> dict:
         rot, pos = _body_pose(self.env, self.body)
-        base_rot, base_pos = base_pose(self.env)
+        base_pos, base_rot = self._frame(obs)  # the observation's base frame, the policy's (not the base body's)
         return self._label().in_base(cat.InstanceGeometry("", None, rot, pos, base_rot, base_pos))
 
     def _event(self, obs: dict) -> PlanEvent:
         placed = self._placed(obs)
-        base_rot, base_pos = base_pose(self.env)
+        base_pos, base_rot = self._frame(obs)
         self.point_now = placed["point"]
         self._world, self._rotation = base_pos + base_rot @ placed["centre"], base_rot
         return PlanEvent("slide" if self.is_part else "grasp", placed["centre"], placed["path"],

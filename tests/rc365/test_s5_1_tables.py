@@ -11,7 +11,7 @@ import pytest
 
 from affordance_vla.plan.rc365_plan import PLAN_DIM, PlanEvent, episode_plans
 from affordance_vla.training import rc365_plan_hooks as hooks
-from affordance_vla.training.category_plan_table import EVENT_KEYS, table_arrays, write_row
+from affordance_vla.training.category_plan_table import EVENT_KEYS, OBS_FRAME_Z_M, table_arrays, write_row
 from affordance_vla.training.rc365_plan_data import PlanTable
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[2]
 def _label(steps: int = 30, event_step: int = 20, kind: str = "grasp") -> dict:
     rng = np.random.default_rng(0)
     rel = np.cumsum(rng.normal(0, 0.01, (steps, 3)), axis=0)
-    return {"kind": np.array(kind), "contact": rel[event_step] + 0.01, "approach": np.array([0.0, 0.0, -1.0]),
+    # the label is in the base body's frame, 0.70 m below the observation's (`rel`'s): see category_plan_table.OBS_FRAME_Z_M
+    return {"kind": np.array(kind), "contact": rel[event_step] + 0.01 + np.array([0.0, 0.0, OBS_FRAME_Z_M]), "approach": np.array([0.0, 0.0, -1.0]),
             "closing": np.array([1.0, 0.0, 0.0]), "motion": np.zeros(3), "turn": np.zeros(3),
             "event_step": np.int64(event_step), "rel": rel, "gripper": np.where(np.arange(steps) > event_step, 1.0, -1.0)}
 
@@ -28,8 +29,10 @@ def _label(steps: int = 30, event_step: int = 20, kind: str = "grasp") -> dict:
 def test_row_equals_build_plan_table_rule():
     label = _label()
     row = table_arrays(label)
-    event = PlanEvent("grasp", label["contact"], label["approach"], label["closing"], label["motion"], label["turn"])
+    contact = label["contact"] - np.array([0.0, 0.0, OBS_FRAME_Z_M])
+    event = PlanEvent("grasp", contact, label["approach"], label["closing"], label["motion"], label["turn"])
     assert row["plans"].shape == (30, PLAN_DIM)
+    np.testing.assert_allclose(row["contact"], label["rel"][20] + 0.01, atol=1e-9)  # in the frame of `rel`
     np.testing.assert_array_equal(row["plans"], episode_plans(event, 20, label["rel"]))
     assert not row["plans"][21:].any() and row["plans"][20].any()
 

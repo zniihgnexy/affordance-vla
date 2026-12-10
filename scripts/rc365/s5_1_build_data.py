@@ -110,6 +110,19 @@ def _meta_key(path: Path) -> tuple:
     return (meta["layout_id"], meta["style_id"], instance), scaled
 
 
+def contact_gap_cm(folder: Path) -> dict:
+    """Distance (cm) between the plan's contact and the gripper at the event step, over the rows of a plan table folder:
+    a frame error (the first K-GT tables had 70 cm) shows here at once."""
+    gaps = []
+    for path in sorted(folder.glob("episode_*.npz")):
+        with np.load(path) as row:
+            gaps.append(100 * float(np.linalg.norm(row["contact"] - row["rel"][int(row["event_step"])])))
+    if not gaps:
+        return {"rows": 0}
+    q = np.percentile(gaps, [50, 90, 100])
+    return {"rows": len(gaps), "median": round(float(q[0]), 1), "p90": round(float(q[1]), 1), "max": round(float(q[2]), 1)}
+
+
 def check(cfg: dict) -> dict:
     s41, out = W / cfg["s4_1"], W / cfg["out"]
     mix = _registry(REPO / cfg["registry"]).DATASET_NAMED_MIXTURES[cfg["mixture"]]
@@ -138,7 +151,10 @@ def check(cfg: dict) -> dict:
     test = [r for r in test if r["condition"] == "M_tall_thin"]
     test_scenes = [(r["layout_id"], r["style_id"], r["built"]["instance"].split("/")[-1]) for r in test]
     shared = [s for s in test_scenes if s in train_scenes]
-    result = {"rows": rows, "excluded_episode_index": excluded, "mug_episodes_with_object_scale": scaled,
+    gaps = {f"{table}/{t}": contact_gap_cm(out / table / t)
+            for table in ("plans_kgt", "plans_cf") for t in cfg["tasks"]}
+    gaps |= {f"plans_v2/{t}": contact_gap_cm(W / cfg["plans_v2"] / t) for t in cfg["tasks"]}  # AFFO-20's, the reference
+    result = {"rows": rows, "contact_to_gripper_at_event_cm": gaps, "excluded_episode_index": excluded, "mug_episodes_with_object_scale": scaled,
               "tall_thin": {"episodes": len(test), "scale": test[0]["built"]["object_scale"],
                             "layout_style_instance_in_training": len(shared),
                             "training_layout_style_instance_triples": len(train_scenes)}}
