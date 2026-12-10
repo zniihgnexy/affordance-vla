@@ -58,7 +58,8 @@ def main() -> None:
     work = Path(os.environ.get("W", "/mnt/nas/xinyizheng/affordance_vla"))
     out = work / cfg["out"]
     demos = json.loads((out / "demos.json").read_text())
-    excluded = out / "check/excluded_demos.json"  # written by s5_3_check_split.py: same kitchen + instance as a benchmark scene
+    # written by s5_3_check_split.py: demos with the same kitchen + instance as a benchmark scene
+    excluded = out / "check/excluded_demos.json"
     if excluded.exists():
         drop = set(json.loads(excluded.read_text()))
         demos = [d for d in demos if d["name"] not in drop]
