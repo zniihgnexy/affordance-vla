@@ -5,6 +5,9 @@
 base: ../plan_eval_A.yaml
 episodes: 10
 clients: 12
+# the simulator states + actions + plan queries of ALL 10 episodes of every cell (the review package of AFFO-49 / visualisation standard v1
+# redraws action chunks, gripper track and plan from them; route F with a given plan has no map head, so no heat map exists)
+record_states: 10
 plan:
   mode: F
   record_pose: true
