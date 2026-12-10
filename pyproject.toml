@@ -37,6 +37,7 @@ select = ["E", "F", "W", "I"]
 # AFFO-66 (S5-1): long docstrings and comments in the new modules
 "affordance_vla/training/category_plan_table.py" = ["E501"]
 "affordance_vla/**/s5_1_*.py" = ["E501"]
+"affordance_vla/sim/rc365_plan_feed_cat.py" = ["E501"]
 "configs/rc365/data_registry_s5_1/*.py" = ["E501"]
 "scripts/rc365/s5_1_*.py" = ["E501"]
 "tests/**/test_s5_1_*.py" = ["E501"]

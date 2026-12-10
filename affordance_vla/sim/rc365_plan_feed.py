@@ -21,10 +21,13 @@ from affordance_vla.sim.rc365_policy_io import build_example
 
 class PlanFeed:
     def __init__(self, stats: dict, task: str, mode: str, given: str, shift_m: float, record_pose: bool = False):
-        self.oracle = PlanOracle(stats, task, given, shift_m, record_pose)
+        self.oracle = self._make_oracle(stats, task, given, shift_m, record_pose)
         self.mode, self.cameras = mode, load_cameras()
         self.record_pose = record_pose
         self.queries: list[dict] = []
+
+    def _make_oracle(self, stats: dict, task: str, given: str, shift_m: float, record_pose: bool):
+        return PlanOracle(stats, task, given, shift_m, record_pose)
 
     def reset(self, env, seed: int, obs: dict) -> None:
         self.oracle.reset(env, seed, obs)

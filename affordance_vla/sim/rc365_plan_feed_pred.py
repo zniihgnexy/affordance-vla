@@ -54,7 +54,7 @@ class PredictedPlanFeed(PlanFeed):
 
     def reset(self, env, seed: int, obs: dict) -> None:
         super().reset(env, seed, obs)
-        self.pred = json.loads((self.preds / f"{self.oracle.task}_{seed}.json").read_text())
+        self.pred = json.loads((self.preds / self._pred_name(seed)).read_text())
         self.pose_s21 = s2_1_pose(np.asarray(self.pred["s21_R"]), np.asarray(self.pred["s21_t"]))
         record = None if self.pred["record"] is None else Record.from_dict(self.pred["record"])
         self.map_plan = None if record is None else map_plan_from_record(record, self.pose_s21)
@@ -66,6 +66,9 @@ class PredictedPlanFeed(PlanFeed):
             ),
             "pixels": self._pixels_match(env),
         }
+
+    def _pred_name(self, seed: int) -> str:
+        return f"{self.oracle.task}_{seed}.json"
 
     def _pixels_match(self, env) -> bool:
         return pixel_hash(render_views(inner_env(env))["rgb"]) == self.pred["frame_sha"]
