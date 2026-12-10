@@ -446,26 +446,26 @@
   },
   {
    "cell": "CoffeeSetupMug/swap_mug",
-   "sample": "cfa_CoffeeSetupMug_0014_mug_15_as_placed",
-   "page": "cf_cfa_CoffeeSetupMug_0014_mug_15_as_placed.jpg",
-   "kept": true
-  },
-  {
-   "cell": "CoffeeSetupMug/swap_mug",
-   "sample": "cfa_CoffeeSetupMug_0038_mug_15_as_placed",
-   "page": "cf_cfa_CoffeeSetupMug_0038_mug_15_as_placed.jpg",
-   "kept": true
-  },
-  {
-   "cell": "CoffeeSetupMug/swap_mug",
    "sample": "cfa_CoffeeSetupMug_0000_mug_14_as_placed",
-   "page": "cf_fail_cfa_CoffeeSetupMug_0000_mug_14_as_placed.jpg",
-   "kept": false
+   "page": "cf_cfa_CoffeeSetupMug_0000_mug_14_as_placed.jpg",
+   "kept": true
+  },
+  {
+   "cell": "CoffeeSetupMug/swap_mug",
+   "sample": "cfa_CoffeeSetupMug_0000_mug_17_as_placed",
+   "page": "cf_cfa_CoffeeSetupMug_0000_mug_17_as_placed.jpg",
+   "kept": true
   },
   {
    "cell": "CoffeeSetupMug/swap_mug",
    "sample": "cfa_CoffeeSetupMug_0000_mug_14_handle_aligned",
    "page": "cf_fail_cfa_CoffeeSetupMug_0000_mug_14_handle_aligned.jpg",
+   "kept": false
+  },
+  {
+   "cell": "CoffeeSetupMug/swap_mug",
+   "sample": "cfa_CoffeeSetupMug_0000_mug_17_handle_aligned",
+   "page": "cf_fail_cfa_CoffeeSetupMug_0000_mug_17_handle_aligned.jpg",
    "kept": false
   },
   {
@@ -494,14 +494,14 @@
   },
   {
    "cell": "OpenDrawer/swap_handle",
-   "sample": "cfa_OpenDrawer_0000_CabinetHandle028",
-   "page": "cf_cfa_OpenDrawer_0000_CabinetHandle028.jpg",
+   "sample": "cfa_OpenDrawer_0000_CabinetHandle032",
+   "page": "cf_cfa_OpenDrawer_0000_CabinetHandle032.jpg",
    "kept": true
   },
   {
    "cell": "OpenDrawer/swap_handle",
-   "sample": "cfa_OpenDrawer_0002_CabinetHandle029",
-   "page": "cf_cfa_OpenDrawer_0002_CabinetHandle029.jpg",
+   "sample": "cfa_OpenDrawer_0001_CabinetHandle026",
+   "page": "cf_cfa_OpenDrawer_0001_CabinetHandle026.jpg",
    "kept": true
   },
   {
@@ -532,6 +532,8 @@
     83.2306904888267,
     86.60173792599285
    ],
+   "closing_vs_handle_axis_undefined": 0,
+   "handle_axis_ratio_min": 1.6489095966382101,
    "page": "scene_M_tall_thin.jpg"
   },
   {
@@ -543,11 +545,10 @@
    "contact_to_surface_cm_max": 0.0,
    "centre_to_surface_cm_max": 0.049546226776380334,
    "on_part": "4/4",
-   "closing_vs_handle_axis_deg_median": 80.13214801187476,
-   "closing_vs_handle_axis_deg_range": [
-    78.86970257172877,
-    82.61754129160452
-   ],
+   "closing_vs_handle_axis_deg_median": null,
+   "closing_vs_handle_axis_deg_range": null,
+   "closing_vs_handle_axis_undefined": 4,
+   "handle_axis_ratio_min": 1.2125214231465815,
    "page": "scene_M_short_wide.jpg"
   },
   {
@@ -564,6 +565,8 @@
     85.3427090114934,
     85.56712553909773
    ],
+   "closing_vs_handle_axis_undefined": 0,
+   "handle_axis_ratio_min": 2.03934710708485,
    "page": "scene_M_long_handle.jpg"
   },
   {
@@ -580,6 +583,8 @@
     82.691575636709,
     88.13821749469822
    ],
+   "closing_vs_handle_axis_undefined": 0,
+   "handle_axis_ratio_min": 1.805156582787437,
    "page": "scene_M_seen.jpg"
   },
   {
@@ -596,6 +601,8 @@
     85.34426085189953,
     89.62483494336
    ],
+   "closing_vs_handle_axis_undefined": 0,
+   "handle_axis_ratio_min": 2.731346913236262,
    "motion_vs_joint_deg_max": 0.0,
    "open_sign_ok": "4/4",
    "page": "scene_D_handle_small.jpg"
@@ -614,6 +621,8 @@
     79.98033583594486,
     87.55956484585144
    ],
+   "closing_vs_handle_axis_undefined": 0,
+   "handle_axis_ratio_min": 5.305880510759459,
    "motion_vs_joint_deg_max": 0.0,
    "open_sign_ok": "4/4",
    "page": "scene_D_handle_large.jpg"
@@ -632,6 +641,8 @@
     83.37197546463493,
     88.51663745152798
    ],
+   "closing_vs_handle_axis_undefined": 0,
+   "handle_axis_ratio_min": 3.814821089187489,
    "motion_vs_joint_deg_max": 0.0,
    "open_sign_ok": "4/4",
    "page": "scene_D_seen.jpg"
@@ -650,6 +661,8 @@
     87.12759174243514,
     89.95507618825954
    ],
+   "closing_vs_handle_axis_undefined": 0,
+   "handle_axis_ratio_min": 6.796891846426514,
    "motion_vs_joint_deg_max": 0.0,
    "open_sign_ok": "4/4",
    "page": "scene_D_CabinetHandle020.jpg"
@@ -668,6 +681,8 @@
     87.13570979173208,
     88.2382407022476
    ],
+   "closing_vs_handle_axis_undefined": 0,
+   "handle_axis_ratio_min": 9.583872599026732,
    "motion_vs_joint_deg_max": 0.0,
    "open_sign_ok": "4/4",
    "page": "scene_D_CabinetHandle022.jpg"
@@ -681,11 +696,10 @@
    "contact_to_surface_cm_max": 0.0,
    "centre_to_surface_cm_max": 0.425020969166387,
    "on_part": "4/4",
-   "closing_vs_handle_axis_deg_median": 53.22866026586631,
-   "closing_vs_handle_axis_deg_range": [
-    17.43828140642987,
-    65.25412793111839
-   ],
+   "closing_vs_handle_axis_deg_median": null,
+   "closing_vs_handle_axis_deg_range": null,
+   "closing_vs_handle_axis_undefined": 4,
+   "handle_axis_ratio_min": 1.010251657503109,
    "motion_vs_joint_deg_max": 0.0,
    "open_sign_ok": "4/4",
    "page": "scene_D_CabinetHandle036.jpg"
@@ -704,6 +718,8 @@
     86.84984872678037,
     88.6730321217566
    ],
+   "closing_vs_handle_axis_undefined": 0,
+   "handle_axis_ratio_min": 7.587577889296004,
    "motion_vs_joint_deg_max": 0.0,
    "open_sign_ok": "4/4",
    "page": "scene_D_CabinetHandle037.jpg"
@@ -722,6 +738,8 @@
     87.68473899519356,
     89.89890732192205
    ],
+   "closing_vs_handle_axis_undefined": 0,
+   "handle_axis_ratio_min": 6.8759737768139155,
    "motion_vs_joint_deg_max": 0.0,
    "open_sign_ok": "4/4",
    "page": "scene_D_CabinetHandle040.jpg"
@@ -740,6 +758,8 @@
     84.34687924959776,
     86.99306823054235
    ],
+   "closing_vs_handle_axis_undefined": 0,
+   "handle_axis_ratio_min": 6.9722658416175385,
    "motion_vs_joint_deg_max": 0.0,
    "open_sign_ok": "4/4",
    "page": "scene_D_CabinetHandle041.jpg"
@@ -805,68 +825,68 @@
     "variants_total": 320,
     "skipped_outside_handle": 0,
     "tried": 320,
-    "env_success": 2,
+    "env_success": 129,
     "replay_failed": 0,
-    "kept": 2,
-    "success_rate": 0.00625,
-    "instruction_changed": 0,
-    "instruction_unchanged": 2,
+    "kept": 127,
+    "success_rate": 0.396875,
+    "instruction_changed": 7,
+    "instruction_unchanged": 120,
     "max_replay_state_dev": 0.0,
     "by_variant": {
      "swap_mug=+0": {
       "tried": 320,
-      "env_success": 2,
-      "kept": 2
+      "env_success": 129,
+      "kept": 127
      }
     },
     "instances": {
      "objaverse/mug/mug_14": {
       "tried": 26,
-      "kept": 0
+      "kept": 7
      },
      "objaverse/mug/mug_2": {
       "tried": 28,
-      "kept": 0
+      "kept": 6
      },
      "objaverse/mug/mug_1": {
       "tried": 18,
-      "kept": 0
+      "kept": 4
      },
      "objaverse/mug/mug_17": {
       "tried": 20,
-      "kept": 0
+      "kept": 13
      },
      "objaverse/mug/mug_15": {
       "tried": 26,
-      "kept": 2
+      "kept": 15
      },
      "objaverse/mug/mug_13": {
       "tried": 24,
-      "kept": 0
+      "kept": 12
      },
      "objaverse/mug/mug_18": {
       "tried": 22,
-      "kept": 0
+      "kept": 15
      },
      "objaverse/mug/mug_12": {
       "tried": 36,
-      "kept": 0
+      "kept": 10
      },
      "objaverse/mug/mug_10": {
       "tried": 38,
-      "kept": 0
+      "kept": 13
      },
      "objaverse/mug/mug_16": {
       "tried": 26,
-      "kept": 0
+      "kept": 4
      },
      "objaverse/mug/mug_11": {
       "tried": 34,
-      "kept": 0
+      "kept": 17
      },
      "objaverse/mug/mug_3": {
       "tried": 22,
-      "kept": 0
+      "kept": 11
      }
     }
    },
@@ -875,12 +895,12 @@
     "variants_total": 640,
     "skipped_outside_handle": 0,
     "tried": 640,
-    "env_success": 106,
+    "env_success": 233,
     "replay_failed": 0,
-    "kept": 106,
-    "success_rate": 0.165625,
-    "instruction_changed": 39,
-    "instruction_unchanged": 67,
+    "kept": 231,
+    "success_rate": 0.3609375,
+    "instruction_changed": 46,
+    "instruction_unchanged": 185,
     "max_replay_state_dev": 0.0,
     "by_variant": {
      "azimuth_deg=-60": {
@@ -925,8 +945,8 @@
      },
      "swap_mug=+0": {
       "tried": 320,
-      "env_success": 2,
-      "kept": 2
+      "env_success": 129,
+      "kept": 127
      }
     }
    }
@@ -970,18 +990,18 @@
     "variants_total": 160,
     "skipped_outside_handle": 0,
     "tried": 160,
-    "env_success": 76,
+    "env_success": 96,
     "replay_failed": 0,
-    "kept": 76,
-    "success_rate": 0.475,
-    "instruction_changed": 39,
-    "instruction_unchanged": 37,
+    "kept": 96,
+    "success_rate": 0.6,
+    "instruction_changed": 49,
+    "instruction_unchanged": 47,
     "max_replay_state_dev": 0.0,
     "by_variant": {
      "swap_handle=+0": {
       "tried": 160,
-      "env_success": 76,
-      "kept": 76
+      "env_success": 96,
+      "kept": 96
      }
     },
     "instances": {
@@ -999,31 +1019,31 @@
      },
      "CabinetHandle032": {
       "tried": 4,
-      "kept": 1
+      "kept": 4
      },
      "CabinetHandle033": {
       "tried": 6,
-      "kept": 2
+      "kept": 3
      },
      "CabinetHandle026": {
       "tried": 8,
-      "kept": 4
+      "kept": 5
      },
      "CabinetHandle048": {
       "tried": 3,
-      "kept": 1
+      "kept": 2
      },
      "CabinetHandle017": {
       "tried": 7,
-      "kept": 0
+      "kept": 1
      },
      "CabinetHandle004": {
       "tried": 5,
-      "kept": 3
+      "kept": 5
      },
      "CabinetHandle029": {
       "tried": 2,
-      "kept": 1
+      "kept": 2
      },
      "CabinetHandle044": {
       "tried": 3,
@@ -1031,7 +1051,7 @@
      },
      "CabinetHandle050": {
       "tried": 5,
-      "kept": 4
+      "kept": 5
      },
      "CabinetHandle018": {
       "tried": 6,
@@ -1043,11 +1063,11 @@
      },
      "CabinetHandle008": {
       "tried": 3,
-      "kept": 2
+      "kept": 3
      },
      "CabinetHandle034": {
       "tried": 6,
-      "kept": 3
+      "kept": 2
      },
      "CabinetHandle045": {
       "tried": 4,
@@ -1055,19 +1075,19 @@
      },
      "CabinetHandle015": {
       "tried": 5,
-      "kept": 3
+      "kept": 4
      },
      "CabinetHandle021": {
       "tried": 4,
-      "kept": 3
+      "kept": 4
      },
      "CabinetHandle007": {
       "tried": 6,
-      "kept": 1
+      "kept": 4
      },
      "CabinetHandle042": {
       "tried": 4,
-      "kept": 1
+      "kept": 0
      },
      "CabinetHandle019": {
       "tried": 2,
@@ -1075,7 +1095,7 @@
      },
      "CabinetHandle016": {
       "tried": 7,
-      "kept": 1
+      "kept": 2
      },
      "CabinetHandle027": {
       "tried": 4,
@@ -1083,15 +1103,15 @@
      },
      "CabinetHandle051": {
       "tried": 4,
-      "kept": 1
+      "kept": 0
      },
      "CabinetHandle011": {
       "tried": 5,
-      "kept": 3
+      "kept": 5
      },
      "CabinetHandle049": {
       "tried": 3,
-      "kept": 2
+      "kept": 1
      },
      "CabinetHandle025": {
       "tried": 2,
@@ -1099,19 +1119,19 @@
      },
      "CabinetHandle024": {
       "tried": 3,
-      "kept": 3
+      "kept": 2
      },
      "CabinetHandle023": {
       "tried": 2,
-      "kept": 1
+      "kept": 2
      },
      "CabinetHandle012": {
       "tried": 3,
-      "kept": 2
+      "kept": 1
      },
      "CabinetHandle030": {
       "tried": 5,
-      "kept": 1
+      "kept": 2
      },
      "CabinetHandle046": {
       "tried": 1,
@@ -1123,15 +1143,15 @@
      },
      "CabinetHandle031": {
       "tried": 4,
-      "kept": 2
+      "kept": 3
      },
      "CabinetHandle035": {
       "tried": 3,
-      "kept": 2
+      "kept": 3
      },
      "CabinetHandle038": {
       "tried": 4,
-      "kept": 2
+      "kept": 4
      },
      "CabinetHandle047": {
       "tried": 2,
@@ -1144,12 +1164,12 @@
     "variants_total": 320,
     "skipped_outside_handle": 54,
     "tried": 266,
-    "env_success": 153,
+    "env_success": 173,
     "replay_failed": 0,
-    "kept": 153,
-    "success_rate": 0.575187969924812,
-    "instruction_changed": 99,
-    "instruction_unchanged": 54,
+    "kept": 173,
+    "success_rate": 0.650375939849624,
+    "instruction_changed": 109,
+    "instruction_unchanged": 64,
     "max_replay_state_dev": 0.0,
     "by_variant": {
      "slide_m=-0.03": {
@@ -1174,8 +1194,8 @@
      },
      "swap_handle=+0": {
       "tried": 160,
-      "env_success": 76,
-      "kept": 76
+      "env_success": 96,
+      "kept": 96
      }
     }
    }
@@ -1212,15 +1232,15 @@
    },
    "CoffeeSetupMug/swap_mug": {
     "kept": [
-     "cfa_CoffeeSetupMug_0014_mug_15_as_placed",
-     "cfa_CoffeeSetupMug_0038_mug_15_as_placed"
+     "cfa_CoffeeSetupMug_0000_mug_14_as_placed",
+     "cfa_CoffeeSetupMug_0000_mug_17_as_placed"
     ],
     "failed": [
-     "cfa_CoffeeSetupMug_0000_mug_14_as_placed",
-     "cfa_CoffeeSetupMug_0000_mug_14_handle_aligned"
+     "cfa_CoffeeSetupMug_0000_mug_14_handle_aligned",
+     "cfa_CoffeeSetupMug_0000_mug_17_handle_aligned"
     ],
     "n_tried": 320,
-    "n_kept": 2,
+    "n_kept": 127,
     "note": ""
    },
    "OpenDrawer/slide_m": {
@@ -1238,15 +1258,15 @@
    },
    "OpenDrawer/swap_handle": {
     "kept": [
-     "cfa_OpenDrawer_0000_CabinetHandle028",
-     "cfa_OpenDrawer_0002_CabinetHandle029"
+     "cfa_OpenDrawer_0000_CabinetHandle032",
+     "cfa_OpenDrawer_0001_CabinetHandle026"
     ],
     "failed": [
      "cfa_OpenDrawer_0000_CabinetHandle002",
      "cfa_OpenDrawer_0000_CabinetHandle005"
     ],
     "n_tried": 160,
-    "n_kept": 76,
+    "n_kept": 96,
     "note": ""
    }
   },
@@ -2857,17 +2877,17 @@
     "drawn": true
    },
    "cfa_CoffeeSetupMug_0000_mug_14_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": true
    },
    "cfa_CoffeeSetupMug_0000_mug_2_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0000_mug_2_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -2884,12 +2904,12 @@
    "cfa_CoffeeSetupMug_0000_mug_17_handle_aligned": {
     "kept": false,
     "tried": true,
-    "drawn": false
+    "drawn": true
    },
    "cfa_CoffeeSetupMug_0000_mug_17_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
-    "drawn": false
+    "drawn": true
    },
    "cfa_CoffeeSetupMug_0001_mug_15_handle_aligned": {
     "kept": false,
@@ -2932,12 +2952,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0002_mug_18_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0002_mug_18_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -2952,12 +2972,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0002_mug_13_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0002_mug_13_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -2972,12 +2992,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0003_mug_1_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0003_mug_1_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3032,27 +3052,27 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0004_mug_15_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0004_mug_15_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0004_mug_18_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0004_mug_18_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0005_mug_13_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3062,27 +3082,27 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0005_mug_17_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0005_mug_17_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0005_mug_10_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0005_mug_10_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0005_mug_12_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3112,12 +3132,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0006_mug_15_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0006_mug_15_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3132,7 +3152,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0007_mug_10_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3152,12 +3172,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0007_mug_12_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0007_mug_12_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3167,7 +3187,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0007_mug_14_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3182,12 +3202,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0008_mug_18_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0008_mug_18_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3207,7 +3227,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0008_mug_17_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3217,7 +3237,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0009_mug_14_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3237,7 +3257,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0009_mug_3_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3257,37 +3277,37 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0010_mug_10_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0010_mug_11_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0010_mug_11_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0010_mug_3_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0010_mug_3_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0010_mug_2_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0010_mug_2_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3332,32 +3352,32 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0012_mug_11_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0012_mug_11_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0012_mug_12_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0012_mug_12_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0012_mug_15_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0012_mug_15_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3367,7 +3387,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0012_mug_14_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3382,12 +3402,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0013_mug_17_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0013_mug_17_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3402,12 +3422,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0013_mug_13_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0013_mug_13_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3422,14 +3442,14 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0014_mug_15_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0014_mug_15_as_placed": {
     "kept": true,
     "tried": true,
-    "drawn": true
+    "drawn": false
    },
    "cfa_CoffeeSetupMug_0014_mug_12_handle_aligned": {
     "kept": false,
@@ -3492,32 +3512,32 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0016_mug_13_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0016_mug_13_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0016_mug_3_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0016_mug_3_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0016_mug_16_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0016_mug_16_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3532,12 +3552,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0017_mug_11_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0017_mug_11_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3547,7 +3567,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0017_mug_14_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3562,7 +3582,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0017_mug_10_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3572,32 +3592,32 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0018_mug_17_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0018_mug_17_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0018_mug_12_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0018_mug_12_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0018_mug_11_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0018_mug_11_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3622,32 +3642,32 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0019_mug_15_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0019_mug_15_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0019_mug_11_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0019_mug_11_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0019_mug_18_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0019_mug_18_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3662,22 +3682,22 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0020_mug_3_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0020_mug_3_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0020_mug_18_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0020_mug_18_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3707,7 +3727,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0021_mug_18_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3727,7 +3747,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0021_mug_11_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3767,7 +3787,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0022_mug_11_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3832,12 +3852,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0024_mug_3_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0024_mug_3_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3852,42 +3872,42 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0025_mug_18_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0025_mug_18_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0025_mug_17_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0025_mug_17_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0025_mug_12_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0025_mug_12_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0025_mug_10_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0025_mug_10_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3902,12 +3922,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0026_mug_11_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0026_mug_11_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3932,12 +3952,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0027_mug_1_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0027_mug_1_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3962,12 +3982,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0027_mug_17_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0027_mug_17_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3977,17 +3997,17 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0028_mug_15_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0028_mug_10_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0028_mug_10_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -3997,7 +4017,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0028_mug_13_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -4007,7 +4027,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0028_mug_11_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -4052,32 +4072,32 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0030_mug_10_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0030_mug_10_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0030_mug_16_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0030_mug_16_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0030_mug_13_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0030_mug_13_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -4087,7 +4107,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0030_mug_14_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -4132,12 +4152,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0032_mug_15_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0032_mug_15_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -4172,42 +4192,42 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0033_mug_11_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0033_mug_11_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0033_mug_2_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0033_mug_2_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0033_mug_13_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0033_mug_13_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0033_mug_18_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0033_mug_18_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -4302,12 +4322,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0036_mug_10_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0036_mug_10_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -4337,17 +4357,17 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0037_mug_14_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0037_mug_3_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0037_mug_3_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -4362,12 +4382,12 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0037_mug_15_handle_aligned": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0037_mug_15_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -4377,7 +4397,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0038_mug_12_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -4397,7 +4417,7 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0038_mug_17_as_placed": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -4407,9 +4427,9 @@
     "drawn": false
    },
    "cfa_CoffeeSetupMug_0038_mug_15_as_placed": {
-    "kept": true,
+    "kept": false,
     "tried": true,
-    "drawn": true
+    "drawn": false
    },
    "cfa_CoffeeSetupMug_0039_mug_10_handle_aligned": {
     "kept": false,
@@ -5252,9 +5272,9 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0000_CabinetHandle028": {
-    "kept": true,
+    "kept": false,
     "tried": true,
-    "drawn": true
+    "drawn": false
    },
    "cfa_OpenDrawer_0000_CabinetHandle005": {
     "kept": false,
@@ -5267,22 +5287,22 @@
     "drawn": true
    },
    "cfa_OpenDrawer_0000_CabinetHandle032": {
-    "kept": false,
+    "kept": true,
     "tried": true,
-    "drawn": false
+    "drawn": true
    },
    "cfa_OpenDrawer_0001_CabinetHandle033": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0001_CabinetHandle026": {
-    "kept": false,
+    "kept": true,
     "tried": true,
-    "drawn": false
+    "drawn": true
    },
    "cfa_OpenDrawer_0001_CabinetHandle048": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5297,17 +5317,17 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0002_CabinetHandle004": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0002_CabinetHandle029": {
     "kept": true,
     "tried": true,
-    "drawn": true
+    "drawn": false
    },
    "cfa_OpenDrawer_0002_CabinetHandle044": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
@@ -5352,42 +5372,42 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0005_CabinetHandle029": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0005_CabinetHandle045": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0005_CabinetHandle015": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0005_CabinetHandle021": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0006_CabinetHandle033": {
-    "kept": true,
-    "tried": true,
-    "drawn": false
-   },
-   "cfa_OpenDrawer_0006_CabinetHandle007": {
     "kept": false,
     "tried": true,
     "drawn": false
    },
-   "cfa_OpenDrawer_0006_CabinetHandle026": {
+   "cfa_OpenDrawer_0006_CabinetHandle007": {
     "kept": true,
     "tried": true,
     "drawn": false
    },
+   "cfa_OpenDrawer_0006_CabinetHandle026": {
+    "kept": false,
+    "tried": true,
+    "drawn": false
+   },
    "cfa_OpenDrawer_0006_CabinetHandle042": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
@@ -5442,17 +5462,17 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0009_CabinetHandle032": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0009_CabinetHandle009": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0010_CabinetHandle009": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
@@ -5462,7 +5482,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0010_CabinetHandle051": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
@@ -5472,7 +5492,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0011_CabinetHandle049": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
@@ -5497,27 +5517,27 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0012_CabinetHandle024": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0012_CabinetHandle033": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0012_CabinetHandle028": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0013_CabinetHandle050": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0013_CabinetHandle026": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5552,7 +5572,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0015_CabinetHandle028": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5587,7 +5607,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0016_CabinetHandle012": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
@@ -5617,17 +5637,17 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0018_CabinetHandle016": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0018_CabinetHandle012": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0018_CabinetHandle007": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
@@ -5652,7 +5672,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0020_CabinetHandle028": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5662,12 +5682,12 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0020_CabinetHandle026": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0020_CabinetHandle033": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5677,7 +5697,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0021_CabinetHandle045": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
@@ -5702,7 +5722,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0022_CabinetHandle032": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5727,7 +5747,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0023_CabinetHandle035": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5767,12 +5787,12 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0025_CabinetHandle007": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0026_CabinetHandle017": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5787,12 +5807,12 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0026_CabinetHandle034": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0027_CabinetHandle004": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5812,12 +5832,12 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0028_CabinetHandle033": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0028_CabinetHandle007": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5847,17 +5867,17 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0029_CabinetHandle049": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0030_CabinetHandle011": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0030_CabinetHandle038": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5867,22 +5887,22 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0030_CabinetHandle031": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0031_CabinetHandle011": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0031_CabinetHandle023": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
    "cfa_OpenDrawer_0031_CabinetHandle016": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5907,7 +5927,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0032_CabinetHandle044": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5922,22 +5942,22 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0033_CabinetHandle030": {
-    "kept": false,
-    "tried": true,
-    "drawn": false
-   },
-   "cfa_OpenDrawer_0033_CabinetHandle026": {
     "kept": true,
     "tried": true,
     "drawn": false
    },
-   "cfa_OpenDrawer_0034_CabinetHandle038": {
+   "cfa_OpenDrawer_0033_CabinetHandle026": {
     "kept": false,
     "tried": true,
     "drawn": false
    },
+   "cfa_OpenDrawer_0034_CabinetHandle038": {
+    "kept": true,
+    "tried": true,
+    "drawn": false
+   },
    "cfa_OpenDrawer_0034_CabinetHandle007": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5957,7 +5977,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0035_CabinetHandle012": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5977,7 +5997,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0036_CabinetHandle008": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -5997,7 +6017,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0037_CabinetHandle049": {
-    "kept": false,
+    "kept": true,
     "tried": true,
     "drawn": false
    },
@@ -6042,7 +6062,7 @@
     "drawn": false
    },
    "cfa_OpenDrawer_0039_CabinetHandle016": {
-    "kept": true,
+    "kept": false,
     "tried": true,
     "drawn": false
    },
@@ -6365,7 +6385,463 @@
   },
   "config": "configs/affordance/s4_1_category.yaml",
   "gpu": false,
-  "stage5_root": "/mnt/nas/xinyizheng/affordance_vla/runs/rc365_category/s4_1_v1/counterfactual/stage5_root"
+  "stage5_root": "/mnt/nas/xinyizheng/affordance_vla/runs/rc365_category/s4_1_v1/counterfactual/stage5_root",
+  "round2": {
+   "branch_commits": [
+    "0da199b (type (a), S4-0 scene labels, geometry, tests)",
+    "6626102 (JPEG pages)",
+    "e87e618 (page labels; pages of round 2 drawn at this commit)"
+   ],
+   "s4_0_source": {
+    "commit": "0c3cac9",
+    "branch": "origin/agent/vla-engineer/affo-62",
+    "how": "rc365_variants.py and configs/rc365/s4_0/conditions.yaml copied verbatim; the S4-0 files are not modified; the swapped-in cabinet handle uses its _patch_style_loading / STATE.variant"
+   },
+   "type_a_swap": {
+    "seed_rule": "choices drawn with np.random.default_rng(4101*100000 + source_episode + 777); other pretrain instances only (mugs: objaverse pretrain pool minus the source mug, 4 per demo x 2 alignments handle_aligned / as_placed; handles: pretrain drawer handle models minus the source's, 4 per demo)",
+    "source_demos": {
+     "CoffeeSetupMug": 40,
+     "OpenDrawer": 40
+    },
+    "summary": {
+     "CoffeeSetupMug": {
+      "swap": {
+       "source_demos": 40,
+       "variants_total": 320,
+       "skipped_outside_handle": 0,
+       "tried": 320,
+       "env_success": 2,
+       "replay_failed": 0,
+       "kept": 2,
+       "success_rate": 0.00625,
+       "instruction_changed": 0,
+       "instruction_unchanged": 2,
+       "max_replay_state_dev": 0.0,
+       "by_variant": {
+        "swap_mug=+0": {
+         "tried": 320,
+         "env_success": 2,
+         "kept": 2
+        }
+       },
+       "instances": {
+        "objaverse/mug/mug_14": {
+         "tried": 26,
+         "kept": 0
+        },
+        "objaverse/mug/mug_2": {
+         "tried": 28,
+         "kept": 0
+        },
+        "objaverse/mug/mug_1": {
+         "tried": 18,
+         "kept": 0
+        },
+        "objaverse/mug/mug_17": {
+         "tried": 20,
+         "kept": 0
+        },
+        "objaverse/mug/mug_15": {
+         "tried": 26,
+         "kept": 2
+        },
+        "objaverse/mug/mug_13": {
+         "tried": 24,
+         "kept": 0
+        },
+        "objaverse/mug/mug_18": {
+         "tried": 22,
+         "kept": 0
+        },
+        "objaverse/mug/mug_12": {
+         "tried": 36,
+         "kept": 0
+        },
+        "objaverse/mug/mug_10": {
+         "tried": 38,
+         "kept": 0
+        },
+        "objaverse/mug/mug_16": {
+         "tried": 26,
+         "kept": 0
+        },
+        "objaverse/mug/mug_11": {
+         "tried": 34,
+         "kept": 0
+        },
+        "objaverse/mug/mug_3": {
+         "tried": 22,
+         "kept": 0
+        }
+       }
+      },
+      "all": {
+       "source_demos": 40,
+       "variants_total": 640,
+       "skipped_outside_handle": 0,
+       "tried": 640,
+       "env_success": 106,
+       "replay_failed": 0,
+       "kept": 106,
+       "success_rate": 0.165625,
+       "instruction_changed": 39,
+       "instruction_unchanged": 67,
+       "max_replay_state_dev": 0.0,
+       "by_variant": {
+        "azimuth_deg=-60": {
+         "tried": 40,
+         "env_success": 2,
+         "kept": 2
+        },
+        "azimuth_deg=-30": {
+         "tried": 40,
+         "env_success": 7,
+         "kept": 7
+        },
+        "azimuth_deg=+30": {
+         "tried": 40,
+         "env_success": 12,
+         "kept": 12
+        },
+        "azimuth_deg=+60": {
+         "tried": 40,
+         "env_success": 0,
+         "kept": 0
+        },
+        "shift_m=-0.03": {
+         "tried": 40,
+         "env_success": 17,
+         "kept": 17
+        },
+        "shift_m=-0.015": {
+         "tried": 40,
+         "env_success": 23,
+         "kept": 23
+        },
+        "shift_m=+0.015": {
+         "tried": 40,
+         "env_success": 26,
+         "kept": 26
+        },
+        "shift_m=+0.03": {
+         "tried": 40,
+         "env_success": 17,
+         "kept": 17
+        },
+        "swap_mug=+0": {
+         "tried": 320,
+         "env_success": 2,
+         "kept": 2
+        }
+       }
+      }
+     },
+     "OpenDrawer": {
+      "swap": {
+       "source_demos": 40,
+       "variants_total": 160,
+       "skipped_outside_handle": 0,
+       "tried": 160,
+       "env_success": 76,
+       "replay_failed": 0,
+       "kept": 76,
+       "success_rate": 0.475,
+       "instruction_changed": 39,
+       "instruction_unchanged": 37,
+       "max_replay_state_dev": 0.0,
+       "by_variant": {
+        "swap_handle=+0": {
+         "tried": 160,
+         "env_success": 76,
+         "kept": 76
+        }
+       },
+       "instances": {
+        "CabinetHandle028": {
+         "tried": 10,
+         "kept": 2
+        },
+        "CabinetHandle005": {
+         "tried": 2,
+         "kept": 0
+        },
+        "CabinetHandle002": {
+         "tried": 1,
+         "kept": 0
+        },
+        "CabinetHandle032": {
+         "tried": 4,
+         "kept": 1
+        },
+        "CabinetHandle033": {
+         "tried": 6,
+         "kept": 2
+        },
+        "CabinetHandle026": {
+         "tried": 8,
+         "kept": 4
+        },
+        "CabinetHandle048": {
+         "tried": 3,
+         "kept": 1
+        },
+        "CabinetHandle017": {
+         "tried": 7,
+         "kept": 0
+        },
+        "CabinetHandle004": {
+         "tried": 5,
+         "kept": 3
+        },
+        "CabinetHandle029": {
+         "tried": 2,
+         "kept": 1
+        },
+        "CabinetHandle044": {
+         "tried": 3,
+         "kept": 2
+        },
+        "CabinetHandle050": {
+         "tried": 5,
+         "kept": 4
+        },
+        "CabinetHandle018": {
+         "tried": 6,
+         "kept": 4
+        },
+        "CabinetHandle009": {
+         "tried": 9,
+         "kept": 7
+        },
+        "CabinetHandle008": {
+         "tried": 3,
+         "kept": 2
+        },
+        "CabinetHandle034": {
+         "tried": 6,
+         "kept": 3
+        },
+        "CabinetHandle045": {
+         "tried": 4,
+         "kept": 2
+        },
+        "CabinetHandle015": {
+         "tried": 5,
+         "kept": 3
+        },
+        "CabinetHandle021": {
+         "tried": 4,
+         "kept": 3
+        },
+        "CabinetHandle007": {
+         "tried": 6,
+         "kept": 1
+        },
+        "CabinetHandle042": {
+         "tried": 4,
+         "kept": 1
+        },
+        "CabinetHandle019": {
+         "tried": 2,
+         "kept": 2
+        },
+        "CabinetHandle016": {
+         "tried": 7,
+         "kept": 1
+        },
+        "CabinetHandle027": {
+         "tried": 4,
+         "kept": 4
+        },
+        "CabinetHandle051": {
+         "tried": 4,
+         "kept": 1
+        },
+        "CabinetHandle011": {
+         "tried": 5,
+         "kept": 3
+        },
+        "CabinetHandle049": {
+         "tried": 3,
+         "kept": 2
+        },
+        "CabinetHandle025": {
+         "tried": 2,
+         "kept": 1
+        },
+        "CabinetHandle024": {
+         "tried": 3,
+         "kept": 3
+        },
+        "CabinetHandle023": {
+         "tried": 2,
+         "kept": 1
+        },
+        "CabinetHandle012": {
+         "tried": 3,
+         "kept": 2
+        },
+        "CabinetHandle030": {
+         "tried": 5,
+         "kept": 1
+        },
+        "CabinetHandle046": {
+         "tried": 1,
+         "kept": 0
+        },
+        "CabinetHandle039": {
+         "tried": 3,
+         "kept": 1
+        },
+        "CabinetHandle031": {
+         "tried": 4,
+         "kept": 2
+        },
+        "CabinetHandle035": {
+         "tried": 3,
+         "kept": 2
+        },
+        "CabinetHandle038": {
+         "tried": 4,
+         "kept": 2
+        },
+        "CabinetHandle047": {
+         "tried": 2,
+         "kept": 2
+        }
+       }
+      },
+      "all": {
+       "source_demos": 40,
+       "variants_total": 320,
+       "skipped_outside_handle": 54,
+       "tried": 266,
+       "env_success": 153,
+       "replay_failed": 0,
+       "kept": 153,
+       "success_rate": 0.575187969924812,
+       "instruction_changed": 99,
+       "instruction_unchanged": 54,
+       "max_replay_state_dev": 0.0,
+       "by_variant": {
+        "slide_m=-0.03": {
+         "tried": 33,
+         "env_success": 25,
+         "kept": 25
+        },
+        "slide_m=+0.03": {
+         "tried": 33,
+         "env_success": 27,
+         "kept": 27
+        },
+        "slide_m=-0.06": {
+         "tried": 20,
+         "env_success": 14,
+         "kept": 14
+        },
+        "slide_m=+0.06": {
+         "tried": 20,
+         "env_success": 11,
+         "kept": 11
+        },
+        "swap_handle=+0": {
+         "tried": 160,
+         "env_success": 76,
+         "kept": 76
+        }
+       }
+      }
+     }
+    },
+    "instances_used_mug": [
+     "objaverse/mug/mug_1",
+     "objaverse/mug/mug_10",
+     "objaverse/mug/mug_11",
+     "objaverse/mug/mug_12",
+     "objaverse/mug/mug_13",
+     "objaverse/mug/mug_14",
+     "objaverse/mug/mug_15",
+     "objaverse/mug/mug_16",
+     "objaverse/mug/mug_17",
+     "objaverse/mug/mug_18",
+     "objaverse/mug/mug_2",
+     "objaverse/mug/mug_3"
+    ],
+    "instances_used_drawer": [
+     "CabinetHandle002",
+     "CabinetHandle004",
+     "CabinetHandle005",
+     "CabinetHandle007",
+     "CabinetHandle008",
+     "CabinetHandle009",
+     "CabinetHandle011",
+     "CabinetHandle012",
+     "CabinetHandle015",
+     "CabinetHandle016",
+     "CabinetHandle017",
+     "CabinetHandle018",
+     "CabinetHandle019",
+     "CabinetHandle021",
+     "CabinetHandle023",
+     "CabinetHandle024",
+     "CabinetHandle025",
+     "CabinetHandle026",
+     "CabinetHandle027",
+     "CabinetHandle028",
+     "CabinetHandle029",
+     "CabinetHandle030",
+     "CabinetHandle031",
+     "CabinetHandle032",
+     "CabinetHandle033",
+     "CabinetHandle034",
+     "CabinetHandle035",
+     "CabinetHandle038",
+     "CabinetHandle039",
+     "CabinetHandle042",
+     "CabinetHandle044",
+     "CabinetHandle045",
+     "CabinetHandle046",
+     "CabinetHandle047",
+     "CabinetHandle048",
+     "CabinetHandle049",
+     "CabinetHandle050",
+     "CabinetHandle051"
+    ],
+    "held_out_excluded": "no target-split mug (mug_4 5 7 8 9), no S4-0 test shape, no handle of the target split or of the S4-0 heldout_handle list was swapped in"
+   },
+   "bundles_ab": {
+    "CoffeeSetupMug": {
+     "episodes": 106,
+     "frames": 22998,
+     "path": "/mnt/nas/xinyizheng/affordance_vla/runs/rc365_category/s4_1_v1/counterfactual/lerobot_ab/CoffeeSetupMug/lerobot"
+    },
+    "OpenDrawer": {
+     "episodes": 153,
+     "frames": 31777,
+     "path": "/mnt/nas/xinyizheng/affordance_vla/runs/rc365_category/s4_1_v1/counterfactual/lerobot_ab/OpenDrawer/lerobot"
+    },
+    "stage5_root": "/mnt/nas/xinyizheng/affordance_vla/runs/rc365_category/s4_1_v1/counterfactual/stage5_root_ab",
+    "starvla_loader": "logs/loader_check_ab.log"
+   },
+   "replay_checks": {
+    "in_process_at_generation": "all 78 kept type (a) samples: environment success, state deviation 0.0",
+    "fresh_process_all_78": "logs/replay_swap_all.log: 78/78 environment success; 70/78 state deviation 0.0, 8 with a tiny velocity difference at step 1 that grew in contact (max 9.8e-1 for the mug 0038, 4.1e1 for drawer 0030 in a free object)",
+    "bundle_episodes": "logs/replay_bundle_ab.log: mug 104, 105, drawer 77, 120: success"
+   },
+   "s4_0_scenes": {
+    "path": "s40_scenes/",
+    "driver": "scripts/affordance/s4_1_s40_scenes.py",
+    "seeds": "episode_seed(4000, task, i), first 4 per cell",
+    "log": "logs/s40_scenes.log"
+   },
+   "processes": {
+    "swap_generation": 10,
+    "s40_scenes": 1,
+    "replay_all": 6,
+    "max_parallel_sim": 12
+   },
+   "gpu": false
+  }
  },
  "transfer_s4_0_variants": {
   "conditions": "/home/xinyizheng/wt-affo-63-s40/configs/rc365/s4_0/conditions.yaml",
