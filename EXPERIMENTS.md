@@ -741,6 +741,63 @@ m20 is `rc365.sh check-frame` (`affordance_vla/sim/rc365_rollout_check.py`) over
 `robot0_link0`, 0.700 m above the body's origin) reproduces the recorded world contact to 0.022 mm at most.
 `scripts/data/rc365_interaction_overlay.py` now loads only the states of an episode (`actions=False`), so it also runs on the Mac (m14).
 
+## 23b. Plan content levels: how much of the 3D plan does the policy use? (AFFO-59, S3-1 of AFFO-49; server)
+
+Record: `docs/vla/2026-12-10_VLA_branch_affordance模块_S3-1_3D内容消融.md`. Route F (FiLM) with three plan contents: L1 = `reach_far`, `reach_near`, `kind`; L2 = L1 + `approach`, `closing`;
+L3 = all 21 numbers (S2-2's `s2_2_F`, not retrained). One config item zeroes the rest (`framework.plan.keep`; absent = all kept, so R0-R3, F and M are unchanged).
+
+```bash
+# 0. code from branch agent/vla-engineer/affo-59 (from affo-55); tests of the mask, the single-field edits, the pose record
+/data/xinyizheng/envs/starvla/bin/python -m pytest tests/rc365/test_s3_1_keep.py tests/analysis/test_field_edits.py tests/rc365/test_rc365_pose.py tests/rc365/test_s3_1_scripts.py
+# 1. train L1, L2 (GPU queue jobs, 4000 of the 12000-step schedule, checkpoints at 2000 and 4000; about 2.1 h each; give each its own MAIN_PORT when two start together)
+bash scripts/server/submit_queue_job.sh 164 s3_1_train_L2 40000 1 "cards=0 1 2 3 5" -- env LEVEL=L2 bash $PWD/scripts/rc365/run_s3_1_train_gpu.sh
+bash scripts/server/submit_queue_job.sh 164 s3_1_train_L1 40000 1 "cards=0 1 2 3 5" -- env LEVEL=L1 MAIN_PORT=29511 bash $PWD/scripts/rc365/run_s3_1_train_gpu.sh
+bash scripts/rc365/s3_1_merge.sh                                                              # CPU: fold the LoRA adapters; links S2-2's merged L3
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s3_1_compare_configs.py                 # acceptance 2: configs differ only in plan.keep and run_id; learning rates
+# 2. open loop on S2-2's 148 snapshots (L3 = S2-2's predictions, linked)
+ln -s $W/runs/affordance_module/s2_2_injection_v1/q7/predictions/pred_s2_2_F_{2000,4000}.npz $W/runs/affordance_module/s3_1_content_v1/openloop/predictions/
+bash scripts/server/submit_queue_job.sh 164 s3_1_openloop 30000 1 "cards=0 1 2 3 5" -- env CONFIG=configs/rc365/s3_1/openloop.yaml bash $PWD/scripts/rc365/run_s2_2_openloop_gpu.sh   # about 11 min
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s3_1_openloop_report.py --config configs/rc365/s3_1/openloop.yaml
+# 3. single-field edit fidelity on L3 4k (definitions in configs/rc365/s3_1/edits.yaml were committed before the GPU job)
+PYTHONPATH=$W/repos/starVLA_rc365:. /data/xinyizheng/envs/starvla/bin/python scripts/rc365/s3_1_edit_frames.py --config configs/rc365/s3_1/edits.yaml     # CPU
+bash scripts/server/submit_queue_job.sh 164 s3_1_edit_infer 40000 1 "cards=0 1 2 3 5" -- bash $PWD/scripts/rc365/run_s3_1_edit_infer_gpu.sh                   # about 4 min
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s3_1_edit_report.py --config configs/rc365/s3_1/edits.yaml
+# 4. closed loop of one level, S2-2's condition (plan_eval_A, 8 tasks x 10 seeds, true and moved plan = 160 episodes; 12 simulator processes; ONE closed-loop job at a time)
+#    records the gripper pose (trace_quat, first_event_pose) and the simulator states + actions + plan queries of all 10 episodes per cell (record_states 10)
+bash scripts/server/submit_queue_job.sh 164 s3_1_eval_L1 40000 1 "cards=0 1 2 3 5" -- env NAME=L1 bash $PWD/scripts/rc365/run_s3_1_eval_gpu.sh                  # about 1.5 h
+bash scripts/server/submit_queue_job.sh 164 s3_1_eval_L2 40000 1 "cards=0 1 2 3 5" -- env NAME=L2 bash $PWD/scripts/rc365/run_s3_1_eval_gpu.sh
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s3_1_closed_loop_report.py --config configs/rc365/s3_1/closed_loop.yaml    # CPU: success, followed, f, paired, angle errors
+# 5. figures of the weekly section and run record (CPU)
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s3_1_plot_content.py
+/data/xinyizheng/envs/starvla/bin/python scripts/rc365/s3_1_run_record.py
+# watch one closed-loop episode in the simulator (CPU, renders a video; true and moved plan side by side)
+source envs/server/robocasa365_env.sh
+PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/render_plan_episode.py \
+    --states $W/runs/affordance_module/s3_1_content_v1/closed_loop/s3_1_L1_4000_plan_A/states/CoffeeSetupMug_A_true_000 \
+    --states $W/runs/affordance_module/s3_1_content_v1/closed_loop/s3_1_L1_4000_plan_A/states/CoffeeSetupMug_A_moved_000 \
+    --label "true plan" --label "moved plan" --out $W/runs/affordance_module/s3_1_content_v1/videos/L1_CoffeeSetupMug_000.mp4
+```
+
+Cost: training L1 2.15 h and L2 2.12 h on one card each (1.9 s/step); edit inference 0.07 h; open-loop job 0.18 h; closed loop 1.25 h per level (160 episodes: 8 tasks x 10 seeds x true and moved plan; L3 is S2-2's run) and 0.63 h for the
+L3 true-plan re-run (80 episodes, for the gripper pose only); 7.67 GPU hours in all (budget 8). Result: the three levels cannot be told apart (open-loop gamma at 4k 0.50 / 0.54 / 0.49; closed-loop success with the true plan 46% / 42% / 50%,
+f 0.58 / 0.60 / 0.65; paired intervals contain 0); single-field edits of approach, closing and motion on L3 are not heard. Known slips: the first L1 launch collided on the accelerate port (MAIN_PORT added); the L2 job exit code 2 is a bash
+read error after run_train_plan_gpu.sh was edited during the run (training finished, exit=0 in its log); the first L3 submission failed in one minute on an unquoted YAML string (fixed in run_s3_1_eval_gpu.sh).
+
+VLA Lead acceptance (2026-12-10, round 1 at `9570652`; check outputs in `$W/runs/affordance_module/affo59_accept/`): `185ef39` is an ancestor of the branch;
+pytest 657 passed and ruff clean in a fresh server worktree; no changed file over 221 lines. With `plan.keep` unset the FiLM module gives bit-identical
+scale and shift to the module at `185ef39` on S2-2's 4000-step weights for all 592 snapshot plans, and with keep = L1 / L2 it equals the old module on
+masked plans (`film_identity.json`); the L3 pose re-run reproduces S2-2's true-plan outcome in 80 of 80 scenes (73 of 80 with the same step count).
+The recorded configs of `s3_1_L1` and `s3_1_L2` differ from `s2_2_F` only in `framework.plan.keep`, `run_id` and the bookkeeping paths and commit; the
+dataset statistics are identical and the learning rates at step 4000 are equal (7.699e-05 / 3.850e-05 / 7.699e-05). Open loop recomputed from
+`pred_*.npz` for all six checkpoints matches the table (e.g. L1 4k real 0.501 / control 0.472, L2 4k 0.536 / 0.509; `gamma_recompute.json`). The edit
+definitions (`field_edits.py`, `edits.yaml`) are in `1d67368` (19:41:22), before the edit job (19:41:40) and unchanged since; the final snapshot set was
+written before the job. Closed loop recomputed from `episodes.jsonl`: L1 37/80 and 12/80, followed 2 / 11, f 0.58; L2 34/80 and 10/80, 6 / 13, 0.60;
+paired L3 - L1 f +0.06 [-0.13, +0.26], L3 - L2 true-plan success +0.075 [-0.01, +0.16] (`closed_loop_recompute.json`); the angle errors are over the
+episodes with a first event (approach n = 54-58 of 80). Queue: nine jobs, 7.67 GPU h; the closed-loop jobs ran one at a time with no other closed loop at
+the same time; no file in the AFFO-20, 53, 54 or 55 outputs changed. The watch-one-episode command above rendered its video. Only the record, figures,
+weekly section and this section are in `main`; the code (derived from `agent/vla-engineer/affo-55`, carrying AFFO-20) stays on
+`agent/vla-engineer/affo-59` (`9570652`).
+
 ## 24. Residual-depth map head, calibration and the end-to-end closed loop (AFFO-60, S3-2 of AFFO-49; server)
 
 Record: `docs/vla/2026-12-09_VLA_branch_affordance模块_S3-2_端到端.md`. Section number set by VLA Lead at acceptance (section 23 is the weekly review of AFFO-41; S3-1 / AFFO-59 takes 23b).
