@@ -1,0 +1,12 @@
+# S5-1 (AFFO-66) K-GT training data: paths relative to $W. Read by scripts/rc365/s5_1_build_data.py.
+name: s5_1_data_v1
+out: runs/rc365_category/s5_1_v1
+s4_1: runs/rc365_category/s4_1_v1
+bundle: lerobot_ab                     # S4-1 round 3: type (b) same handle another grasp, type (a) another instance of the category
+plans_v2: runs/rc365_plan/plans_v2     # AFFO-20's per-demonstration plan tables (S2-2's F): the six other tasks keep them
+data_root: data/robocasa365
+tasks: [CoffeeSetupMug, OpenDrawer]    # M and D: category-level plans and counterfactual episodes
+exclude: [cfa_CoffeeSetupMug_0020_mug_3_as_placed]   # does not replay in a fresh process (S4-1, round 3)
+registry: configs/rc365/data_registry_s5_1/data_config.py
+mixture: s5_1_kgt_8tasks
+s4_0_eval: runs/rc365_category/s4_0_v1/eval/episodes.jsonl

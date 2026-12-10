@@ -27,6 +27,8 @@ from affordance_vla.training.rc365_plan_data import PlanTable
 
 CAMERA_KEYS = ("robot0_agentview_left", "robot0_agentview_right", "robot0_eye_in_hand")  # the loader's video_keys order
 TASK_IN_PATH = re.compile(r"/atomic/([A-Za-z]+)/")
+# AFFO-66: S4-1 counterfactual bundles of a stage-5 data root
+CF_TASK_IN_PATH = re.compile(r"/category_cf/([A-Za-z]+)/")
 MODES = ("A", "D", "M")
 
 
@@ -87,6 +89,11 @@ def install_loader_hook() -> None:
 
 def _load_state(dataset, settings) -> dict:
     path = str(dataset.dataset_path)
+    cf = CF_TASK_IN_PATH.search(path) if settings.get("cf_table") else None  # AFFO-66; absent: as before
+    if cf:  # a counterfactual bundle: its own table of category-level labels
+        task = cf.group(1)
+        table = PlanTable(Path(settings["cf_table"]), [task])
+        return {"task": task, "calls": 0, "cameras": load_cameras(), "table": table}
     found = TASK_IN_PATH.search(path)
     human = "/mg/" not in path and found is not None
     task = found.group(1) if found else ""

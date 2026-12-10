@@ -1,0 +1,46 @@
+"""Plan-table rows from category-level labels (AFFO-66, S5-1; CPU only, numpy).
+
+The plan table of AFFO-20 (`rc365_plan_data.PlanTable`, one npz per labelled human demonstration) holds, per episode, the
+event of the plan (kind, contact, approach, closing, motion, turn, event_step) and the per-step plan vectors. S4-1 labels
+the same demonstrations, and its counterfactual episodes, at category level (`category_event.npz`,
+`category_labels/episode_*.npz`) with exactly these event fields. `table_arrays` turns one such label into a table row by the
+rule of `scripts/rc365/build_plan_table.py` (`episode_plans`: the event's plan up to and including its step, none after), so
+a K-GT run reads category labels through the loader that F reads per-demonstration labels through.
+"""
+from __future__ import annotations
+
+from collections.abc import Mapping
+from pathlib import Path
+
+import numpy as np
+
+from affordance_vla.plan.rc365_plan import KINDS, PlanEvent, episode_plans
+
+EVENT_KEYS = ("kind", "contact", "approach", "closing", "motion", "turn", "event_step", "rel", "gripper")
+
+
+def table_arrays(label: Mapping) -> dict:
+    """The arrays of one plan-table npz from a category label (`category_event.npz` / `category_labels/episode_*.npz`)."""
+    missing = [k for k in EVENT_KEYS if k not in label]
+    if missing:
+        raise KeyError(f"a category label needs {EVENT_KEYS}; missing {missing}")
+    kind = str(label["kind"])
+    if kind not in KINDS:
+        raise ValueError(f"unknown event kind {kind!r}; expected one of {KINDS}")
+    rel = np.asarray(label["rel"], dtype=float)
+    event = PlanEvent(kind, *(np.asarray(label[k], dtype=float) for k in ("contact", "approach", "closing", "motion", "turn")))
+    step = int(label["event_step"])
+    if not 0 <= step < len(rel):
+        raise ValueError(f"event_step {step} is outside the episode of {len(rel)} steps")
+    return {"plans": episode_plans(event, step, rel), "rel": rel, "gripper": np.asarray(label["gripper"], dtype=float),
+            "event_step": step, "kind": kind, "contact": event.contact, "approach": event.approach,
+            "closing": event.closing, "motion": event.motion, "turn": event.turn}
+
+
+def write_row(label_path: Path, target: Path) -> dict:
+    """Read a label npz, write the table row npz at `target`; returns the row's event arrays (not the per-step ones)."""
+    with np.load(label_path) as data:
+        arrays = table_arrays({k: data[k] for k in EVENT_KEYS})
+    target.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(target, **arrays)
+    return {k: arrays[k] for k in EVENT_KEYS[:7]}
