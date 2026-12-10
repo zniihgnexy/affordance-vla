@@ -1,0 +1,9 @@
+# AFFO-62 (S4-0): how the base policy is evaluated on the hard test set (scripts/rc365/s4_0_eval.py).
+episodes: 60       # paired episodes per cell
+chunk: 5           # episodes per client process (one simulator build per chunk)
+clients: 12        # simulator processes at once; AFFO-62 caps it at 12 (the AFFO-16 default, 24, is not allowed here)
+n_act: 8           # actions executed per policy query (the model predicts 16), as AFFO-16
+# The cells evaluated (labels of conditions.yaml; the first of each platform is its seen cell). Seven of the nine defined
+# cells: M_target (the AFFO-16 condition B; the base policy is no worse there, AFFO-16/19) and D_handle_large are left out to
+# stay inside the 3 GPU-hour cap (trial: about 250 s per episode at 12 clients).
+cells: [M_seen, M_tall_thin, M_short_wide, M_long_handle, D_seen, D_heldout_handle, D_handle_small]

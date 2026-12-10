@@ -791,6 +791,52 @@ gives 17/80 vs 40/80, paired -0.287 [-0.400, -0.188] (episodes) / [-0.392, -0.18
 0.97 GPU h, no closed loop overlapping another; the render command reproduced on `PickPlaceCounterToCabinet_A_true_000`. Only the record, figures, weekly
 section and this section are in `main`; the code (derived from `agent/vla-engineer/affo-55`, carrying AFFO-20) stays on `agent/vla-engineer/affo-60` (`c44fd38`).
 
+## 25. Hard test set and base-policy drop gate: S4-0 (AFFO-62, of AFFO-49; server, GPU one job <= 3 h)
+
+Platforms M = CoffeeSetupMug x grasp the handle, D = OpenDrawer x pull open; seven cells evaluated (nine defined in `configs/rc365/s4_0/conditions.yaml`), 60 paired
+episodes per cell (a seed should give the same kitchen in every cell of a platform: true in D, not in 4-7 of 60 episodes per M cell, see the Result), the AFFO-16 base policy `steps_48000`, 12 simulator clients. Outputs (NAS only): `$W/runs/rc365_category/s4_0_v1/`
+(`conditions/`, `feasibility/`, `eval/`, `run_record.json`). Doc: `docs/vla/2026-12-10_VLA_branch_类别泛化_S4-0_难测试集.md`.
+
+```bash
+# repository root of the A6000 server (main; the code came from agent/vla-engineer/affo-62)
+source envs/server/robocasa365_env.sh; export W=/mnt/nas/xinyizheng/affordance_vla PYTHONPATH=$PWD
+# 1. which handle models the OpenDrawer demonstrations show and which they never show (CPU, seconds)
+"$RC365_PYTHON" scripts/rc365/s4_0_handles.py --out $W/runs/rc365_category/s4_0_v1/conditions
+# 2. completability of every cell, two tests, <= 12 simulator processes (CPU, 30 demonstrations per cell)
+"$RC365_PYTHON" scripts/rc365/s4_0_feasibility.py --conditions configs/rc365/s4_0/conditions.yaml --out $W/runs/rc365_category/s4_0_v1/feasibility --mode replay --procs 12
+"$RC365_PYTHON" scripts/rc365/s4_0_feasibility.py --conditions configs/rc365/s4_0/conditions.yaml --out $W/runs/rc365_category/s4_0_v1/feasibility --mode goal --procs 12
+# 3. the evaluation: ONE queue job (policy server on the card, 12 CPU simulator clients); restartable, finished episodes are skipped
+#    check /home/xinyizheng/vid_tokenizer/queue/status.tsv first: no other closed-loop job of this project may run
+bash scripts/server/submit_queue_job.sh 164 s4_0_eval 20000 1 "cards=0 1 2 3" -- env \
+    CKPT=$W/runs/robocasa365_starvla/affo16_base_oft_lora_merged_48000/checkpoints/steps_48000_pytorch_model.pt \
+    OUT=$W/runs/rc365_category/s4_0_v1/eval bash $PWD/scripts/rc365/run_s4_0_eval_gpu.sh      # about 2.8 h; a 12-episode trial: OVERRIDES="episodes=6 chunk=1"
+# 4. run record (GPU hours from the queue's status.tsv, a plain-Python recount of the counts and paired differences)
+"$RC365_PYTHON" scripts/rc365/s4_0_run_record.py --run $W/runs/rc365_category/s4_0_v1 --commit $(git rev-parse --short HEAD)
+# 5. failure gallery and the review pages: notebook built and executed (project environment, CPU, about 10 min; media in report/media/s4_0_gallery/)
+source envs/server/project_env.sh
+python scripts/report/build_s4_0_gallery.py report/experiments/2026-12-10_s4_0_failure_gallery.ipynb
+python -m jupyter nbconvert --to notebook --execute --inplace report/experiments/2026-12-10_s4_0_failure_gallery.ipynb
+# watch one episode: the same seed in two cells side by side with the gripper path (CPU, seconds, from the recorded videos)
+python scripts/report/s4_0_watch_episode.py --eval $W/runs/rc365_category/s4_0_v1/eval --cells M_seen M_tall_thin --index 3 --out /tmp/M_seen_vs_tall_thin_03.mp4
+```
+
+Unit tests (no simulator): `tests/sim/test_rc365_variants.py` (variants off = the A / B / C evaluation of AFFO-16, unchanged), `tests/sim/test_rc365_feasibility.py`, `tests/sim/test_rc365_gallery.py`,
+`tests/analysis/test_s4_0_*.py`. The variants wrap `affordance_vla/sim/rc365_eval.py` and do not edit it.
+
+Result (60 paired episodes per cell, base `steps_48000`; details and the gate in the doc): `M_tall_thin` 17/60 against `M_seen` 34/60, drop +28.3 points [+15.0, +41.7] (gate met on M);
+`D_heldout_handle` 33/60 against `D_seen` 41/60, drop +13.3 points [-1.7, +28.3] (gate not met on D); no training was started. GPU 2.90 h of 3
+(trial 0.18 h, evaluation 2.72 h). Kitchen pairing (found after the run, `scripts/rc365/s4_0_kitchen_match.py`): in M, 5 / 7 / 4 episodes of tall_thin / short_wide / long_handle have another layout or style than M_seen for the same seed (D: none); on the same-kitchen episodes only, M_tall_thin is +29.1 points [+16.4, +41.8] (55 episodes), M_short_wide -5.7, M_long_handle +3.6; the gate verdict is unchanged. The completability rule (< 0.8 excluded) was applied to the goal-state check (1.00 in all 7 cells), not to the weaker open-loop replay (0.57-0.97).
+
+VLA Lead acceptance (2026-12-10): recounted every cell from `eval/episodes.jsonl` (`$W/runs/rc365_category/s4_0_v1_lead_check/recount_r2_accept.json`; all
+counts and paired drops match, the D_heldout_handle lower bound is 0.0 with another bootstrap seed), the feasibility counts from `feasibility/*.jsonl`, the
+queue record (one card, 2.90 GPU h, no other closed-loop job at the same time) and the configuration (`clients: 12`); pytest 798 passed, ruff clean; the
+notebook was rebuilt and executed on the server. The evaluation ran from uncommitted code at the branch point; every file it loads is unchanged since
+`b9541cb`. Deviation accepted with a note: the completability rule was applied to the goal-state check instead of the open-loop replay (the replay
+column is in the doc); `D_handle_large` (goal check 1.00) was left out for the GPU budget, not for completability. Gate: M met (`M_tall_thin`), D not
+met; the project lead chose on AFFO-64 (2026-12-10) to run the stage-5 generalisation experiment on M only: cells `M_seen` and `M_tall_thin`, 60 paired
+episodes each; `D_seen` as an auxiliary only. Code, record, notebook, media, weekly section `scripts/report/weekly_2026_12_07_category_test_set.py`
+and this section are in `main`.
+
 ## 26. Category-level labels and paired counterfactuals (AFFO-63, S4-1 of AFFO-49; server, CPU only, no GPU)
 
 Record: `docs/vla/2026-12-10_VLA_branch_类别泛化_S4-1_类别级标签和配对反事实.md`. Category labels for mug x grasp handle
