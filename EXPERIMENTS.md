@@ -791,3 +791,77 @@ gives 17/80 vs 40/80, paired -0.287 [-0.400, -0.188] (episodes) / [-0.392, -0.18
 0.97 GPU h, no closed loop overlapping another; the render command reproduced on `PickPlaceCounterToCabinet_A_true_000`. Only the record, figures, weekly
 section and this section are in `main`; the code (derived from `agent/vla-engineer/affo-55`, carrying AFFO-20) stays on `agent/vla-engineer/affo-60` (`c44fd38`).
 
+## 26. Category-level labels and paired counterfactuals (AFFO-63, S4-1 of AFFO-49; server, CPU only, no GPU)
+
+Record: `docs/vla/2026-12-10_VLA_branch_类别泛化_S4-1_类别级标签和配对反事实.md`. Category labels for mug x grasp handle
+(`category:mug_handle`) and drawer x pull open (`category:drawer_handle`), a transfer check on instances the model never saw, and category-level
+paired counterfactuals (another grasp on the same handle; MimicGen-style object-centric retargeting, closed loop in the simulator, only
+environment successes kept). Config: `configs/affordance/s4_1_category.yaml`. Code: `affordance_vla/affordance/category*.py`,
+`affordance_vla/sim/rc365_category*.py`, `affordance_vla/sim/rc365_cf*.py`, `affordance_vla/viz/category*.py`, `scripts/affordance/s4_1_*.py`,
+registry `configs/rc365/data_registry_s4_1/`. Outputs only in `$W/runs/rc365_category/s4_1_v1/` (`run_record.json` has commit, seeds, MimicGen
+checkout). The demo and template sources are unchanged (`s4_1_check_unchanged.py`). Round 2 (same section): counterfactual type (a), another pretrain instance of the category in the same scene (`affordance_vla/sim/rc365_cf_swap.py`,
+`affordance_vla/affordance/category_swap.py`, `scripts/affordance/s4_1_gen_swap.py`; S4-0 `rc365_variants.py` and `conditions.yaml` copied verbatim from `0c3cac9`),
+and the category label of S4-0 scenes with no demonstration plus demonstration-free geometry numbers (`affordance_vla/affordance/category_geom.py`,
+`affordance_vla/sim/rc365_category_scene.py`, `scripts/affordance/s4_1_s40_scenes.py`). New outputs: `s40_scenes/`, `counterfactual/lerobot_ab/`,
+`counterfactual/stage5_root_ab/`; round 1's files are kept (`summary_round1.json`, `run_record_round1.json`). Round 3: the type (a) scenes keep the
+demonstration's scene file and replace only the mug / handle bodies (`affordance_vla/sim/rc365_cf_xml.py`); switch `counterfactual.swap_carry_demo`
+(default false; the label of X read like the label of Y, the hand keeps its demonstrated motion in the object's frame); control `scripts/affordance/s4_1_swap_selfcheck.py`
+(the mug swapped for itself); `s4_1_s40_axis_fix.py`. Round 2's type (a) outputs are kept in `counterfactual/round2_swap/`.
+Review pack (R1): `report/experiments/2026-12-10_s4_1_category_review.ipynb`,
+weekly section `scripts/report/weekly_2026_12_07_category_labels.py`.
+
+```bash
+source envs/server/robocasa365_env.sh; export PYTHONPATH=$PWD W=/mnt/nas/xinyizheng/affordance_vla
+C=configs/affordance/s4_1_category.yaml
+# 1. category models, transfer checks (mug, drawer, drawer leave-one-model-out, S4-0 shapes from a read-only S4-0 checkout)
+"$RC365_PYTHON" scripts/affordance/s4_1_build_models.py --config $C
+"$RC365_PYTHON" scripts/affordance/s4_1_transfer_check.py --config $C --platform mug
+"$RC365_PYTHON" scripts/affordance/s4_1_transfer_check.py --config $C --platform drawer
+"$RC365_PYTHON" scripts/affordance/s4_1_drawer_lomo.py --config $C
+"$RC365_PYTHON" scripts/affordance/s4_1_variant_check.py --config $C --conditions <S4-0 checkout>/configs/rc365/s4_0/conditions.yaml --s4_0-commit b9541cb
+# 2. per-demo labels (pretrain: all demos; target split: first 4 per instance), truth-record check, unchanged-source proof
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_labels.py --config $C
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_labels.py --config $C --split target --per-instance 4
+"$RC365_PYTHON" scripts/affordance/s4_1_truth_check.py --config $C --n 10
+"$RC365_PYTHON" scripts/affordance/s4_1_check_unchanged.py
+# 3. counterfactuals (<= 10 CPU processes), exact-contact relabel, LeRobot bundles + stage5_root
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --set counterfactual.n_demos=40 --set counterfactual.workers=10
+"$RC365_PYTHON" scripts/affordance/s4_1_relabel_counterfactual.py --config $C
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --summary
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --assemble
+# 3b. round 2: S4-0 scene labels, type (a) (10 CPU processes, about 75 min), summary / bundles (new folders lerobot_ab, stage5_root_ab), replays
+"$RC365_PYTHON" scripts/affordance/s4_1_s40_scenes.py --config $C
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_swap.py --config $C --set counterfactual.n_demos=40 --set counterfactual.workers=10
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --summary   # back up summary.json first (summary_round1.json)
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --assemble
+"$RC365_PYTHON" scripts/affordance/s4_1_replay_counterfactual.py --config $C --sample cfa_OpenDrawer_0002_CabinetHandle029
+# 3c. round 3: handle axis ratio of the S4-0 scenes, mug-for-itself control, type (a) regenerated (move round 2's type (a) outputs to counterfactual/round2_swap/ first, delete nothing)
+"$RC365_PYTHON" scripts/affordance/s4_1_s40_axis_fix.py --config $C
+"$RC365_PYTHON" scripts/affordance/s4_1_swap_selfcheck.py --config $C --set counterfactual.n_demos=40 --set counterfactual.workers=10 --set counterfactual.swap_carry_demo=true   # --decompose: scene-only / path-only
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_swap.py --config $C --set counterfactual.n_demos=40 --set counterfactual.workers=10 --set counterfactual.swap_carry_demo=true
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --summary   # back up summary.json first
+"$RC365_PYTHON" scripts/affordance/s4_1_gen_counterfactual.py --config $C --assemble
+"$RC365_PYTHON" scripts/affordance/s4_1_replay_counterfactual.py --config $C --sample cfa_CoffeeSetupMug_0020_mug_3_as_placed   # fails in a fresh process (1 of 223)
+# 4. review pack (selection rule is in the doc, written before the results) and one replay; the notebook reads report/media/s4_1_category/
+for S in select frames pages; do "$RC365_PYTHON" scripts/affordance/s4_1_review_figures.py --config $C --stage $S; done
+"$RC365_PYTHON" scripts/affordance/s4_1_replay_counterfactual.py --config $C --sample cf_CoffeeSetupMug_0000_shift_m_+0.015
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/report/build_s4_1_category_review.py   # Mac or server env with nbformat
+```
+
+Cost: CPU only (software rendering), at most 12 parallel simulator processes; no GPU. Not a result: no policy was trained on the new
+data (stage 5). Measured: mug transfer passes the AFFO-15 line on all 5 target mugs (merged landing 0.944, closing axis median 12.0 deg); the
+drawer does not (merged landing 0.345, closing axis median 18.7 deg; same on pretrain leave-one-model-out); counterfactuals kept 104 / 320 (mug)
+and 77 / 106 (drawer), all replayed deterministically (max state deviation 0.0). Round 2, "another instance of the same category" (type (a)):
+kept 127 / 320 (mug) and 96 / 160 (drawer) in round 3, after the scene file of the swapped scenes was made the demonstration's own (round 2's 2 / 320 and 76 / 160 came from a rebuilt
+scene file that differed from the demonstration's: mug 0.196 vs 0.0156 kg, fixtures moved; kept in `counterfactual/round2_swap/`, not a result); 222 of the 223 replay
+successfully in a fresh process, 194 of 223 bit-exact (one mug sample fails: `cfa_CoffeeSetupMug_0020_mug_3_as_placed`). The mug swapped for itself: 34 / 40 for the
+demonstration itself, 27 / 40 and 28 / 40 in the final configuration (below the 0.8 line; label-unchanged subset 17 / 20 and 15 / 19), 2 / 40 with round 2's code. S4-0 scenes, 64 drawer and 16 mug scenes, demonstration-free: the label's
+motion is along the scene's slide joint in all drawer scenes (0.0 deg); CabinetHandle036 is a knob (no long axis, singular value ratio 1.01-1.04: the angle between the closing line and the
+handle axis is undefined, null; the same holds for M short_wide, ratio 1.21-1.49), and one tall_thin scene has the label off the handle. No policy was trained.
+
+VLA Lead acceptance (2026-12-10, after three rounds; outputs in `$W/runs/rc365_category/s4_1_v1_lead_accept/`):
+- The mug transfer was recomputed independently with main's AFFO-18 code and matched. Five type-(b) samples, two round-2 type-(a) samples and three round-3 type-(a) samples (`r3_replay_*.json`: `mug_10` handle_aligned, `mug_17` as_placed, `CabinetHandle032`) were replayed offscreen in fresh processes. All succeeded at the recorded step with state deviation 0.0, and the fingers touched the swapped-in instance's meshes.
+- The mug-for-itself control (34 / 40, 27 / 40, 28 / 40) and the type-(a) counts (mug 129 successes, 127 kept, 2 label errors; drawer 96 / 160) were recounted from the attempt records. Swapped-in instances come only from the pretrain split; the drawer pool excludes the S4-0 held-out and test handles.
+- The M tall_thin cell was recomputed from the saved surfaces with main's `fit_frame` + `handle_mask` (on the handle 4 / 4, angles within 5 deg); the knob ratios match.
+- The notebook was rebuilt on the Mac with 0 errors.
+- Only the record, notebook, figures, report scripts, weekly section and this section are in `main`. The code stays on `agent/vla-engineer/affo-63` (`db0e4d2`) until AFFO-20.
