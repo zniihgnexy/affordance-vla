@@ -41,7 +41,9 @@ def main() -> None:
     (root / "preds").mkdir(exist_ok=True)
     began, record = time.time(), {"commit": git_commit(REPO), "seeds": cfg["seeds"], "runs": []}
     for head in args.heads or cfg["heads"]:
-        data = HeadData(root / "cache", head)
+        cache = work / cfg["cache"] if cfg.get("cache") else root / "cache"  # AFFO-60: another run's cache, read only
+        sdepth = root / f"sensor_depth_{head}.npy" if cfg.get("sensor_depth") and head != "regression" else None
+        data = HeadData(cache, head, sdepth)
         tr = data.select(frame=cfg["main_frame"], part="train")
         va = data.select(frame=cfg["main_frame"], part="val")
         print(f"{head}: {len(tr)} train, {len(va)} val frames; features {data.feats.shape}", flush=True)

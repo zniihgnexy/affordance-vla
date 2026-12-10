@@ -14,7 +14,7 @@ from affordance_vla.affordance.heads.losses import cell_loss, regression_loss, s
 
 
 def head_loss(head, model, feats, text, t, data: HeadData, weights: dict):
-    out = model(feats, text)
+    out = model(feats, text, t.get("sdepth")) if head != "regression" else model(feats, text)
     if head == "regression":
         return regression_loss(out, t, weights), out
     return cell_loss(out, t, data.patch, weights), out
@@ -51,7 +51,7 @@ def fit_selection(head, model, data, train_idx, val_idx, cfg, seed, device, log)
         order = rng.permutation(np.asarray(train_idx))
         for k in range(0, len(order), bs):
             feats, text, t = data.batch(order[k : k + bs], device)
-            loss = selection_loss(model(feats, text), t, weights)
+            loss = selection_loss(model(feats, text, t.get("sdepth")), t, weights)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
@@ -131,7 +131,8 @@ def predict_all(model, head: str, data: HeadData, device: str, batch_size: int =
     with torch.no_grad():
         for k in range(0, len(data), batch_size):
             idx = np.arange(k, min(len(data), k + batch_size))
-            feats, text, _ = data.batch(idx, device)
-            for name, v in model(feats, text).items():
+            feats, text, t = data.batch(idx, device)
+            out = model(feats, text) if head == "regression" else model(feats, text, t.get("sdepth"))
+            for name, v in out.items():
                 chunks.setdefault(name, []).append(v.float().cpu().numpy())
     return {k: np.concatenate(v).astype(np.float16 if k != "point" else np.float32) for k, v in chunks.items()}

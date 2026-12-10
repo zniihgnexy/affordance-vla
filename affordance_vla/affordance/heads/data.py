@@ -22,7 +22,9 @@ LABEL = {"dense": "dense", "grid": "grid", "regression": "grid"}
 class HeadData:
     """Features, labels and targets of all frames, indexed by frame number."""
 
-    def __init__(self, cache: Path | str, head: str):
+    def __init__(self, cache: Path | str, head: str, sensor_depth: Path | str | None = None):
+        """`sensor_depth`: an optional `.npy` (N, V, g, g) of the sensor's depth per cell (AFFO-60): batches then carry
+        it as `t["sdepth"]`, for a residual-depth head."""
         c = Path(cache)
         self.head, self.patch = head, GRID_PATCH[head]
         self.frames = json.loads((c / "frames.json").read_text())
@@ -33,6 +35,7 @@ class HeadData:
         self.text = np.load(c / "text.npy")
         self.text_row = np.array([f["text"] for f in self.frames])
         self.grid = int(round(self.feats.shape[2] ** 0.5))
+        self.sdepth = None if sensor_depth is None else np.load(sensor_depth)
 
     def __len__(self) -> int:
         return len(self.frames)
@@ -52,6 +55,8 @@ class HeadData:
         }
         t["K"] = torch.from_numpy(self.cams["K"][idx]).to(device)
         t["T"] = torch.from_numpy(self.cams["T"][idx]).to(device)
+        if self.sdepth is not None:
+            t["sdepth"] = torch.from_numpy(np.asarray(self.sdepth[idx], dtype=np.float32)).to(device)
         t["valid"], t["field_ok"] = t["valid"] > 0.5, t["field_ok"] > 0.5
         for k, v in self.named.items():
             t[k] = torch.from_numpy(np.asarray(v[idx], dtype=np.float32)).to(device)
