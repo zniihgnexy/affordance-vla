@@ -70,3 +70,26 @@ def test_motion_numbers_compare_direction_axis_and_sign():
     assert n["motion_vs_joint_deg"] == pytest.approx(0.0, abs=1e-6) and n["open_sign_ok"]
     n = g.motion_numbers(np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), 1.0, 0.0, -0.3, 0.0)
     assert n["motion_vs_joint_deg"] == pytest.approx(90.0) and not n["open_sign_ok"]
+
+
+def knob(n: int = 600):
+    """An (almost) isotropic blob: a knob, no long axis (CabinetHandle036 is 3.3 x 2.9 x 2.9 cm)."""
+    rng = np.random.default_rng(0)
+    pts = rng.normal(size=(n, 3))
+    return 0.015 * pts / np.linalg.norm(pts, axis=1, keepdims=True)
+
+
+def test_knob_has_no_long_axis_so_the_angle_is_undefined():
+    pts = knob()
+    point = pts[0]
+    nums = g.part_numbers("drawer_handle", pts, None, point, point, [0, 1, 0])
+    assert nums["closing_vs_handle_axis_deg"] is None
+    assert nums["handle_axis_ratio"] < g.AXIS_RATIO_MIN
+    assert "no long axis" in nums["closing_vs_handle_axis_note"]
+
+
+def test_a_bar_has_a_long_axis_and_no_note():
+    nums = g.axis_numbers(bar(), [0, 1, 0])
+    assert nums["handle_axis_ratio"] > g.AXIS_RATIO_MIN
+    assert nums["closing_vs_handle_axis_note"] is None
+    assert nums["closing_vs_handle_axis_deg"] == pytest.approx(90.0, abs=2.0)

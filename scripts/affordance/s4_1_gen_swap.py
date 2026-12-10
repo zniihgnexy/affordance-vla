@@ -67,10 +67,10 @@ def sample_id(task: str, ep: int, key: str, align: str) -> str:
     return f"cfa_{task}_{ep:04d}_{key.split('/')[-1]}" + (f"_{align}" if align else "")
 
 
-def attempt(env, src, task, labels, model, key, path, align):
+def attempt(env, src, task, labels, model, key, path, align, carry_demo=False):
     if task == "CoffeeSetupMug":
-        return swap.build_mug(env, src, model, labels, path, align)
-    return swap.build_handle(env, src, model, labels, path)
+        return swap.build_mug(env, src, model, labels, path, align, carry_demo)
+    return swap.build_handle(env, src, model, labels, path, carry_demo)
 
 
 def write_scene(sdir: Path, episode: dict) -> None:
@@ -96,7 +96,8 @@ def process(job: dict, cfg: dict, work: Path, out: Path, models: dict, templates
         row = {"sample": sid, "task": task, "source_episode": ep, "family": FAMILY[task], "value": 0.0}
         row |= {"instance": key, "align": align, "kept": False, "seed": seed}
         try:
-            built = attempt(env, src, task, labels, models[KIND[task]], key, path, align)
+            carry = bool(cfg["counterfactual"].get("swap_carry_demo"))
+            built = attempt(env, src, task, labels, models[KIND[task]], key, path, align, carry)
         except Exception:
             built = None
             row["skipped"] = "scene or label failed: " + " | ".join(traceback.format_exc().strip().splitlines()[-3:])

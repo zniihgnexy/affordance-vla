@@ -61,6 +61,13 @@ def _banner(ax, text: str) -> None:
     ax.text(0.5, 0.5, text, ha="center", va="center", fontsize=10, color=MUTE, family=CJK_FONT)
 
 
+def _axis_text(n: dict) -> str:
+    """The angle of the closing line to the handle's long axis, or why there is none (a knob)."""
+    if n["closing_vs_handle_axis_deg"] is None:
+        return f"undefined (no long axis, singular value ratio {n['handle_axis_ratio']:.2f})"
+    return f"{n['closing_vs_handle_axis_deg']:.0f} deg"
+
+
 def numbers_lines(scenes: list[dict]) -> list[str]:
     """One line per scene, the demonstration-free geometry numbers."""
     lines = []
@@ -70,7 +77,7 @@ def numbers_lines(scenes: list[dict]) -> list[str]:
             f"scene {k} seed {n['seed']}{_mug(n)}: contact->surface {n['contact_to_surface_cm']:.2f} cm | "
             f"on the handle: "
             f"{'yes' if n['on_part'] else 'NO'} | closing line vs handle long axis "
-            f"{n['closing_vs_handle_axis_deg']:.0f} deg"
+            f"{_axis_text(n)}"
         )
         if "motion_vs_joint_deg" in n:
             text += f" | motion vs slide joint {n['motion_vs_joint_deg']:.1f} deg, open sign {'ok' if n['open_sign_ok'] else 'WRONG'}"  # noqa: E501
@@ -141,7 +148,7 @@ def cell_scenes(out: Path, cell: str) -> list[dict]:
 def summary_row(cell: str, scenes: list[dict]) -> dict:
     """The demo-independent numbers of one cell over its scenes (a table row)."""
     n = [s["numbers"] for s in scenes]
-    axis = [x["closing_vs_handle_axis_deg"] for x in n]
+    axis = [x["closing_vs_handle_axis_deg"] for x in n if x["closing_vs_handle_axis_deg"] is not None]
     row = {
         "cell": cell,
         "scenes": len(n),
@@ -149,8 +156,10 @@ def summary_row(cell: str, scenes: list[dict]) -> dict:
         "contact_to_surface_cm_max": max(x["contact_to_surface_cm"] for x in n),
         "centre_to_surface_cm_max": max(x["centre_to_surface_cm"] for x in n),
         "on_part": f"{sum(x['on_part'] for x in n)}/{len(n)}",
-        "closing_vs_handle_axis_deg_median": float(np.median(axis)),
-        "closing_vs_handle_axis_deg_range": [float(min(axis)), float(max(axis))],
+        "closing_vs_handle_axis_deg_median": float(np.median(axis)) if axis else None,
+        "closing_vs_handle_axis_deg_range": [float(min(axis)), float(max(axis))] if axis else None,
+        "closing_vs_handle_axis_undefined": len(n) - len(axis),
+        "handle_axis_ratio_min": min(x["handle_axis_ratio"] for x in n if x.get("handle_axis_ratio") is not None),
     }
     if "motion_vs_joint_deg" in n[0]:
         m = [x["motion_vs_joint_deg"] for x in n]

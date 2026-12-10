@@ -256,7 +256,7 @@ for item in N["cf_pages"]:
 
 - **接触点到实例表面（cm）**：标签的接触点是吸附到表面上的点，所以按构造应为 0；另列抓取中心到表面的距离（抓取中心在把手的杆里，不在表面上）。
 - **在把手部位：** 接触点距表面 ≤ 1.5 cm，且最近的表面点属于被抓的部位：杯子 = 把手（只用表面点拟合类别框架，x > 1.05 的点）；抽屉 = 把手实例本身。
-- **闭合线与把手长轴夹角（度，0–90）：** 把手长轴 = 把手点的主轴；夹爪横跨一根杆时应为 90°。
+- **闭合线与把手长轴夹角（度，0–90）：** 把手长轴 = 把手点的主轴；夹爪横跨一根杆时应为 90°。把手点前两个奇异值之比 < 1.5 时没有长轴（旋钮），夹角记为无定义（`null`，附原因）。
 - **抽屉：标签运动方向与场景滑轨夹角（度）、打开方向符号：** 符号 = 关节从当前值起活动范围更大的一侧。
 """,
     ),
@@ -264,11 +264,16 @@ for item in N["cf_pages"]:
         "code",
         r"""
 G = N.get("s40_scenes", [])
+def axis_text(r):
+    if r["closing_vs_handle_axis_deg_median"] is None:
+        return f"undefined (no long axis: singular value ratio {r['handle_axis_ratio_min']:.2f})"
+    lo, hi = r["closing_vs_handle_axis_deg_range"]
+    return f"{r['closing_vs_handle_axis_deg_median']:.0f} ({lo:.0f}-{hi:.0f})"
 rows = []
 for r in G:
     rows.append([
         r["cell"], r["scenes"], f"{r['contact_to_surface_cm_max']:.2f}", f"{r['centre_to_surface_cm_max']:.2f}", r["on_part"],
-        f"{r['closing_vs_handle_axis_deg_median']:.0f} ({r['closing_vs_handle_axis_deg_range'][0]:.0f}-{r['closing_vs_handle_axis_deg_range'][1]:.0f})",
+        axis_text(r),
         f"{r['motion_vs_joint_deg_max']:.1f}" if "motion_vs_joint_deg_max" in r else "-", r.get("open_sign_ok", "-"),
     ])
 md_table(["cell", "scenes", "contact->surface max (cm)", "grasp centre->surface max (cm)", "on the handle", "closing vs handle axis: median (range) deg", "motion vs slide joint max (deg)", "open sign ok"], rows)

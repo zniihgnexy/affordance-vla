@@ -1,11 +1,12 @@
 """Stage-5 mixtures with the S4-1 category-level counterfactual demonstrations (AFFO-63).
 
 Same registration as `configs/rc365/data_registry_affo16/data_config.py` (copy it into the starVLA checkout's
-`train_files/data_registry/`). The paths are relative to the data root `stage5_root` that
+`train_files/data_registry/`). The paths are relative to the data root `stage5_root_ab` that
 `scripts/affordance/s4_1_gen_counterfactual.py --assemble` writes under `<run>/counterfactual/stage5_root_ab/`
-(round 2: type (b) and type (a) samples together; round 1's `stage5_root/` holds (b) only; symlinks to the AFFO-16 pretrain tree and to the counterfactual bundles; nothing is copied or changed in the
-shared data folder). Only pretrain data is listed: the counterfactual samples come from pretrain demonstrations,
-and `tests/rc365/test_data_registry.py`-style checks must still find no `target` folder.
+(round 2: type (b) and type (a) samples together; round 1's `stage5_root/` holds (b) only). It holds symlinks to the
+AFFO-16 pretrain tree and to the counterfactual bundles; nothing is copied or changed in the shared data folder.
+Only pretrain data is listed: the counterfactual samples come from pretrain demonstrations, and
+`tests/rc365/test_data_registry.py`-style checks must still find no `target` folder.
 
 `CF_WEIGHT` is a placeholder for stage 5 to choose (sampling is proportional to the weights).
 """

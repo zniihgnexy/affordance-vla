@@ -84,7 +84,7 @@ def main() -> None:
                     i,
                     seed,
                     n["instance"],
-                    "d=%.2fcm on_part=%s axis=%.0f"
+                    "d=%.2fcm on_part=%s axis=%s"
                     % (n["contact_to_surface_cm"], n["on_part"], n["closing_vs_handle_axis_deg"]),
                     flush=True,
                 )

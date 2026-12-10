@@ -62,3 +62,36 @@ def test_place_on_floor_puts_the_lowest_point_on_the_floor_and_keeps_the_centroi
 def test_wrap_and_horizontal_angle():
     assert sw.wrap(3 * np.pi / 2) == pytest.approx(-np.pi / 2)
     assert sw.horizontal_angle(np.array([0.0, 1.0, 5.0])) == pytest.approx(np.pi / 2)
+
+
+def _demo():
+    """A hand that holds a mug and drifts in it while the mug is lifted (steps 0-5; close at 1, release at 4)."""
+    obj = np.stack([pose(np.eye(3), [0.0, 0.0, 0.1 * max(k - 1, 0)]) for k in range(6)])
+    eef = np.stack([obj[k] @ pose(sw.rot_z(0.1 * max(k - 1, 0)), [0.02, 0.0, 0.003 * max(k - 1, 0)]) for k in range(6)])
+    return eef, obj
+
+
+def test_retarget_swap_keeps_the_demonstrated_slip_and_returns_the_source_path_for_the_same_object():
+    eef, obj = _demo()
+    targets, _ = sw.retarget_swap(eef, obj, 1, obj[1], eef[1], 4, keep_slip=True)
+    np.testing.assert_allclose(targets, eef, atol=1e-9)
+
+
+def test_retarget_swap_rigid_ride_drops_the_slip_by_default():
+    eef, obj = _demo()
+    rigid, _ = sw.retarget_swap(eef, obj, 1, obj[1], eef[1], 4)
+    assert np.abs(rigid[3] - eef[3]).max() > 1e-3
+    np.testing.assert_allclose(rigid[1], eef[1], atol=1e-9)
+
+
+def test_retarget_swap_slip_follows_the_new_object_and_the_changed_grasp():
+    eef, obj = _demo()
+    start = pose(sw.rot_z(0.4), [1.0, 2.0, 0.5])
+    grasp = start @ pose(sw.rot_z(0.2), [0.03, 0.0, 0.0])
+    targets, grasp_obj = sw.retarget_swap(eef, obj, 1, start, grasp, None, keep_slip=True)
+    np.testing.assert_allclose(targets[1], grasp, atol=1e-9)
+    new_obj = sw.moving_object(obj, 1, start)
+    rel = np.linalg.inv(obj[1]) @ eef[1]
+    for t in (2, 3, 5):
+        want = new_obj[t] @ grasp_obj @ np.linalg.inv(rel) @ np.linalg.inv(obj[t]) @ eef[t]
+        np.testing.assert_allclose(targets[t], want, atol=1e-9)

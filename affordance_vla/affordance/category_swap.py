@@ -67,11 +67,28 @@ def retarget_swap(
     obj_new_start: np.ndarray,
     grasp_world: np.ndarray,
     release: int | None = None,
+    keep_slip: bool = False,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """(targets (T, 4, 4), grasp in Y's frame): the gripper path of the demonstration for the new instance."""
+    """(targets (T, 4, 4), grasp in Y's frame): the gripper path of the demonstration for the new instance.
+
+    By default the new grasp rides rigidly with Y from the closing step on. With `keep_slip` the hand keeps how it
+    moved relative to the mug in the demonstration (the mug turned or slid in the hand by cm and tens of degrees
+    during the carry, and the demonstration succeeded with that): from closing to the release step the target is
+    `obj_new(t) grasp_obj (obj_src(close)^-1 eef(close))^-1 (obj_src(t)^-1 eef(t))`; for the mug swapped for itself
+    this is the source gripper path itself."""
     obj_new = moving_object(obj_src, close, obj_new_start)
     grasp_obj = cf.inv(obj_new_start) @ grasp_world
-    return cf.retarget(eef, obj_new, close, grasp_obj, release=release), grasp_obj
+    if not keep_slip:
+        return cf.retarget(eef, obj_new, close, grasp_obj, release=release), grasp_obj
+    out = cf.retarget(eef, obj_new, close, grasp_obj)
+    rel_close = cf.inv(obj_src[close]) @ eef[close]
+    end = len(eef) if release is None else min(release, len(eef))
+    for t in range(close, min(end + 1, len(eef))):
+        out[t] = obj_new[t] @ grasp_obj @ cf.inv(rel_close) @ cf.inv(obj_src[t]) @ eef[t]
+    if end < len(eef):
+        after = out[end] @ cf.inv(eef[end])
+        out[end:] = np.asarray([after @ e for e in eef[end:]])
+    return out, grasp_obj
 
 
 def rot_z(angle: float) -> np.ndarray:
