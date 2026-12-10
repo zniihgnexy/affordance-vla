@@ -9,6 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+JPEG_QUALITY = 80  # pages saved as .jpg (S4-1 round 2: media size)
 INK, MUTE, PAPER = "#1d2433", "#6b7385", "#faf8f4"
 TRUTH, DEMO_TPL = "#1f9d6b", "#c9a227"  # demonstrated target / template targets
 HEAD_COLOR = {"regression": "#5668a8", "grid": "#d9962b", "dense": "#d6432f"}
@@ -58,7 +59,8 @@ def setup() -> None:
 def save(fig, path: Path | str, close: bool = True) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, bbox_inches="tight", pad_inches=0.15)
+    extra = {"pil_kwargs": {"quality": JPEG_QUALITY}} if path.suffix.lower() in (".jpg", ".jpeg") else {}
+    fig.savefig(path, bbox_inches="tight", pad_inches=0.15, **extra)
     if close:
         plt.close(fig)
     return path
