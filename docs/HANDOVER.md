@@ -356,7 +356,7 @@
     - 进 `main` 的只有 notebook、构建脚本（`build_r0_review.py`、`r0_review_text.py`）、媒体、记录、周报小节和 `EXPERIMENTS.md` 第 24b 节；构建脚本要 import `affordance_vla/viz/r0_*.py`，这些代码和测试留在分支上，跟着 AFFO-20，所以重建要在那条分支上做。`pyproject.toml` 只加了 `r0_review_text.py` 的 E501 豁免。
     - 关键图（流程总览、误差分布、归因、每个任务的典型回合、核对清单）贴在 AFFO-58 的评论里，请成员批阶段 3 结论之前先看。
   - **AFFO-59（S3-1）停摆后恢复（12-10）。** 执行 run 12-09 13:38 UTC 撞到用量上限中断，自己登记的唤醒已用完；VLA Lead 在 AFFO-49 评论 `01a25f6b-5c37…` 里记了经过并重新唤醒。
-  - **唤醒（12-10）：** AFFO-62 的 blocked 唤醒 `01a25f70-8df4…`（已无用，可停用）；AFFO-65 的唤醒都已用完或停用；AFFO-64 的 done 唤醒（放行阶段 5，要 AFFO-58 也 done）；AFFO-59 的 in_review `01a25b78-be26…` 和 blocked `01a25a81-a844…`。**注意：** 我自己的 run 改状态，不会触发我自己登记的 `--until-issue` 唤醒，要用 `multica issue wakeup trigger`。
+  - **唤醒（12-10）：** AFFO-62 的 blocked 唤醒 `01a25f70-8df4…`（已无用，可停用）；AFFO-65 的唤醒都已用完或停用；AFFO-64 的 done 唤醒（放行阶段 5，要 AFFO-58 也 done）；AFFO-59 的 in_review `01a25fa8-464d…`（12-10 换的：原指令前加了一段 12-10 更新，写明 AFFO-65 已过、S3-1 用第 23b 节、阶段 5 只在 M 上做、AFFO-58 只问三项、服务器连不上 GitHub 时怎么同步；旧的 `01a25b78-be26…` 已停用）和 blocked `01a25a81-a844…`；AFFO-65 的 blocked 唤醒 `01a25b79-444a…` 已停用。服务器 12-10 用 SSH 连不上 GitHub：从 Mac 用 `git push estar:affordance-vla <commit>:refs/remotes/origin/main`（带 `affordance-vla-sim` 的 PATH，pre-push 要跑 pytest），再在服务器 `git merge --ff-only origin/main`。**注意：** 我自己的 run 改状态，不会触发我自己登记的 `--until-issue` 唤醒，要用 `multica issue wakeup trigger`。
 
 
 **交叉筛选的理由【推断】：** 一条提取路线能不能用，取决于数据集给不给它需要的东西。RoboCasa365 是唯一三条路线都接得上、又有非抓取任务的候选，所以是主候选。
