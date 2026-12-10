@@ -1047,6 +1047,6 @@ python scripts/report/build_s5_2_category_reg.py
 
 Measured (60 frames per cell; 3 cm hit rate / wrong target > 10 cm or no answer): `M_tall_thin` B-geo 41/60 (68.3 %) / 2/60 (3.3 %) -> passes the line (>= 50 % and <= 10 %);
 B-oracle 44/60 / 1/60; S3-2 head 0/60 / 35/60; truth-map round trip 60/60 / 0/60. `M_seen`: B-geo 44/60 / 1/60; B-oracle 42/60; S3-2 head 1/60 / 31/60; round trip 59/60. Paired difference B-geo minus S3-2 head in hit rate:
-+68.3 points [+56.7, +80.0] (`M_tall_thin`), +71.7 [+60.0, +83.3] (`M_seen`). B-geo reads the two depth maps only (blind check: 120 frames, 0 differ). Of the 36 B-geo frames that are not hits, 32 are a
-registered body with the handle-region peak 3-10 cm off the true contact; the other 4 have no answer (`handle_not_visible` 1 + 1, `no_target` 1 in `M_tall_thin`; counted as wrong target). The `s5_score.yaml` of `aa026a8` had an unquoted colon (YAML error), fixed in `569fe9b` with a test; no threshold changed.
++68.3 points [+56.7, +80.0] (`M_tall_thin`), +71.7 [+60.0, +83.3] (`M_seen`). B-geo reads the two depth maps only (blind check: 120 frames, 0 differ). Of the 35 B-geo frames that are not hits, 32 are a
+registered body with the handle-region peak 3-10 cm off the true contact; the other 3 have no answer (`handle_not_visible` 1 + 1, `no_target` 1 in `M_tall_thin`; counted as wrong target). The `s5_score.yaml` of `aa026a8` had an unquoted colon (YAML error), fixed in `569fe9b` with a test; no threshold changed.
 GPU: one queue job (card 2), 0.017 h of the 0.2 h budget. Not run: B-vlm. Not a result: development-frame numbers (indices 60-99) used to set the parameters.
