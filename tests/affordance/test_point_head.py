@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import torch
 
@@ -161,3 +163,25 @@ def test_top_line_is_the_dominant_axis():
 
 def test_crop_constants_are_the_model_normalisation():
     assert CENTRE.shape == (3,) and SCALE == 0.5
+
+
+def test_batch_gives_each_point_the_feature_of_its_patch(tmp_path):
+    """The VLM feature of a point is `feats[frame].reshape(512, D)[cell]`, as the training step expects."""
+    from affordance_vla.affordance.point_data import ARRAYS, PointData
+
+    n_frames, n, d = 3, 20, 8
+    rng = np.random.default_rng(0)
+    shapes = {"xyz": (3,), "rgb": (3,), "normal": (3,), "dir6": (6,), "appr": (3,)}
+    for k, dt in ARRAYS.items():
+        shape = (n_frames, n, *shapes.get(k, ()))
+        arr = rng.integers(0, 512, shape) if k == "cell" else rng.normal(size=shape)
+        np.save(tmp_path / f"{k}.npy", arr.astype(dt))
+    feats = rng.normal(size=(n_frames, 2, 256, d)).astype(np.float16)
+    np.save(tmp_path / "feats.npy", feats)
+    np.save(tmp_path / "text.npy", rng.normal(size=(1, 5)).astype(np.float32))
+    (tmp_path / "frames.json").write_text(json.dumps([{"text": 0}] * n_frames))
+    data = PointData(tmp_path)
+    b = data.batch([2, 0], "cpu", vlm=True)
+    for row, frame in enumerate((0, 2)):  # the batch is in index order
+        want = feats[frame].reshape(512, d)[np.load(tmp_path / "cell.npy")[frame].astype(int)]
+        assert np.array_equal(b["vlm"][row].numpy(), want.astype(np.float32))

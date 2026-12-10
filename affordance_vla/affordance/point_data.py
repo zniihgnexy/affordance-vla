@@ -67,7 +67,8 @@ class PointData:
         c = Path(cache)
         self.frames = json.loads((c / "frames.json").read_text())
         self.a = {k: np.load(c / f"{k}.npy", mmap_mode="r") for k in ARRAYS}
-        self.feats = np.load(c / "feats.npy", mmap_mode="r") if with_feats and (c / "feats.npy").exists() else None
+        # read in one sequential pass: random reads of the memory map from the NAS ran at about 3 MB/s
+        self.feats = np.load(c / "feats.npy") if with_feats and (c / "feats.npy").exists() else None
         self.text = np.load(c / "text.npy")
         self.text_row = np.array([f["text"] for f in self.frames])
 
@@ -106,7 +107,10 @@ class PointData:
         if vlm:
             if self.feats is None:
                 raise FileNotFoundError("feats.npy is missing: run s5_3_features.py first")
-            cell = np.stack([np.asarray(self.a["cell"][i]) for i in idx]).astype(np.int64)
-            fr = np.stack([np.asarray(self.feats[i]).reshape(-1, self.feats.shape[-1]) for i in idx])
-            out["vlm"] = torch.from_numpy(np.take_along_axis(fr, cell[..., None], axis=1).astype(np.float32)).to(device)
+            # the patch features of the batch go to the device as they are (float16, (B, 512, D)); each point takes its
+            # patch there. (A numpy take_along_axis here broadcast the index to (B, N, D) and cost 2.6 s a batch.)
+            cell = torch.from_numpy(np.stack([np.asarray(self.a["cell"][i]) for i in idx]).astype(np.int64)).to(device)
+            fr = torch.from_numpy(np.stack([np.asarray(self.feats[i]).reshape(-1, self.feats.shape[-1]) for i in idx]))
+            fr = fr.to(device)
+            out["vlm"] = torch.gather(fr, 1, cell[..., None].expand(-1, -1, fr.shape[-1])).float()
         return out
