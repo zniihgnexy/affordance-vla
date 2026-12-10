@@ -1,0 +1,17 @@
+# AFFO-71 (S5-2), REGISTERED before the first scoring on M_tall_thin. Shared by AFFO-71 (route B) and AFFO-72 (route A).
+# Only additions after this commit: an older version stays and the change is written down (what and why).
+version: 1
+registered_by: AFFO-71
+cells:
+  main: [M_seen, M_tall_thin]
+  auxiliary: [D_seen]
+classes_cm: {hit_max: 3.0, wrong_min: 10.0}       # <= 3 cm hit, 3-10 cm offset, > 10 cm wrong target (S3-2's three classes)
+pass_line:                                        # set by VLA Lead (AFFO-49, direction change of 2026-12-10)
+  cell: M_tall_thin
+  hit3_min: 0.50
+  wrong_max: 0.10
+paired:
+  bootstrap: {draws: 10000, seed: 20261210, ci_percent: 95, resample: frames}
+  metrics: [hit, wrong, error_cm]                 # mean of (method - reference) per frame
+no_record: counted as a wrong-target frame (handle not visible: "not guessed, counted as wrong target")
+review_rule: "visualisation standard v1, section 4: all frames as thumbnails; per (cell x outcome class) the first 2 in seed order plus the frames where the methods disagree; the script picks them"
