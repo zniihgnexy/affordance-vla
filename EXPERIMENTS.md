@@ -1064,3 +1064,6 @@ route-B output on benchmark frames exists before it (`s5_2_dev` uses indices 60-
 approved (16:27 UTC). pytest 944 passed / 3 skipped, ruff clean, largest new file 429 lines; besides `EXPERIMENTS.md` and the README only new files. The S3-2 head
 also hit 0 / 10 on CoffeeSetupMug in its own closed loop (median 8.4 cm), so its 0 / 60 here is the head, not the benchmark; it was trained on per-demonstration
 labels, and the like-for-like 2D control (AFFO-66's category-label head) is added in S5-4.
+The 32 B-geo offsets (3.1-5.8 cm; `offset_geom71.json`) differ by cell. On `M_seen` the reading is at the right azimuth (5 deg) but low: the truth is at 0.72 of the
+body height and B-geo reads at 0.27. On `M_tall_thin` it is about 50 deg around the body from the truth (3.3 cm sideways) and somewhat high (0.38 of the body height, truth 0.26). Whether those tall-thin truth points still lie
+on the handle has not been checked; this bears on the benchmark truth and is to be looked at in the AFFO-72 acceptance.
