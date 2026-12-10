@@ -56,24 +56,11 @@ def compare(res: dict, plan: dict) -> dict:
     chosen = int(np.argmax(res["sel"])) if len(pts) else None
     same_n = len(pts) == len(ref)
     d = np.linalg.norm(pts - ref, axis=1) if same_n and len(pts) else np.array([np.inf])
-    cd = (
-        float(
-            np.abs(np.array([c.confidence for c in res["cands"]]) - [c["confidence"] for c in plan["candidates"]]).max()
-        )
-        if same_n and len(pts)
-        else None
-    )
+    cd = float(np.abs(np.array([c.confidence for c in res["cands"]]) - [c["confidence"] for c in plan["candidates"]]).max()) if same_n and len(pts) else None
     return {
-        "n_candidates": len(pts),
-        "n_saved": len(ref),
-        "same_count": same_n,
-        "chosen": chosen,
-        "chosen_saved": plan["chosen"],
-        "same_chosen": chosen == plan["chosen"],
-        "max_point_diff_mm": float(d.max() * 1000),
-        "chosen_point_diff_mm": float(np.linalg.norm(pts[chosen] - ref[plan["chosen"]]) * 1000)
-        if same_n and chosen is not None
-        else None,
+        "n_candidates": len(pts), "n_saved": len(ref), "same_count": same_n, "chosen": chosen, "chosen_saved": plan["chosen"],
+        "same_chosen": chosen == plan["chosen"], "max_point_diff_mm": float(d.max() * 1000),
+        "chosen_point_diff_mm": float(np.linalg.norm(pts[chosen] - ref[plan["chosen"]]) * 1000) if same_n and chosen is not None else None,
         "max_conf_diff": cd,
     }
 
@@ -85,14 +72,9 @@ def main() -> None:
     ap.add_argument("--out", default="runs/affordance_module/s3_v_review_v1/maps")
     ap.add_argument("--dtype", choices=list(DTYPES), default="bf16")
     ap.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
-    ap.add_argument(
-        "--text",
-        nargs="+",
-        choices=["cache", "model"],
-        default=["cache", "model"],
-        help="cache: the S2-1 cache's standardised embedding where the instruction is in it (the GPU's own "
-        "numbers), the model for the others; model: the loaded model for every instruction",
-    )
+    ap.add_argument("--text", nargs="+", choices=["cache", "model"], default=["cache", "model"],
+                    help="cache: the S2-1 cache's standardised embedding where the instruction is in it (the GPU's own "
+                    "numbers), the model for the others; model: the loaded model for every instruction")
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--limit", type=int, help="only the first N episodes")
     args = ap.parse_args()
@@ -103,9 +85,7 @@ def main() -> None:
     langs = json.loads((cache / "langs.json").read_text())
     t0 = time.time()
     fx = QwenFeatures(str(work / cfg["vlm"]), args.device, DTYPES[args.dtype])
-    stats_file = (
-        work / args.out / f"text_stats_{args.device}_{args.dtype}.npz"
-    )  # 373 instructions through the language model: keep it
+    stats_file = work / args.out / f"text_stats_{args.device}_{args.dtype}.npz"  # 373 instructions through the language model: keep it
     if stats_file.exists():
         stats = tuple(np.load(stats_file)[k] for k in ("mean", "std"))
     else:
@@ -113,16 +93,8 @@ def main() -> None:
         stats_file.parent.mkdir(parents=True, exist_ok=True)
         np.savez(stats_file, mean=stats[0], std=stats[1])
     print("text statistics ready after", round(time.time() - t0, 1), "s", flush=True)
-    om = OnlineMap(
-        fx, torch.load(work / cfg["out"] / "heads" / "dense_s2.pt", map_location=args.device), stats, args.device
-    )
-    print(
-        "loaded in",
-        round(time.time() - t0, 1),
-        "s; text check",
-        float(np.abs(om.text(langs[0]) - np.load(cache / "text.npy")[0]).max()),
-        flush=True,
-    )
+    om = OnlineMap(fx, torch.load(work / cfg["out"] / "heads" / "dense_s2.pt", map_location=args.device), stats, args.device)
+    print("loaded in", round(time.time() - t0, 1), "s; text check", float(np.abs(om.text(langs[0]) - np.load(cache / "text.npy")[0]).max()), flush=True)
     cached = dict(zip(langs, np.load(cache / "text.npy")))
     model_text = om.text
     for mode in args.text:
@@ -135,17 +107,8 @@ def main() -> None:
             z = np.load(npz, allow_pickle=False)
             res = recompute(om, z)
             plan = json.loads((work / args.run / "plans" / f"{npz.stem}.json").read_text())
-            row = {
-                "id": npz.stem,
-                "text": mode,
-                "text_from_cache": str(z["lang"]) in cached,
-                "seconds": round(time.time() - t1, 1),
-            } | compare(res, plan)
-            np.savez_compressed(
-                out / f"{npz.stem}.npz",
-                **{k: res["raw"][k].astype(np.float32) for k in RAW_KEYS},
-                depth_cells=res["depth_cells"],
-            )
+            row = {"id": npz.stem, "text": mode, "text_from_cache": str(z["lang"]) in cached, "seconds": round(time.time() - t1, 1)} | compare(res, plan)
+            np.savez_compressed(out / f"{npz.stem}.npz", **{k: res["raw"][k].astype(np.float32) for k in RAW_KEYS}, depth_cells=res["depth_cells"])
             rows.append(row)
             print(json.dumps(row), flush=True)
         (out / "compare.json").write_text(json.dumps(rows, indent=1))

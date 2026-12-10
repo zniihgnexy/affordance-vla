@@ -15,6 +15,7 @@ import numpy as np
 from affordance_vla.viz.draw import heat, show_image
 from affordance_vla.viz.r0_data import Bundle, Episode, hit_class
 from affordance_vla.viz.r0_maps_fig import SIZE
+from affordance_vla.viz.r0_replay import KEY_EXT
 from affordance_vla.viz.r0_style import CHECK_CM, HIT_COLOR, INK, MODEL, MUTE, OTHER, PLAN, TRUTH, no_data, setup
 
 CLASS_ORDER = ("success", "followed_failed", "not_followed", "map_wrong")
@@ -70,7 +71,7 @@ def fig_flow(b: Bundle, media: Path | None = None):
             show_image(a[1], ep.rgb[0], dim=0.35)
             heat(a[1], ep.view_maps[0].score, SIZE, "magma", 0, 1, 0.8, mask=ep.view_maps[0].score > 0.02)
         else:
-            no_data(a[1], "map not recomputed")
+            no_data(a[1], ep.no_map_reason)
         show_image(a[2], ep.rgb[0], dim=0.25)
         _mark(a[2], ep, 0, True)
         e = ep.errors
@@ -114,7 +115,7 @@ def fig_flow(b: Bundle, media: Path | None = None):
         a[5].set_xlabel("time (s); distance in cm", fontsize=6.5)
         a[5].tick_params(labelsize=6)
         a[5].legend(fontsize=6)
-        end = None if media is None else media / f"{ep.id}_map_key_end.png"
+        end = None if media is None else media / f"{ep.id}_map_key_end.{KEY_EXT}"
         if end is not None and end.exists():
             import imageio.v2 as imageio
 
@@ -249,13 +250,21 @@ def pick_typical(b: Bundle) -> list[Episode]:
     return out
 
 
+TYPICAL_HEAT_FLOOR = 0.3
+
+
 def fig_typical(b: Bundle):
     """One typical wrong-map episode per task: both views, candidates, selected (red star), true contact (green star)."""
     setup()
     eps = pick_typical(b)
     fig, axes = plt.subplots(2, 4, figsize=(18, 9.6), gridspec_kw={"wspace": 0.06, "hspace": 0.2})
+    drawn_maps = False
     for ax, ep in zip(axes.ravel(), eps):
-        show_image(ax, ep.rgb[0], dim=0.2)
+        show_image(ax, ep.rgb[0], dim=0.2 if ep.view_maps is None else 0.35)
+        if ep.view_maps is not None:  # the map's own high-score cells under the marks (panel B, left view)
+            vm = ep.view_maps[0]
+            heat(ax, vm.score, SIZE, "magma", 0, 1, 0.75, mask=vm.score > TYPICAL_HEAT_FLOOR)
+            drawn_maps = True
         _mark(ax, ep, 0, True)
         e = ep.errors["contact_cm"]
         ax.set_title(f"{ep.row['task']}  idx {ep.row['index']}", loc="left", fontsize=9, fontweight="bold")
@@ -266,7 +275,8 @@ def fig_typical(b: Bundle):
             color=HIT_COLOR[hit_class(e)],
         )
     fig.suptitle(
-        "A typical wrong-map episode of every task: first with a selected contact more than 3 cm off, by index.  Red star: selected · green star: true contact · grey: other candidates",
+        "A typical wrong-map episode of every task: first with a selected contact more than 3 cm off, by index.  Red star: selected · green star: true contact · grey: other candidates"
+        + (f" · heat: map score above {TYPICAL_HEAT_FLOOR}" if drawn_maps else ""),
         x=0.01,
         ha="left",
         fontsize=10,

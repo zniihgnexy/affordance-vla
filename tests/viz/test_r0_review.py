@@ -4,8 +4,9 @@ import numpy as np
 import pytest
 
 from affordance_vla.viz.r0_data import Episode, hit_class, line_angle_deg, vector_angle_deg
-from affordance_vla.viz.r0_overlay import overlay_frame
-from affordance_vla.viz.r0_replay import KEY_NAMES, key_steps, query_before, video_stride
+from affordance_vla.viz.r0_numbers import map_check
+from affordance_vla.viz.r0_overlay import add_note, overlay_frame
+from affordance_vla.viz.r0_replay import KEY_NAMES, key_notes, key_steps, query_before, video_stride
 
 
 def test_line_angle_ignores_the_sign_but_vector_angle_does_not():
@@ -106,3 +107,68 @@ def test_overlay_keeps_the_picture_size_and_adds_a_caption_strip():
         "x",
     )
     assert out.shape == (64 + 22, 64, 3) and out.dtype == np.uint8 and out.any()
+
+
+def test_key_notes_say_when_the_key_frames_are_the_closest_approach():
+    n = 50
+    eef = np.zeros((n, 3))
+    eef[:, 0] = np.abs(np.linspace(-1, 1, n)) + 0.5  # never nearer than 0.5 m, no contact event
+    notes = key_notes(eef, queries((0, 0, 0)), first_event=None, n_steps=n)
+    assert set(notes) == {"approach", "contact", "after"}
+    assert notes["contact"].startswith("no contact: closest approach 52.")
+    near = np.zeros((n, 3))
+    near[:, 0] = np.linspace(1.0, 0.0, n)
+    assert key_notes(near, queries((0, 0, 0)), first_event=30, n_steps=n) == {}
+
+
+def test_add_note_writes_a_strip_and_leaves_the_input_alone():
+    img = np.full((64, 64, 3), 200, np.uint8)
+    out = add_note(img, "no contact")
+    assert (img == 200).all() and (out[:40] == 200).all() and not (out[-10:] == 200).all()
+
+
+def compare_row(**kw):
+    row = {
+        "same_count": True,
+        "same_chosen": True,
+        "n_candidates": 7,
+        "n_saved": 7,
+        "max_point_diff_mm": 0.0,
+        "chosen_point_diff_mm": 0.0,
+    }
+    return row | kw
+
+
+@pytest.mark.parametrize(
+    "kw, ok",
+    [
+        ({}, True),
+        ({"chosen_point_diff_mm": 1.0}, True),
+        ({"chosen_point_diff_mm": 1.2}, False),
+        ({"same_count": False}, False),
+        ({"same_chosen": False}, False),
+    ],
+)
+def test_map_check_accepts_only_the_one_millimetre_match(kw, ok):
+    assert map_check(compare_row(**kw))["ok"] is ok
+
+
+def test_view_stats_measure_the_peak_and_the_high_area_against_the_truth():
+    from affordance_vla.viz.r0_map_numbers import view_stats
+
+    pts = np.array([[0.0, 0, 0], [0.05, 0, 0], [0.5, 0, 0], [0.6, 0, 0]])
+    s = view_stats(np.array([0.9, 0.6, 0.7, 0.1]), pts, np.zeros(3))
+    assert s == {"peak_cm": 0.0, "n_high": 3, "n_near": 2}
+    far = view_stats(np.array([0.1, 0.2, 0.95, 0.1]), pts, np.zeros(3))
+    assert far["peak_cm"] == pytest.approx(50.0) and far["n_high"] == 1 and far["n_near"] == 0
+
+
+def test_read_json_takes_the_gzipped_file_or_the_plain_one(tmp_path):
+    import gzip
+    import json
+
+    from affordance_vla.viz.r0_data import read_json
+
+    (tmp_path / "a.json").write_text('{"x": 1}')
+    (tmp_path / "b.json.gz").write_bytes(gzip.compress(json.dumps({"y": 2}).encode()))
+    assert read_json(tmp_path / "a.json") == {"x": 1} and read_json(tmp_path / "b.json") == {"y": 2}

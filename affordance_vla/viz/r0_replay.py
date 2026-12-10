@@ -17,6 +17,7 @@ import numpy as np
 APPROACH_M = 0.10
 STEPS_PER_SECOND = 20
 KEY_NAMES = ("approach", "contact", "after", "end")
+KEY_EXT = "jpg"  # key frames are JPEG files (media budget of the review: 40 MB)
 MAX_VIDEO_S = 20
 
 
@@ -48,6 +49,22 @@ def key_steps(eef: np.ndarray, queries: list[dict], first_event: int | None, n_s
         "after": int(min(contact + STEPS_PER_SECOND, last)),
         "end": last,
     }
+
+
+def key_notes(eef: np.ndarray, queries: list[dict], first_event: int | None, n_steps: int) -> dict[str, str]:
+    """What to write on a key frame that is not the event its name says (the frames are then the closest approach, and
+    several key frames can be the same picture): no contact, or the gripper never within `APPROACH_M` of the given contact."""
+    dist = np.linalg.norm(eef - given_contact_at(queries, n_steps), axis=1)
+    if not np.isfinite(dist).any():
+        return {}
+    cm = 100 * float(np.nanmin(dist))
+    notes = {}
+    if not (dist <= APPROACH_M).any():
+        notes["approach"] = f"never within {100 * APPROACH_M:.0f} cm: closest approach {cm:.1f} cm"
+    if first_event is None:
+        notes["contact"] = f"no contact: closest approach {cm:.1f} cm"
+        notes["after"] = "no contact: 1 s after the closest approach"
+    return notes
 
 
 def video_stride(n_steps: int, fps: int, max_seconds: int = MAX_VIDEO_S) -> int:

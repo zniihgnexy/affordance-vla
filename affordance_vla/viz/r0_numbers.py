@@ -46,6 +46,22 @@ def summary_numbers(b: Bundle) -> dict:
 MM_LIMIT = 1.0  # the acceptance line of AFFO-65: decoded again, candidates and selected contact within 1 mm
 
 
+def map_check(row: dict) -> dict:
+    """One `compare.json` row of `r0_recompute_maps.py` as the per-episode check kept in the bundle's table: the maps of an
+    episode are drawn only when `ok` (same candidates, same selected one, selected contact within 1 mm of the plan)."""
+    d = row["chosen_point_diff_mm"]
+    ok = bool(row["same_count"] and row["same_chosen"] and d is not None and d <= MM_LIMIT)
+    return {
+        "ok": ok,
+        "same_count": bool(row["same_count"]),
+        "same_chosen": bool(row["same_chosen"]),
+        "n_candidates": row["n_candidates"],
+        "n_saved": row["n_saved"],
+        "chosen_point_diff_mm": d,
+        "max_point_diff_mm": row["max_point_diff_mm"],
+    }
+
+
 def consistency_stats(rows: list[dict]) -> dict:
     """The recomputed decode against the saved one (`compare.json` rows of `r0_recompute_maps.py`), in counts."""
     chosen = sorted(

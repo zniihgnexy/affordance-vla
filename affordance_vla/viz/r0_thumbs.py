@@ -15,7 +15,7 @@ from affordance_vla.affordance.lift import project
 from affordance_vla.viz.draw import show_image
 from affordance_vla.viz.r0_action import distance_curves
 from affordance_vla.viz.r0_data import Bundle, hit_class
-from affordance_vla.viz.r0_replay import KEY_NAMES
+from affordance_vla.viz.r0_replay import KEY_EXT, KEY_NAMES
 from affordance_vla.viz.r0_style import HIT_COLOR, INK, MUTE, PATH, PLAN, TRUTH, no_data, setup
 from affordance_vla.viz.r0_summary import _mark
 
@@ -63,7 +63,7 @@ def fig_task(b: Bundle, task: str, media: Path | None):
                     a_path.scatter(*uv[0], s=26, color=col, edgecolors="white", linewidths=0.6, zorder=6)
         for k, name in enumerate(KEY_NAMES):
             ax = fig.add_subplot(g[r, 2 + k])
-            f = None if media is None else media / f"{ep.id}_map_key_{name}.png"
+            f = None if media is None else media / f"{ep.id}_map_key_{name}.{KEY_EXT}"
             if f is not None and f.exists():
                 ax.imshow(imageio.imread(f))
                 ax.set_xticks([])

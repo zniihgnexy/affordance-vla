@@ -14,7 +14,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "CoffeeSetupMug_1172741150",
@@ -30,7 +39,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "CoffeeSetupMug_1559219620",
@@ -46,7 +64,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "CoffeeSetupMug_736689458",
@@ -62,7 +89,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "CoffeeSetupMug_898394257",
@@ -78,7 +114,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 6,
+    "n_saved": 6,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "CoffeeSetupMug_1116428295",
@@ -94,7 +139,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 6,
+    "n_saved": 6,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "CoffeeSetupMug_1535248829",
@@ -110,7 +164,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 5,
+    "n_saved": 5,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "CoffeeSetupMug_746928427",
@@ -126,7 +189,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "CoffeeSetupMug_1010443450",
@@ -142,7 +214,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "CoffeeSetupMug_1262294060",
@@ -158,7 +239,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenCabinet_1187516019",
@@ -174,7 +264,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenCabinet_835665637",
@@ -190,7 +289,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenCabinet_684093279",
@@ -206,7 +314,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 5,
+    "n_saved": 5,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenCabinet_1606508489",
@@ -222,7 +339,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 6,
+    "n_saved": 6,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenCabinet_1101384298",
@@ -238,7 +364,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenCabinet_916650748",
@@ -254,7 +389,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenCabinet_799779654",
@@ -270,7 +414,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenCabinet_1487707088",
@@ -286,7 +439,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenCabinet_1209239105",
@@ -302,7 +464,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenCabinet_1058322135",
@@ -318,7 +489,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenDrawer_1411767989",
@@ -334,7 +514,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenDrawer_589491747",
@@ -350,7 +539,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenDrawer_975945625",
@@ -366,7 +564,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenDrawer_1294765839",
@@ -382,7 +589,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenDrawer_1397234348",
@@ -398,7 +614,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenDrawer_609167930",
@@ -414,7 +639,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenDrawer_1028029312",
@@ -430,7 +664,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenDrawer_1245793046",
@@ -446,7 +689,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenDrawer_1526617735",
@@ -462,7 +714,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "OpenDrawer_771319313",
@@ -478,7 +739,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToCabinet_531900087",
@@ -494,7 +764,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToCabinet_1756567073",
@@ -510,7 +789,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToCabinet_1908033435",
@@ -526,7 +814,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToCabinet_113080077",
@@ -542,7 +839,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToCabinet_416932526",
@@ -558,7 +864,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 6,
+    "n_saved": 6,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToCabinet_1876873784",
@@ -574,7 +889,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToCabinet_1993835394",
@@ -590,7 +914,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToCabinet_30454548",
@@ -606,7 +939,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToCabinet_292531845",
@@ -622,7 +964,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToCabinet_1718132243",
@@ -638,7 +989,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToStove_1332966646",
@@ -654,7 +1014,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToStove_947143776",
@@ -670,7 +1039,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 6,
+    "n_saved": 6,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToStove_561845722",
@@ -686,7 +1064,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToStove_1450845516",
@@ -702,7 +1089,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToStove_1209970927",
@@ -718,7 +1114,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToStove_1058635897",
@@ -734,7 +1139,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 6,
+    "n_saved": 6,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToStove_638636483",
@@ -750,7 +1164,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToStove_1360519509",
@@ -766,7 +1189,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToStove_1101593796",
@@ -782,7 +1214,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceCounterToStove_917490770",
@@ -798,7 +1239,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceSinkToCounter_1433736229",
@@ -814,7 +1264,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceSinkToCounter_577905843",
@@ -830,7 +1289,16 @@
    "frame_match": false,
    "has_states": true,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceSinkToCounter_997946633",
@@ -846,7 +1314,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceSinkToCounter_1283212703",
@@ -862,7 +1339,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceSinkToCounter_1377357884",
@@ -878,7 +1364,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 6,
+    "n_saved": 6,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceSinkToCounter_622846122",
@@ -894,7 +1389,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceSinkToCounter_1008120080",
@@ -910,7 +1414,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceSinkToCounter_1259438470",
@@ -926,7 +1439,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceSinkToCounter_1538169879",
@@ -942,7 +1464,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "PickPlaceSinkToCounter_749317249",
@@ -958,7 +1489,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOffStove_1972570550",
@@ -974,7 +1514,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOffStove_43268384",
@@ -990,7 +1539,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOffStove_463300762",
@@ -1006,7 +1564,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOffStove_1822054412",
@@ -1022,7 +1589,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOffStove_1929301423",
@@ -1038,7 +1614,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOffStove_100269369",
@@ -1054,7 +1639,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOffStove_485534851",
@@ -1070,7 +1664,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOffStove_1811389461",
@@ -1086,7 +1689,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOffStove_2068349316",
@@ -1102,7 +1714,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOffStove_206549266",
@@ -1118,7 +1739,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOnSinkFaucet_1430408939",
@@ -1134,7 +1764,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOnSinkFaucet_574979709",
@@ -1150,7 +1789,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOnSinkFaucet_994848711",
@@ -1166,7 +1814,16 @@
    "frame_match": true,
    "has_states": true,
    "group": "A",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOnSinkFaucet_1279991633",
@@ -1182,7 +1839,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "A+B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOnSinkFaucet_1378847474",
@@ -1198,7 +1864,16 @@
    "frame_match": false,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOnSinkFaucet_623426148",
@@ -1214,7 +1889,16 @@
    "frame_match": false,
    "has_states": false,
    "group": "B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOnSinkFaucet_1008856030",
@@ -1230,7 +1914,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 8,
+    "n_saved": 8,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOnSinkFaucet_1260837704",
@@ -1246,7 +1939,16 @@
    "frame_match": false,
    "has_states": false,
    "group": "",
-   "drawn": false
+   "drawn": false,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOnSinkFaucet_1536804569",
@@ -1262,7 +1964,16 @@
    "frame_match": false,
    "has_states": false,
    "group": "B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   },
   {
    "id": "TurnOnSinkFaucet_748615247",
@@ -1278,7 +1989,16 @@
    "frame_match": true,
    "has_states": false,
    "group": "B",
-   "drawn": true
+   "drawn": true,
+   "map_check": {
+    "ok": true,
+    "same_count": true,
+    "same_chosen": true,
+    "n_candidates": 7,
+    "n_saved": 7,
+    "chosen_point_diff_mm": 0.0,
+    "max_point_diff_mm": 0.0
+   }
   }
  ],
  "rule": {
@@ -1304,5 +2024,5 @@
   "true": "runs/affordance_module/s2_2_injection_v1/closed_loop/s2_2_F_4000_plan_A",
   "frames": "runs/affordance_module/s3_2_end_to_end_v1"
  },
- "bundle_commit": "c44fd38"
+ "bundle_commit": "15d86b5"
 }

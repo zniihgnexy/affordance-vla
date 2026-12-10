@@ -109,7 +109,7 @@ def panel_map(fig, subgrid, ep: Episode) -> None:
         axes = [fig.add_subplot(subgrid[r, c]) for c in range(5)]
         if kind == "pred" and pred is None:
             for ax in axes[:1]:
-                no_data(ax, "the dense map of this episode start was not recomputed")
+                no_data(ax, ep.no_map_reason)
             for ax in axes[1:]:
                 ax.axis("off")
             continue

@@ -6,28 +6,29 @@ from __future__ import annotations
 
 
 def title(n: dict, cons: dict | None, maps_drawn: bool) -> str:
-    status = (
-        "**map 热图面板（B 面板，以及视频里的 map 叠加）已画出，来自 GPU 重算（与保存的计划一致）。**"
-        if maps_drawn
-        else "**状态：map 热图面板（B 面板）和视频里的 map 叠加是空的，写明了原因。** 其余面板（A、C、D、E、F、G、视频）都用 S3-2 实际保存的解码结果和闭环记录，已画。"
-    )
-    why = ""
-    if cons and not maps_drawn:
-        c = cons["cpu_bf16_text_cache"]
-        why = (
-            f"\n\n**为什么 B 面板是空的（事实）：** 80 个回合开头的稠密 map 没有存下来，我在 CPU 上用同一条链路（冻结的 Qwen3-VL 特征 → `dense_s2.pt` → 解码）重算，每个回合 {c['seconds_per_episode']:.1f} 秒，可行；"
-            f"但重算结果与 `plans/*.json` 对不上 1 mm：80 个回合里候选个数相同 {c['same_count']}、选中的候选相同 {c['same_chosen']}、"
-            f"**选中点误差 ≤ 1 mm 只有 {c['chosen_within_1mm']}，全部候选都 ≤ 1 mm 的是 {c['all_within_1mm']}**（选中点误差中位数 {c['chosen_median_mm']:.2f} mm，90 分位 {c['chosen_p90_mm']:.1f} mm，最大 {c['chosen_max_mm']:.1f} mm）。"
-            "按 issue 的规则，不一致就不画。（推断：CPU 和 GPU 上 bf16 的舍入不同，冻结特征有细微差别，传到解码里变成毫米级的位移，个别回合换了候选。）"
-            "补上需要在 GPU 上重跑同一条链路一次（约 2 分钟，一张卡），脚本已写好但没有提交，等 VLA Lead 批准，见记录文档第 3 节。"
+    g = (cons or {}).get("cuda_bf16_text_model")
+    c = (cons or {}).get("cpu_bf16_text_cache")
+    if maps_drawn and g:
+        status = (
+            "**状态：B 面板（map 热图）和视频里的 map 叠加已画，来自 GPU 重算（第 2 轮，成员批准）。** "
+            f"重算的 map 再解码，与 `plans/*.json` 逐回合比对：80 个回合里候选个数相同 {g['same_count']}、选中候选相同 {g['same_chosen']}、"
+            f"选中点 ≤ 1 mm {g['chosen_within_1mm']}（最大差 {g['chosen_max_mm']:.2f} mm），**{g['all_within_1mm']} 个对得上，对不上的回合不画**（比对表在第 2 节）。"
+        )
+    else:
+        status = "**状态：map 热图面板（B 面板）和视频里的 map 叠加是空的，写明了原因。**"
+    first = ""
+    if c:
+        first = (
+            f"\n\n第 1 轮先用 CPU 重算（每回合 {c['seconds_per_episode']:.1f} 秒，可行），但与保存的计划对不上：选中点 ≤ 1 mm 只有 {c['chosen_within_1mm']}/80，最大差 {c['chosen_max_mm']:.1f} mm，没有采用。"
+            "（推断：CPU 与 GPU 的 bf16 舍入不同。）GPU 重算用的是 S3-2 预测那次同样的设备和精度，所以对得上。"
         )
     return f"""
 # R0 可视化审核包：学出来的 map → 记录 → 计划 → FiLM 闭环
 
-AFFO-65（AFFO-49 阶段 3 的 S3-V，只用 CPU）。这份包把 S3-2（AFFO-60）实际跑出来的 80 个回合——**从图像读出 map、解码成 `interaction_record`、变成 21 个数的计划、交给 FiLM F 4k 执行**——一步一步画出来，
+AFFO-65（AFFO-49 阶段 3 的 S3-V）。这份包把 S3-2（AFFO-60）实际跑出来的 80 个回合——**从图像读出 map、解码成 `interaction_record`、变成 21 个数的计划、交给 FiLM F 4k 执行**——一步一步画出来，
 让你能从图上直接看到错在哪，再判断最终输出是否符合预期。审核标准是 AFFO-49 评论「affordance map 可视化审核标准 v1」，这份包按它的第 1–5 节做，核对清单在最后（第 6 节）。
 
-{status}{why}
+{status}{first}
 
 **一句话的结果（S3-2 的数，本包重新算过，与 AFFO-60 的验收一致）：** 学出来的 map 给计划，成功 **{n["success_map"]}/{n["n"]}**；同种子给真值计划，成功 **{n["success_true"]}/{n["n"]}**。
 选中的接触点离真值 ≤ 3 cm 的只有 **{n["hit"]}**，位置偏（3–10 cm）**{n["position_off"]}**，选错目标（> 10 cm）**{n["wrong_target"]}**。
@@ -46,8 +47,15 @@ def summary_md() -> str:
 """
 
 
-def numbers_md(n: dict) -> str:
+def numbers_md(n: dict, m: dict | None = None) -> str:
     c = n["classes"]
+    map_rows = ""
+    if m:
+        map_rows = (
+            f"| 高分区（分数 ≥ {m['high']}）：分数最高的格的接触点离真接触点 ≤ 3 cm / 3–10 cm / > 10 cm（{m['n']} 个画了 map 的回合，两路画面取近的） | {m['peak_within_3']} / {m['peak_3_10']} / {m['peak_over_10']}（中位 {m['peak_median_cm']:.0f} cm） | 审核标准第 6 节第 2 项 |\n"
+            f"| 至少有一个高分格落在真接触点 10 cm 内 | {m['some_high_within_10']}/{m['n']} | — |\n"
+            f"| 高分格里落在真接触点 10 cm 内的比例（中位数）；每个回合高分格个数（中位数，共 {m['cells_total']} 格） | {100 * m['share_within_10_median']:.0f}% ；{m['n_high_median']:.0f} | — |\n"
+        )
     return f"""
 **核对清单要用到的数（80 个回合，地图计划，F 4k）：**
 
@@ -62,7 +70,7 @@ def numbers_md(n: dict) -> str:
 | 第一次交互事件在给定接触点 5 cm 内 | {n["followed_5cm"]}/80 | S3-2：31/80 |
 | 成功 / 只有地图计划成功 / 只有真值计划成功 | {n["success_map"]} / {n["only_map"]} / {n["only_true"]} | S3-2：17 / 1 / 24 |
 | 失败归因（记录错 / 记录对没跟上 / 跟上了没成功 / 成功） | {c["map_wrong"]} / {c["not_followed"]} / {c["followed_failed"]} / {c["success"]} | S3-2：66 / 3 / 3 / 8；「其他」：{n["other"]} |
-"""
+{map_rows}"""
 
 
 def selection_md(rule: dict) -> str:
@@ -79,21 +87,22 @@ def selection_md(rule: dict) -> str:
 def consistency_md(stats: dict[str, dict]) -> str:
     rows = "\n".join(
         f"| {name} | {s['n']} | {s['same_count']} | {s['same_chosen']} | {s['chosen_within_1mm']} | {s['all_within_1mm']} | "
-        f"{s['chosen_median_mm']:.2f} / {s['chosen_p90_mm']:.1f} / {s['chosen_max_mm']:.1f} | {s['seconds_per_episode']:.1f} |"
+        f"{s['chosen_median_mm']:.2f} / {s['chosen_p90_mm']:.2f} / {s['chosen_max_mm']:.2f} | {s['seconds_per_episode']:.1f} |"
         for name, s in stats.items()
     )
     return f"""
-### 补 map 的一致性检查（CPU）
+### 补 map 的一致性检查
 
-做法：`scripts/affordance/r0_recompute_maps.py`，把 `frames/*.npz` 的两路画面走同一条链路（`OnlineMap`：冻结 Qwen3-VL-4B 特征 → `dense_s2.pt` → `decode_head_frame` → 指令选目标），
-设备 CPU、dtype bf16（和 GPU 那次相同），再与 `plans/*.json` 的候选和选中的接触点逐点比。两种指令向量：`cache` 是 S2-1 缓存里已有的标准化向量（GPU 当时算的，
-80 个回合的 38 条指令里 34 条在缓存里），不在缓存里的用 CPU 模型；`model` 全部用 CPU 模型。判据：候选个数相同、选中的候选相同、点误差 ≤ 1 mm。
+做法：`scripts/affordance/r0_recompute_maps.py`，把 `frames/*.npz` 的两路画面走与 S3-2 预测时同一条链路（`OnlineMap`：冻结 Qwen3-VL-4B 特征 → `dense_s2.pt`（种子 2）→ `decode_head_frame` → 指令选目标），
+再与 `plans/*.json` 的候选和选中的接触点逐点比。判据：候选个数相同、选中的候选相同、选中点误差 ≤ 1 mm；对得上的回合才画 map。
+变体名 = 设备_精度_指令向量：`cpu_*` 是第 1 轮在 CPU 上的重算（`cache`：S2-1 缓存里已有的标准化指令向量，缓存里没有的用 CPU 模型；`model`：全部用 CPU 模型）；
+`cuda_bf16_text_model` 是第 2 轮在 GPU 上的重算（共享队列，一张卡，与 S3-2 预测同设备同精度，指令向量用模型算）。
 
-| 指令向量 | 回合 | 候选个数相同 | 选中候选相同 | 选中点 ≤ 1 mm | 全部候选 ≤ 1 mm 且选中相同 | 选中点误差 中位 / 90 分位 / 最大 (mm) | 每回合秒 |
+| 变体 | 回合 | 候选个数相同 | 选中候选相同 | 选中点 ≤ 1 mm | 全部候选 ≤ 1 mm 且选中相同 | 选中点误差 中位 / 90 分位 / 最大 (mm) | 每回合秒 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 {rows}
 
-**结论（事实）：** CPU 能算（每回合约 3 秒），但与 GPU 那次不一致，不满足 ≤ 1 mm，所以 B 面板按规则空着。差别很小的回合居多，但有换了候选的回合，不能当作同一个 map。
+**结论（事实）：** CPU 重算对不上（没有采用）；GPU 重算 80 个回合全部对得上。80 行的逐回合比对表在下面。
 """
 
 
@@ -113,26 +122,41 @@ def pages_md(n_pages: int) -> str:
 
 共 {n_pages} 个回合（规则见第 2 节）。每页的页眉给出回合 id、任务、种子、组、结果；`frame_match` 不一致的回合页眉标红「FRAME MISMATCH」。
 面板：**A** 输入；**B** map（预测在上、真值在下，两路画面，5 列）；**C** 解码；**D** 3D 视图（正面、俯视）；**E** 记录和计划的表；**F** 动作（轨迹、距离曲线、夹爪开合）；**G** 结果、归因和关键帧。
-缺的面板写「no data: 原因」。视频左边是地图计划、右边是同种子的真值计划，叠加：计划接触点（蓝）、真接触点（绿）、夹爪轨迹（橙）。
+缺的面板写「no data: 原因」。视频左边是地图计划、右边是同种子的真值计划，叠加：计划接触点（蓝）、真接触点（绿）、夹爪轨迹（橙）；左边还有 map 的高分格（紫到黄的点）。
+
+**没有接触事件的回合：** G 的关键帧「contact」「after」（有时还有「approach」）取的是夹爪离给定接触点最近的那一帧（以及它之后 1 s），帧上写明 `no contact: closest approach …`，所以这几张图可能是同一张或相近。
 """
 
 
-def checklist_md(n: dict, b) -> str:
+def checklist_md(n: dict, b, m: dict | None = None) -> str:
     """The member's checklist (issue section 5; review standard section 6), each item with what the figures show. Items that
     depend on the dense map (panel B) say so: they cannot be ticked from this package."""
     c = n["classes"]
     maps_drawn = any((b.root / "episodes" / r["id"] / "maps.npz").exists() for r in b.table)
-    item1 = (
-        "**看图的位置：** 每页的 B 面板。"
-        if maps_drawn
-        else "**这一项这份包回答不了（没有 map 热图）：** B 面板和视频里的 map 叠加是空的（原因见开头和记录第 3 节），所以看不到高分区落在哪。能说的只有间接证据：解码出来的候选（C 面板、缩略页里的灰点）落在哪里、选中的点离真值多远——见第 2 项。"
-    )
+    if maps_drawn and m:
+        item1 = (
+            f"**看图的位置：** 第 1 节第四张（8 个任务各一个回合，热图 = 分数 > 0.3 的格，红星选中、绿星真接触点）和每页的 B 面板。数（{m['n']} 个画了 map 的回合）：分数最高的格的接触点离真接触点 ≤ 3 cm 的 **{m['peak_within_3']}**、3–10 cm 的 {m['peak_3_10']}、> 10 cm 的 **{m['peak_over_10']}**（中位 {m['peak_median_cm']:.0f} cm）；"
+            f"至少有一个高分格（≥ {m['high']}）落在真接触点 10 cm 内的有 **{m['some_high_within_10']}/{m['n']}**，但高分格里落在这 10 cm 内的只占中位 {100 * m['share_within_10_median']:.0f}%（每个回合中位 {m['n_high_median']:.0f}/{m['cells_total']} 格 ≥ {m['high']}）。\n"
+            "  图上看到：真接触点附近多数有亮格，但高分区是散开的一大片，分数最高的地方多数不在真接触点上；第四张里 8 个回合的画面下半部（靠近机器人底座的台面前沿和下柜）几乎都有成片亮格，和指令说的目标无关（图上看到的，没有逐格数）。"
+            "所以**不符合**「分数最高的区域在把手、杯把或旋钮上」：真接触点在高分区里，但分数最高的区域常在别处（事实）；这说明选错目标的主要原因在 map 本身，而不是后面的解码（推断：解码只能从 map 给出的高分格里选）。"
+        )
+    elif maps_drawn:
+        item1 = "**看图的位置：** 每页的 B 面板。"
+    else:
+        item1 = "**这一项这份包回答不了（没有 map 热图）：** B 面板和视频里的 map 叠加是空的，所以看不到高分区落在哪。"
+    if m and maps_drawn:
+        item2_tail = (
+            f"B 面板上，真接触点 10 cm 内多数有高分格（{m['some_high_within_10']}/{m['n']}），"
+            "但它们不在真点正上（3 cm 内），或被别处更高的分数压过（推断：原因在 map，不在解码规则）。"
+        )
+    else:
+        item2_tail = "热图这份包没画出来，原因看不到（推断：在更前面的 map 或解码）。"
     return f"""
 ## 5. 核对清单（逐项打勾；每项后面是图上看到了什么）
 
 - [ ] **高分区是不是落在该落的部位上（把手、杯把、旋钮）。** {item1}
 - [ ] **解码选的目标对不对；选错时，对的目标有没有出现在候选里。** 误差分布图（第 1 节第二张）：80 个回合里选中点离真值 ≤ 3 cm 的 **{n["hit"]}** 个，3–10 cm 的 **{n["position_off"]}** 个，> 10 cm（选错目标）的 **{n["wrong_target"]}** 个。
-  在「记录错」的 {n["wrong_n"]} 个回合里，对的位置出现在候选列表里的有 **{n["wrong_right_place_listed"]}** 个（C 面板灰点；缩略页）——即多数「记录错」的回合，对的位置**根本不在候选里**，不是选择规则挑错了（事实：候选 ≤ 3 cm 才算「出现」）。原因在更前面，热图或解码没有在对的位置出候选；热图本身这份包没画出来（推断）。
+  在「记录错」的 {n["wrong_n"]} 个回合里，对的位置出现在候选列表里的有 **{n["wrong_right_place_listed"]}** 个（C 面板灰点；缩略页）——即多数「记录错」的回合，对的位置**根本不在候选里**，不是选择规则挑错了（事实：候选 ≤ 3 cm 才算「出现」）。{item2_tail}
 - [ ] **动作是不是朝计划点走。** F 面板的距离曲线（橙）和每页的 3 / 5 cm 线：第一次交互事件落在给定接触点 5 cm 内的有 **{n["followed_5cm"]}/80**。
   「记录对但动作没跟上」{c["not_followed"]} 个、「跟上了但没成功」{c["followed_failed"]} 个（归因图，第 1 节第三张；每页 G 面板写判据数字）。有仿真状态的回合（`index` 0–2）看视频和关键帧；其余回合只有每 8 步一次的轨迹，是近似的。
 - [ ] **失败原因从图上能不能看出来。** 归因图：80 个回合里「记录错」**{c["map_wrong"]}**、「记录对没跟上」{c["not_followed"]}、「跟上了没成功」{c["followed_failed"]}、成功 {c["success"]}。

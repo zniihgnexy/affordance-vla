@@ -1,14 +1,15 @@
 """R0 review: the data bundle of the 80 episodes and what every page derives from it (numpy; no NAS, simulator or GPU).
 
 Layout (`scripts/report/r0_make_bundle.py`): `index.json` (table, selection, head and run records), `consistency.json`
-(the recomputed maps against the saved plans) and `episodes/<id>/` with `frames.npz`, `maps.npz`, `plan.json`,
-`pred.json` / `true.json` (the episode rows of the two runs) and, for the episodes with states, `traj_map.npz` /
+(the recomputed maps against the saved plans) and `episodes/<id>/` with `frames.npz`, `maps.npz`, `plan.json.gz`,
+`pred.json.gz` / `true.json.gz` (the episode rows of the two runs; gzip, plain `.json` is read too) and, for the episodes with states, `traj_map.npz` /
 `traj_true.npz` (gripper world position and base pose per step). Frames: the heads' frame `s2_1_scene` (cameras, map
 points, record) and the world; the true contact and plan are given in the world and the policy's base frame (`q7`).
 """
 
 from __future__ import annotations
 
+import gzip
 import json
 from dataclasses import dataclass
 from functools import cached_property
@@ -31,6 +32,12 @@ PLAN_SOURCE = {
     "turn": "sim (GT)",
     "kind": "sim (GT)",
 }
+
+
+def read_json(path: Path):
+    """`path` as JSON; the bundle keeps the per-episode files gzipped (`<name>.json.gz`), a plain `<name>.json` is read too."""
+    gz = path.with_name(path.name + ".gz")
+    return json.loads(gzip.decompress(gz.read_bytes())) if gz.exists() else json.loads(path.read_text())
 
 
 def line_angle_deg(a: np.ndarray, b: np.ndarray) -> float:
@@ -72,17 +79,31 @@ class Episode:
         f = self.root / "maps.npz"
         return {k: v.astype(np.float32) for k, v in np.load(f).items()} if f.exists() else None
 
+    @property
+    def no_map_reason(self) -> str:
+        """Why the dense map of this episode is not drawn (the page says it where the map would be)."""
+        c = self.row.get("map_check")
+        if c is None:
+            return "the dense map of this episode start was not stored"
+        if c["same_count"] and c["same_chosen"]:
+            return f"the recomputed map does not match the saved plan: selected contact {c['chosen_point_diff_mm']:.1f} mm off (limit 1 mm)"
+        return (
+            f"the recomputed map does not match the saved plan: {c['n_candidates']} candidates against {c['n_saved']} saved"
+            if not c["same_count"]
+            else "the recomputed map does not match the saved plan: another candidate is selected"
+        )
+
     @cached_property
     def plan(self) -> dict:
-        return json.loads((self.root / "plan.json").read_text())
+        return read_json(self.root / "plan.json")
 
     @cached_property
     def pred(self) -> dict:
-        return json.loads((self.root / "pred.json").read_text())
+        return read_json(self.root / "pred.json")
 
     @cached_property
     def true(self) -> dict:
-        return json.loads((self.root / "true.json").read_text())
+        return read_json(self.root / "true.json")
 
     @cached_property
     def rgb(self) -> np.ndarray:
@@ -221,7 +242,7 @@ class Episode:
 
     def queries(self, plan: str) -> list[dict]:
         f = self.root / f"queries_{plan}.json"
-        return json.loads(f.read_text()) if f.exists() else []
+        return read_json(f) if f.exists() or f.with_name(f.name + ".gz").exists() else []
 
 
 def _latest(queries: list[dict], step: int) -> dict:

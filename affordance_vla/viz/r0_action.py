@@ -17,7 +17,7 @@ import numpy as np
 from affordance_vla.affordance.lift import project
 from affordance_vla.viz.draw import show_image
 from affordance_vla.viz.r0_data import Episode
-from affordance_vla.viz.r0_replay import KEY_NAMES
+from affordance_vla.viz.r0_replay import KEY_EXT, KEY_NAMES
 from affordance_vla.viz.r0_style import MODEL, MUTE, OTHER, PATH, PLAN, TRUTH, no_data
 
 HZ = 20.0
@@ -145,7 +145,7 @@ def panel_keyframes(axes, ep: Episode, media: Path | None) -> None:
     import imageio.v2 as imageio
 
     for ax, name in zip(axes, KEY_NAMES):
-        f = None if media is None else media / f"{ep.id}_map_key_{name}.png"
+        f = None if media is None else media / f"{ep.id}_map_key_{name}.{KEY_EXT}"
         if f is not None and f.exists():
             ax.imshow(imageio.imread(f))
             ax.set_xticks([])

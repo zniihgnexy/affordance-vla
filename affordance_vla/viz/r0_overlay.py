@@ -48,3 +48,12 @@ def overlay_frame(
     if plan_world is not None:
         draw_point(image, cam, np.asarray(plan_world), BLUE, 4)
     return caption(image, label)
+
+
+def add_note(image: np.ndarray, text: str) -> np.ndarray:
+    """A dark strip at the bottom of `image` with `text` (key frames that are not the event they are named after)."""
+    out = image.copy()
+    h, w = out.shape[:2]
+    cv2.rectangle(out, (0, h - 16), (w, h), (40, 20, 20), -1)
+    cv2.putText(out, text, (4, h - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.36, (255, 220, 120), 1, cv2.LINE_AA)
+    return out

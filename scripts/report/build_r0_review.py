@@ -31,6 +31,7 @@ REL = f"../media/{DATE}_affordance_R0_review"
 import r0_review_text as T  # noqa: E402  (the words: scripts/report/r0_review_text.py)
 
 from affordance_vla.viz.r0_data import Bundle  # noqa: E402
+from affordance_vla.viz.r0_map_numbers import map_numbers  # noqa: E402
 from affordance_vla.viz.r0_numbers import consistency_stats, summary_numbers  # noqa: E402
 
 
@@ -47,7 +48,7 @@ def episode_cells(b: Bundle, md) -> None:
                 if r["has_states"]
                 else "\n\n（没有仿真状态：没有视频和关键帧，见页面上的 no data。）"
             )
-            md(f"{head}\n\n![{r['id']}]({REL}/pages/{r['id']}.png){video}")
+            md(f"{head}\n\n![{r['id']}]({REL}/pages/{r['id']}.jpg){video}")
 
 
 def build_cells(b: Bundle, cons: dict | None) -> list:
@@ -60,6 +61,7 @@ def build_cells(b: Bundle, cons: dict | None) -> list:
         cells.append(nbf.v4.new_code_cell(text.strip("\n")))
 
     n = summary_numbers(b)
+    m = map_numbers(b)
     stats = {k: consistency_stats(v) for k, v in cons.items()} if cons else None
     maps_drawn = any((b.root / "episodes" / r["id"] / "maps.npz").exists() for r in b.table)
     md(T.title(n, stats, maps_drawn))
@@ -94,7 +96,7 @@ display(Image(filename=str(S["flow"]), width=1250))
         "**每个任务一个典型的「地图错」回合**（按种子顺序取第一个，不是挑的）：红星是选中的点，绿星是真接触点，灰点是其他候选。"
     )
     code('display(Image(filename=str(S["typical"]), width=1250))')
-    md(T.numbers_md(n))
+    md(T.numbers_md(n, m))
     md(T.selection_md(b.index["rule"]))
     code("""
 import inspect
@@ -104,9 +106,13 @@ print(inspect.getsource(r0_select.select))
     code("""
 df = pd.DataFrame(b.table)
 df["map_error_cm"] = df["map_error_cm"].round(1)
-cols = ["id", "task", "seed", "index", "success_map_plan", "success_true_plan", "class_label", "map_error_cm", "has_states", "drawn", "group", "frame_match"]
-display(HTML(df[cols].rename(columns={"success_map_plan": "map plan ok", "success_true_plan": "true plan ok", "class_label": "attribution", "map_error_cm": "map contact error (cm)", "has_states": "has states", "frame_match": "frame match"}).to_html(index=False, max_rows=100)))
+df["map check"] = [("ok" if (c or {}).get("ok") else "NOT MATCHING" if c else "no recompute") for c in df.get("map_check", [None] * len(df))]
+cols = ["id", "task", "seed", "index", "success_map_plan", "success_true_plan", "class_label", "map_error_cm", "has_states", "drawn", "group", "frame_match", "map check"]
+view = df[cols].rename(columns={"success_map_plan": "map plan ok", "success_true_plan": "true plan ok", "class_label": "attribution", "map_error_cm": "map contact error (cm)", "has_states": "has states", "frame_match": "frame match"})
+red = lambda r: ["background-color: #f8d7da" if (r["frame match"] is False or r["map check"] == "NOT MATCHING") else "" for _ in r]
+display(HTML(view.style.apply(red, axis=1).hide(axis="index").to_html()))
 print("drawn:", int(df["drawn"].sum()), "of", len(df), " | A:", int(df["group"].str.contains("A").sum()), "B:", int(df["group"].str.contains("B").sum()), "(A+B counted in both)")
+print("red rows: frame match false or the recomputed map not matching the saved plan:", int((view.apply(red, axis=1).apply(lambda r: r[0] != "")).sum()))
 for line in b.index["empty_cells"]:
     print("no success/failure cell:", line)
 """)
@@ -117,6 +123,17 @@ for line in b.index["empty_cells"]:
     )
     if stats:
         md(T.consistency_md(stats))
+    if cons and "cuda_bf16_text_model" in cons:
+        md(
+            "**逐回合比对表（GPU 重算 vs `plans/*.json`，80 行；候选个数、选中候选是否相同、选中点和全部候选的最大误差，毫米；不匹配的行标红）：**"
+        )
+        code("""
+cmp = pd.DataFrame(b.consistency["cuda_bf16_text_model"])[["id", "n_candidates", "n_saved", "same_count", "same_chosen", "chosen_point_diff_mm", "max_point_diff_mm"]]
+cmp["match (<= 1 mm)"] = cmp.same_count & cmp.same_chosen & (cmp.chosen_point_diff_mm <= 1.0)
+bad = lambda r: ["" if r["match (<= 1 mm)"] else "background-color: #f8d7da" for _ in r]
+display(HTML(cmp.style.apply(bad, axis=1).hide(axis="index").to_html()))
+print("matching:", int(cmp["match (<= 1 mm)"].sum()), "of", len(cmp), "; largest selected-contact difference (mm):", float(cmp.chosen_point_diff_mm.max()))
+""")
     md(T.thumbs_md())
     code("""
 TH = render_thumbs(b, MEDIA)
@@ -126,7 +143,7 @@ for task, path in TH.items():
     md(T.pages_md(sum(r["drawn"] for r in b.table)))
     code('PAGES = render_pages(b, MEDIA)\nprint(len(PAGES), "pages written to", MEDIA / "pages")')
     episode_cells(b, md)
-    md(T.checklist_md(n, b))
+    md(T.checklist_md(n, b, m))
     return cells
 
 
