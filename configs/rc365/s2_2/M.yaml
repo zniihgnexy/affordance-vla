@@ -1,0 +1,11 @@
+# S2-2, route M (map token): the plan reaches the model only as Gaussian maps on the 8 x 8 visual-token grid of the two
+# agent-view images; the top-k tokens of each view (k = framework.plan.topk) become condition tokens that the action
+# tokens read by cross-attention (affordance_vla/heads/rc365_injection.py). No plan vector is added to the action tokens.
+# Everything else is AFFO-20's R2 (same base, data, schedule, moved plans); stops at 4000 steps of the 12000-step schedule.
+base: ../plan_obedience/base.yaml
+run_id: s2_2_M
+framework:
+  plan: {mode: M, topk: 4, grid: 8}
+datasets:
+  vla_data:
+    plan: {mode: M, table: /mnt/nas/xinyizheng/affordance_vla/runs/rc365_plan/plans_v2, p_moved: 0.5, p_other: 0.15, seed: 42, grid: 8, sigma_px: 14.0}

@@ -2,7 +2,8 @@
 
 One JSON per episode under <out>/episodes/, one surface file per object instance under <out>/surfaces/ (body
 frame, the frame of the grasp records). Episodes already done are skipped, so a run can be resumed. CPU only.
-Settings: configs/rc365_labels/extract.yaml (tasks, splits, categories, workers).
+Settings: configs/rc365_labels/extract.yaml (tasks, splits, categories, workers; a part task may name the
+`joint_suffix` of the joint to record, AFFO-20).
 
   source envs/server/robocasa365_env.sh
   "$RC365_PYTHON" scripts/data/rc365_extract.py --config configs/rc365_labels/extract.yaml [--set workers=8]

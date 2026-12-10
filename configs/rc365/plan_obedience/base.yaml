@@ -1,0 +1,69 @@
+# AFFO-20 (plan obedience): the 12000-step fine-tune of the AFFO-16 base policy that R0-R3 share. Everything is the
+# AFFO-16 training config (configs/rc365/qwenoft_lora_rc365_8tasks.yaml) except: it starts from the base checkpoint
+# (steps_48000, adapters included, fresh optimiser and schedule), 12000 steps, 200 warm-up steps then cosine to 1e-6,
+# peak learning rates halved (a continuation, not a restart), the AFFO-20 mixture (human demonstrations weighted up),
+# a checkpoint every 2000 steps. R0-R3 (R0.yaml ... R3.yaml here) differ only in their `plan` sections.
+run_id: affo20_base
+run_root_dir: results/Checkpoints
+seed: 42
+is_debug: false
+trackers: [jsonl]
+
+framework:
+  name: QwenOFT
+  qwenvl:
+    base_vlm: ./playground/Pretrained_models/Qwen3-VL-4B-Instruct
+    attn_implementation: flash_attention_2
+  lora:
+    rank: 16
+    alpha: 32
+  action_model:
+    action_model_type: MLP
+    action_dim: 12
+    state_dim: 16
+    action_horizon: 16
+    future_action_window_size: 15
+    past_action_window_size: 0
+
+datasets:
+  vla_data:
+    dataset_py: lerobot_datasets
+    include_state: false      # the model is fed three cameras and the instruction, no state (as the starVLA example)
+    data_root_dir: playground/Datasets/robocasa365
+    data_mix: affo20_rc365_plan_8tasks
+    action_type: delta_ee
+    sequential_step_sampling: false
+    per_device_batch_size: 16
+    load_all_data_for_training: true
+    obs_image_size: [224, 224]
+    delete_pause_frame: false
+    video_backend: torchvision_av
+
+trainer:
+  max_train_steps: 12000
+  num_warmup_steps: 200
+  save_interval: 2000
+  eval_interval: 100000000
+  learning_rate:
+    base: 5.0e-05
+    qwen_vl_interface: 1.0e-04     # only the adapters train here
+    action_model: 5.0e-05
+    plan_interface: 1.0e-04        # route A only; the module is absent in the other runs
+  lr_scheduler_type: cosine_with_min_lr
+  scheduler_specific_kwargs:
+    min_lr: 1.0e-06
+  freeze_modules: ""               # the launcher freezes the VLM weights and keeps the adapters trainable
+  pretrained_checkpoint: null      # set by scripts/rc365/run_train_plan_gpu.sh (BASE_CKPT)
+  is_resume: true                  # continue from the latest checkpoint of this run folder after a queue restart
+  loss_scale:
+    vla: 1.0
+    vlm: 0.1
+  max_grad_norm: 1.0
+  gradient_clipping: 1.0
+  gradient_accumulation_steps: 1
+  logging_frequency: 10
+  optimizer:
+    name: AdamW
+    betas: [0.9, 0.95]
+    eps: 1.0e-08
+    weight_decay: 1.0e-08
