@@ -116,3 +116,16 @@ def test_inputs_loader_returns_no_truth(tmp_path):
     )
     got = bench.load_inputs(tmp_path / "f.npz")
     assert not set(got) & set(bench.NOT_INPUTS)
+
+
+def test_registered_files_parse_and_hold_the_pass_line():
+    from pathlib import Path
+
+    from affordance_vla.config import load_config
+
+    root = Path(__file__).resolve().parents[2]
+    reg = load_config(root / "configs/affordance/s5_score.yaml")
+    assert reg["pass_line"] == {"cell": "M_tall_thin", "hit3_min": 0.5, "wrong_max": 0.1}
+    assert reg["paired"]["bootstrap"]["draws"] == sc.BOOT and reg["paired"]["bootstrap"]["seed"] == sc.BOOT_SEED
+    assert reg["classes_cm"] == {"hit_max": sc.HIT_M * 100, "wrong_min": sc.WRONG_M * 100}
+    assert load_config(root / "configs/affordance/s5_bench.yaml")["cells"] == ["M_seen", "M_tall_thin", "D_seen"]

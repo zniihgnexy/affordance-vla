@@ -20,7 +20,10 @@ from affordance_vla.config import load_config
 REPO = Path(__file__).resolve().parents[2]
 
 
-def names_of(manifest: dict, cell: str) -> list[str]:
+def names_of(manifest: dict, cell: str, truth_dir: Path | None) -> list[str]:
+    """The benchmark frames of a cell (from the manifest), or the files of a truth directory (development frames)."""
+    if truth_dir is not None:
+        return sorted(p.stem for p in truth_dir.glob(f"{cell}_*.json"))
     return [f["name"] for f in manifest["frames"] if f["cell"] == cell]
 
 
@@ -31,17 +34,19 @@ def main() -> None:
     ap.add_argument("--reference", help="method the others are paired against (difference = method - reference)")
     ap.add_argument("--registered", default="configs/affordance/s5_score.yaml")
     ap.add_argument("--cells", nargs="*", help="default: the registered main and auxiliary cells")
+    ap.add_argument("--truth-subdir", help="score the frames of <root>/<this> instead of the manifest (truth_dev)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     reg = load_config(REPO / args.registered)
     root = Path(args.root)
     manifest = json.loads((root / "manifest.json").read_text())
+    truth_dir = root / (args.truth_subdir or "truth")
     cells = args.cells or [*reg["cells"]["main"], *reg["cells"]["auxiliary"]]
     methods = dict(m.split("=", 1) for m in args.method)
     result: dict = {"registered": args.registered, "benchmark_commit": manifest["commit"], "cells": {}}
     for cell in cells:
-        names = names_of(manifest, cell)
-        rows = {m: sc.load_rows(d, root / "truth", names) for m, d in methods.items()}
+        names = names_of(manifest, cell, truth_dir if args.truth_subdir else None)
+        rows = {m: sc.load_rows(d, truth_dir, names) for m, d in methods.items()}
         entry = {"summary": {m: sc.summarize(r) for m, r in rows.items()}, "paired": {}, "rows": rows}
         if args.reference:
             entry["paired"] = {m: sc.paired(rows[m], rows[args.reference]) for m in methods if m != args.reference}
