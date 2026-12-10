@@ -1,0 +1,5 @@
+# AFFO-20 evaluation (2), unseen object instances: condition B, given the ground-truth plan. For R0, override plan.mode=none.
+base: plan_eval_A.yaml
+conditions: [B]
+plan:
+  given: ["true"]

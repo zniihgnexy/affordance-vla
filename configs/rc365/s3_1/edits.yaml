@@ -1,0 +1,44 @@
+# AFFO-59 (S3-1), single-field plan edits on the open-loop snapshots of the L3 policy (s2_2_F at 4000 steps).
+# THIS FILE FIXES THE DEFINITIONS BEFORE ANY NUMBER EXISTS (committed before the GPU job `s3_1_edit_infer`); the expected
+# change of every edit is defined in affordance_vla/analysis/field_edits.py (module docstring). Paths are relative to $W (the NAS).
+#
+# Snapshots: human TARGET-split demonstrations (10 kitchens the policy never trained on; plan table plans_target_v1), the frame
+# `offset` steps before the first contact. Offsets 14 / 8 / 3 put 11 / 9 / 4 of the 16 chunk entries into the 10-step approach
+# window, 14 / 8 / 3 entries before the event and 2 / 8 / 13 after it.
+edits:
+  tasks: [OpenDrawer, OpenCabinet, TurnOffStove, PickPlaceCounterToCabinet, PickPlaceCounterToStove, PickPlaceSinkToCounter]
+  data_root: data/robocasa365
+  split: target
+  plan_table: runs/rc365_plan/plans_target_v1
+  episodes_per_task: 40          # drawn in random order, seeded
+  step_offsets: [14, 8, 3]       # snapshot step = event step - offset
+  fields: [approach, closing, motion]
+  angle_deg: {approach: 45, closing: 30, motion: 45}   # the field is turned by this angle (a control: by the same resulting angle)
+  min_demo_alignment: 0.5        # approach, motion: cosine of the demonstrated translation in the window with the field, at least
+  controls: 2                    # random-axis controls of the same size per edit
+  approach_steps: 10             # the plan's approach direction is the gripper's motion over this many steps before the event
+  rot_scale_rad: 0.09            # rad per rotation-action unit (base-frame axis-angle; fitted on target demos, 10-step sums:
+                                 # TurnOffStove 0.064, OpenDrawer 0.095, PickPlaceSinkToCounter 0.102; cosine 0.98-0.99)
+  min_window_steps: 5            # approach: at least this many chunk entries inside the approach window
+  min_pre_steps: 6               # closing: at least this many entries before the event
+  min_post_steps: 6              # motion: at least this many entries after the event (part tasks only: motion is 0 for a grasp)
+  max_vertical: 0.9              # approach / motion more vertical than this cannot be turned about the vertical axis
+  min_sin: 0.3                   # closing line closer than this (sine) to the approach direction cannot be turned about it
+  seed: 0
+  out: runs/affordance_module/s3_1_content_v1/edits/snapshots
+infer:                           # scripts/rc365/s3_1_edit_infer.py (GPU, through the queue)
+  merged_all: true
+  merged_root: runs/affordance_module/s2_2_injection_v1/merged   # s2_2_F_merged_4000 is S2-2's, read only
+  checkpoints: [[s2_2_F, 4000]]
+  modes: {s2_2_F: F}
+  batch_size: 8
+  budget_minutes: 40
+  out: runs/affordance_module/s3_1_content_v1/edits/predictions
+report:                          # scripts/rc365/s3_1_edit_report.py (numpy)
+  n_boot: 4000
+  seed: 0
+  # how a field's result is read (fixed here): "heard" = the cosine of the real edit has a 95% interval above 0 and gamma >= heard;
+  # "not heard" = the cosine interval contains 0 or gamma < weak; in between "weak". The thresholds are those of AFFO-53's Q7.
+  heard: 0.3
+  weak: 0.1
+  out: runs/affordance_module/s3_1_content_v1/edits

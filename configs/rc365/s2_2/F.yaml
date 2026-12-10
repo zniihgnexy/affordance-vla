@@ -1,0 +1,11 @@
+# S2-2, route F (FiLM): the plan vector -> a per-channel scale (1 + gamma) and shift beta on the 16 action tokens' states
+# (affordance_vla/heads/rc365_injection.py). Everything else is AFFO-20's R2 (same base, data, schedule, moved plans:
+# p_moved 0.5, p_other 0.15, seed 42); the loader gives the vector as in route A. The run stops at 4000 steps of the
+# 12000-step schedule (env SCHEDULE_STEPS, scripts/rc365/run_s2_2_train_gpu.sh); checkpoints at 2000 and 4000.
+base: ../plan_obedience/base.yaml
+run_id: s2_2_F
+framework:
+  plan: {mode: F}
+datasets:
+  vla_data:
+    plan: {mode: A, table: /mnt/nas/xinyizheng/affordance_vla/runs/rc365_plan/plans_v2, p_moved: 0.5, p_other: 0.15, seed: 42}

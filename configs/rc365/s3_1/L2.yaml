@@ -1,0 +1,6 @@
+# S3-1, level L2 of the plan content (AFFO-59): L1 plus the approach direction and the closing line; motion and turn are
+# zeroed. Everything else is S2-2's route F (see L1.yaml).
+base: ../s2_2/F.yaml
+run_id: s3_1_L2
+framework:
+  plan: {keep: [reach_far, reach_near, approach, closing, kind]}

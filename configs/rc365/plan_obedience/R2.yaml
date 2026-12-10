@@ -1,0 +1,9 @@
+# R2: route A with moved plans: half of the labelled samples that are not within 3 cm of the event get their plan
+# moved (a random 5-12 cm shift; 15 % of those: the contact of another demonstration of the task) and the actions rewritten.
+base: base.yaml
+run_id: affo20_R2
+framework:
+  plan: {mode: A}
+datasets:
+  vla_data:
+    plan: {mode: A, table: /mnt/nas/xinyizheng/affordance_vla/runs/rc365_plan/plans_v2, p_moved: 0.5, p_other: 0.15, seed: 42}

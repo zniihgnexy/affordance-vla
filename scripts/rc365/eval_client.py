@@ -17,11 +17,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from affordance_vla.sim import rc365_eval  # noqa: E402
 
 
-def done_indices(path: Path, task: str, condition: str) -> set[int]:
+def done_indices(path: Path, task: str, condition: str, given: str | None = None) -> set[int]:
+    """Episodes of the cell already in the results (with a plan: those that were given the same plan)."""
     if not path.exists():
         return set()
     rows = (json.loads(line) for line in path.read_text().splitlines() if line.strip())
-    return {r["index"] for r in rows if r["task"] == task and r["condition"] == condition}
+    return {r["index"] for r in rows if r["task"] == task and r["condition"] == condition
+            and r.get("plan_given") == given}
 
 
 def main() -> None:
@@ -36,12 +38,26 @@ def main() -> None:
     parser.add_argument("--n-act", type=int, default=8, help="actions executed per policy query")
     parser.add_argument("--videos-per-cell", type=int, default=3)
     parser.add_argument("--probes", default="", help="comma-separated recorders (affordance_vla.sim.rc365_probe)")
+    parser.add_argument("--plan-mode", choices=["A", "D", "F", "M", "none"],
+                        help="AFFO-20: give the policy the ground-truth plan (none: only measure, give nothing)")
+    parser.add_argument("--plan-given", choices=["true", "moved"], default="true")
+    parser.add_argument("--plan-stats", type=Path, help="plan_stats json (build_plan_stats.py); needed by --plan-mode")
+    parser.add_argument("--plan-shift", type=float, default=0.10, help="metres the contact moves, --plan-given moved")
+    parser.add_argument("--record-pose", type=int, default=0,
+                        help="AFFO-59: 1 = also record the gripper pose (trace_quat, first_event_pose); default off")
+    parser.add_argument("--record-states", type=int, default=0, help="write the states of the first N episodes")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    given = args.plan_given if args.plan_mode else None
+    plan_settings = None
+    if args.plan_mode:
+        plan_settings = {"stats": json.loads(args.plan_stats.read_text()), "mode": args.plan_mode, "given": given,
+                         "shift_m": args.plan_shift, "record_pose": bool(args.record_pose)}
 
     args.out.mkdir(parents=True, exist_ok=True)
     results = args.out / "episodes.jsonl"
-    todo = [i for i in range(args.start, args.stop) if i not in done_indices(results, args.task, args.condition)]
+    todo = [i for i in range(args.start, args.stop)
+            if i not in done_indices(results, args.task, args.condition, given)]
     if not todo:
         print(f"{args.task} {args.condition} {args.start}:{args.stop} already done")
         return
@@ -50,7 +66,8 @@ def main() -> None:
         records = rc365_eval.run_cell(
             args.task, args.condition, todo, policy, args.base_seed, args.n_act, results,
             video_dir=args.out / "videos", videos_per_cell=args.videos_per_cell,
-            probe_names=[name for name in args.probes.split(",") if name],
+            probe_names=[name for name in args.probes.split(",") if name], plan_settings=plan_settings,
+            record_states=args.record_states, state_dir=args.out / "states",
         )
     finally:
         policy.close()
