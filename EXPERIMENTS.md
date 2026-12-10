@@ -1011,3 +1011,42 @@ VLA Lead acceptance (2026-12-10, after three rounds; outputs in `$W/runs/rc365_c
 - The M tall_thin cell was recomputed from the saved surfaces with main's `fit_frame` + `handle_mask` (on the handle 4 / 4, angles within 5 deg); the knob ratios match.
 - The notebook was rebuilt on the Mac with 0 errors.
 - Only the record, notebook, figures, report scripts, weekly section and this section are in `main`. The code stays on `agent/vla-engineer/affo-63` (`db0e4d2`) until AFFO-20.
+
+## 28. Route B: category 3D map registration from depth, and the offline benchmark shared with route A (AFFO-71, S5-2 of AFFO-49; server CPU, 0.017 GPU h)
+
+Record: `docs/vla/2026-12-10_VLA_branch_类别泛化_S5-2_类别map配准.md`. Offline benchmark: 60 frames per cell (`M_seen`, `M_tall_thin`, auxiliary `D_seen`), the first frame after an S4-0 seed reset,
+with RGB, depth, K, T, segmentation, truth record and a manifest with SHA-256 per file; a pure numpy scoring script (three classes hit <= 3 cm / offset 3-10 cm / wrong > 10 cm, closing and approach angles,
+paired differences with a 10000-draw fixed-seed bootstrap); references: the S3-2 residual-depth head (one queue job) and the round trip of the truth map (CPU). Route B (`pred:category_reg`):
+lift two depth maps, remove the counter, cluster, fit the mug body (RANSAC circle) and the handle azimuth, paste the S4-1 category map on the observed points, read the handle-region peak;
+tiers B-geo (main; inputs only), B-oracle (segmentation gives the target points), B-vlm (not run). Config: `configs/affordance/s5_bench.yaml`, `s5_score.yaml` (registered with the scoring code before the first M_tall_thin score), `s5_register.yaml`.
+Code: `affordance_vla/affordance/s5_*.py`, `category_register*.py`, `affordance_vla/sim/s5_bench_frames.py`, `affordance_vla/viz/s5_*.py`, `scripts/affordance/s5_*.py`, `scripts/rc365/s5_bench_export.py`, `scripts/report/build_s5_2_category_reg.py`.
+Outputs only in `$W/runs/rc365_category/s5_bench_v1/` and `$W/runs/rc365_category/s5_2_reg_v1/` (`run_record.json`: commits, manifest hash, parameters, GPU use). Review pack: `report/experiments/2026-12-10_s5_2_category_reg.ipynb`, media `report/media/s5_2_category_reg/` (9 MB).
+
+```bash
+source envs/server/project_env.sh; export PYTHONPATH=$PWD W=/mnt/nas/xinyizheng/affordance_vla
+R=$W/runs/rc365_category/s5_bench_v1; O=$W/runs/rc365_category/s5_2_reg_v1
+# 1. benchmark frames (simulator, CPU; <= 8 processes), truth files and manifest, check
+python scripts/rc365/s5_bench_export.py --help    # shards: --shard k/n, --range, --subdir (frames / frames_dev), --cells
+python scripts/affordance/s5_bench_manifest.py && python scripts/affordance/s5_bench_manifest.py --verify
+# 2. route B and the round trip (CPU), the blind check (inputs only -> byte-identical predictions)
+python scripts/affordance/s5_2_register.py --mode b_geo    --root $R --frames frames --out $O/preds/b_geo
+python scripts/affordance/s5_2_register.py --mode b_oracle --root $R --frames frames --out $O/preds/b_oracle
+python scripts/affordance/s5_bench_roundtrip.py --root $R --frames frames --out $O/preds/roundtrip
+python scripts/affordance/s5_check_blind.py --root $R --frames frames > $O/blind_check.txt
+# 3. S3-2 head on the 180 frames (GPU, queue, one card, about one minute)
+bash scripts/server/submit_queue_job.sh 164 s5_2_s32_head 16000 1 "cards=2 3 5 6 7" -- \
+    bash $PWD/scripts/affordance/run_s5_bench_s32_head_gpu.sh --root $R --out $O/preds/s32
+# 4. scores (pure Python on the prediction files), run record, review pack
+python scripts/affordance/s5_bench_score.py --root $R --cells M_seen M_tall_thin --reference s32 --out $O/scores \
+    --method s32=$O/preds/s32 --method b_geo=$O/preds/b_geo --method b_oracle=$O/preds/b_oracle --method roundtrip=$O/preds/roundtrip
+python scripts/affordance/s5_bench_score.py --root $R --cells D_seen --reference s32 --out $O/scores_d_seen --method s32=$O/preds/s32 --method roundtrip=$O/preds/roundtrip
+python scripts/affordance/s5_2_run_record.py --run $O --bench $R --registration-commit 569fe9b
+python scripts/affordance/s5_2_figures.py --run $O --bench $R --media report/media/s5_2_category_reg
+python scripts/report/build_s5_2_category_reg.py
+```
+
+Measured (60 frames per cell; 3 cm hit rate / wrong target > 10 cm or no answer): `M_tall_thin` B-geo 41/60 (68.3 %) / 2/60 (3.3 %) -> passes the line (>= 50 % and <= 10 %);
+B-oracle 44/60 / 1/60; S3-2 head 0/60 / 35/60; truth-map round trip 60/60 / 0/60. `M_seen`: B-geo 44/60 / 1/60; B-oracle 42/60; S3-2 head 1/60 / 31/60; round trip 59/60. Paired difference B-geo minus S3-2 head in hit rate:
++68.3 points [+56.7, +80.0] (`M_tall_thin`), +71.7 [+60.0, +83.3] (`M_seen`). B-geo reads the two depth maps only (blind check: 120 frames, 0 differ). Of the 36 B-geo frames that are not hits, 32 are a
+registered body with the handle-region peak 3-10 cm off the true contact; the other 4 have no answer (`handle_not_visible` 1 + 1, `no_target` 1 in `M_tall_thin`; counted as wrong target). The `s5_score.yaml` of `aa026a8` had an unquoted colon (YAML error), fixed in `569fe9b` with a test; no threshold changed.
+GPU: one queue job (card 2), 0.017 h of the 0.2 h budget. Not run: B-vlm. Not a result: development-frame numbers (indices 60-99) used to set the parameters.
