@@ -14,8 +14,9 @@ from pathlib import Path
 
 import numpy as np
 
-from affordance_vla.plan.rc365_plan import KINDS, PlanEvent, episode_plans
+from affordance_vla.plan.rc365_plan import KINDS, PlanEvent, canonical_line, episode_plans
 
+# `closing` is written in the sign convention of rc365_plan.canonical_line (see table_arrays)
 EVENT_KEYS = ("kind", "contact", "approach", "closing", "motion", "turn", "event_step", "rel", "gripper")
 
 
@@ -29,6 +30,9 @@ def table_arrays(label: Mapping) -> dict:
         raise ValueError(f"unknown event kind {kind!r}; expected one of {KINDS}")
     rel = np.asarray(label["rel"], dtype=float)
     event = PlanEvent(kind, *(np.asarray(label[k], dtype=float) for k in ("contact", "approach", "closing", "motion", "turn")))
+    # the closing line has one sign convention in every plan the policy sees: the largest component positive (rc365_plan);
+    # S4-1's label uses "first component positive", which differs for lines nearly orthogonal to the first axis (4-9 %)
+    event = PlanEvent(event.kind, event.contact, event.approach, canonical_line(event.closing), event.motion, event.turn)
     step = int(label["event_step"])
     if not 0 <= step < len(rel):
         raise ValueError(f"event_step {step} is outside the episode of {len(rel)} steps")
