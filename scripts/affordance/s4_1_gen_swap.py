@@ -117,10 +117,15 @@ def process(job: dict, cfg: dict, work: Path, out: Path, models: dict, templates
             }
             if roll.success:
                 sdir = out / "counterfactual/samples" / task / sid
-                row = keep_sample(
-                    env, built.src, built.new, roll, row, {**cfg, "exact_contact": True}, models, templates, sdir,
-                    "labels_moved",
-                )  # fmt: skip
+                try:
+                    row = keep_sample(
+                        env, built.src, built.new, roll, row, {**cfg, "exact_contact": True}, models, templates, sdir,
+                        "labels_moved",
+                    )  # fmt: skip
+                except ValueError as err:  # the category label cannot be read at the new contact: not kept, logged
+                    row |= {"kept": False, "label_error": str(err)}
+                    if sdir.exists():
+                        sdir.rename(sdir.with_name(sid + "_label_error"))
                 if row.get("kept"):
                     write_scene(sdir, built.src.episode)
             else:
