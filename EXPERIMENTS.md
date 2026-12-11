@@ -1143,3 +1143,55 @@ labels, and the like-for-like 2D control (AFFO-66's category-label head) is adde
 The 32 B-geo offsets (3.1-5.8 cm; `offset_geom71.json`) differ by cell. On `M_seen` the reading is at the right azimuth (5 deg) but low: the truth is at 0.72 of the
 body height and B-geo reads at 0.27. On `M_tall_thin` it is about 50 deg around the body from the truth (3.3 cm sideways) and somewhat high (0.38 of the body height, truth 0.26). Whether those tall-thin truth points still lie
 on the handle has not been checked; this bears on the benchmark truth and is to be looked at in the AFFO-72 acceptance.
+
+## 29. Route A: affordance map head on the point cloud, scored on the S5 offline benchmark (AFFO-72, S5-3 of AFFO-49; server, CPU for frames and cache, GPU 1.72 h in 11 queue jobs, 2.1 h approved)
+
+Branch `agent/vla-engineer/affo-72`, from the benchmark commit `aa026a8`. Record: `docs/vla/2026-12-11_VLA_branch_类别泛化_S5-3_点云affordance头.md`. Registration (pass line, main model, ablations, comparisons, review rule): `configs/affordance/s5_3_register.yaml`, committed (`39f5b70`) before the first scoring. Everything new is in new files; `configs/affordance/s5_score.yaml` is AFFO-71's file (quoting fix only).
+
+```bash
+cd ~/wt-affo-72 && source envs/server/robocasa365_env.sh && export W=/mnt/nas/xinyizheng/affordance_vla PYTHONPATH=$PWD:$PWD/scripts/affordance
+AV=/data/xinyizheng/envs/affordance-vla/bin/python; C=configs/affordance/s5_3_point.yaml; R=$W/runs/rc365_category/s5_3_point_v1
+# 1. frames of 842 training demonstrations (CPU software rendering, 8 processes, about 1 h) and the benchmark scenes (isolation check input)
+"$RC365_PYTHON" scripts/affordance/s5_3_render_frames.py --config $C
+"$RC365_PYTHON" scripts/rc365/s5_3_bench_scenes.py
+# 2. isolation check (writes check/split_check.json and check/excluded_demos.json), point-set cache (CPU, 10 workers)
+$AV scripts/affordance/s5_3_check_split.py --config $C
+$AV scripts/affordance/s5_3_build_cache.py --config $C --workers 10
+# 3. GPU, shared queue only (one card each; features about 5 min, main about 19 min, no_vlm 18 min, frames_654 9 min, predict 2 min each)
+S=scripts/server/submit_queue_job.sh; G=$PWD/scripts/affordance/run_s5_3_gpu.sh
+bash $S 164 s5_3_features 16000 1 "cards=1 2 3 5 6 7" -- bash $G features
+for V in main no_vlm frames_654; do bash $S 164 s5_3_train_$V 16000 1 "cards=1 2 3 5 6 7" -- bash $G train --variants $V; done
+for V in main no_vlm frames_654; do bash $S 164 s5_3_predict_$V 16000 1 "cards=1 2 3 5 6 7" -- bash $G predict --variant $V; done
+# 4. score (S3-2 head and the round-trip ceiling are AFFO-71's prediction folders), recompute in plain Python, run record
+P2=$W/runs/rc365_category/s5_2_reg_v1/preds; B=$W/runs/rc365_category/s5_bench_v1
+M="--method s32=$P2/s32 --method roundtrip=$P2/roundtrip --method pointmap_main=$R/preds/pointmap_main --method pointmap_no_vlm=$R/preds/pointmap_no_vlm --method pointmap_frames_654=$R/preds/pointmap_frames_654"
+$AV scripts/affordance/s5_bench_score.py --root $B $M --reference s32 --out $R/scores
+$AV scripts/affordance/s5_3_recompute.py --root $B --scores $R/scores --out $R/scores --reference s32 $M   # exit 1 if a number differs
+$AV scripts/affordance/s5_3_run_record.py --scores $R/scores
+# 5. blind-prediction test, review pack (JPEGs into report/media/s5_3_point_head/), notebook (Mac or server env with nbformat)
+$AV -m pytest tests/affordance/test_point_blind.py tests/affordance/test_point_pages.py tests/affordance/test_point_head.py -q
+$AV scripts/affordance/s5_3_review_figures.py --run $R --bench $B --scores $R/scores --main pointmap_main --reference s32 --ref-preds $P2/s32 --media report/media/s5_3_point_head
+cp $R/scores/{scores,failure_types,recompute}.json report/media/s5_3_point_head/
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/report/build_s5_3_point_head.py
+```
+
+Measured (benchmark `aa026a8`, 60 frames per cell, one training seed per variant; hit <= 3 cm / offset 3-10 cm / wrong > 10 cm, no record counts as wrong): main model on `M_tall_thin` 5 / 7 / 48 (8.3 % hit, 80.0 % wrong), S3-2 head 0 / 25 / 35, round-trip ceiling 60 / 0 / 0. **Pass line (hit >= 50 %, wrong <= 10 %) not met by the main model, nor by either ablation** (`no_vlm` 9 / 11 / 40, `frames_654` 14 / 21 / 25 with 21 frames without a record). Paired difference main minus S3-2 on `M_tall_thin`: hit +8.3 points (95 % interval 1.7 to 16.7), wrong target +21.7 (5.0 to 38.3). `M_seen`: main 2 / 4 / 54; `D_seen`: main 15 / 20 / 25, S3-2 10 / 32 / 18. For the main model on `M_tall_thin`, 46 of 60 frames have no candidate within 10 cm of the truth (the score map has no peak on the mug), 1 frame has a candidate within 3 cm that is not selected. Isolation: the benchmark scale (0.8, 0.8, 1.3) is not in the training data; 1 demonstration with the same kitchen and mug instance as a benchmark scene is excluded; the 12 pretrain mugs are shared with training and 2 benchmark kitchens appear in training (reported, not removed). GPU: 1.72 h by `status.tsv` against 1.5 h registered; 2.1 h approved after two training jobs (23 min each) were stopped by a batch-assembly bug (fixed in `db60269`). Not a result: no policy was run; panels F, G and the video do not exist offline. The notebook was rebuilt on the Mac with 0 errors.
+
+On `main`: only the record, notebook, figures, report script, README entry and this section. The code (point head, frames, cache, scoring wrappers, tests) stays on `agent/vla-engineer/affo-72` (`62a7c59`) until AFFO-20.
+
+VLA Lead acceptance (2026-12-11, round 1 at `62a7c59`; outputs in `$W/runs/rc365_category/affo72_accept/`): the delivery passes; route A does not pass the offline line.
+An independent plain-Python recount from the prediction and truth files (`recount72.py`, its own bootstrap seed) gives the same hit / offset / wrong counts for every
+method in every cell: `M_tall_thin` main 5 / 7 / 48 (2 without a record), `no_vlm` 9 / 11 / 40 (3), `frames_654` 14 / 21 / 25 (21), S3-2 head 0 / 25 / 35;
+`M_seen` main 2 / 4 / 54, `no_vlm` 13 / 10 / 37, `frames_654` 17 / 13 / 30, S3-2 head 1 / 28 / 31; `D_seen` main 15 / 20 / 25, `no_vlm` 4 / 22 / 34, `frames_654` 3 / 7 / 50,
+S3-2 head 10 / 32 / 18. Paired hit-rate difference against the S3-2 head on `M_tall_thin`: main +8.3 points [+1.7, +15.0] (the delivery's upper end 16.7 is one frame
+away; different bootstrap seed), `no_vlm` +15.0 [+6.7, +25.0], `frames_654` +23.3 [+13.3, +35.0]; route B (B-geo, §28) is at 41 / 17 / 2 on the same frames. The
+delivery's own recompute matches `scores.json` to 1.1e-14. The manifest verifies at `aa026a8` (180 frames, no problems). Registration `39f5b70` (02:05 UTC+8 on
+12-11) precedes the first benchmark prediction (19:48) and the first score file (19:57, server time UTC+8). GPU: 11 queue jobs, one card each, 103 min = 1.72 h,
+all after AFFO-70 was approved (00:27 UTC+8); the `main` retraining took 19 min. pytest 950 passed / 3 skipped, ruff clean, largest changed file 338 lines; no
+existing S3-2 or evaluation-wrapper file changed. Ablations (epochs differ: 10 / 8 / 40, so they are not clean): on the mugs the head without VLM features does
+better than with them (`M_tall_thin` hit 9 vs 5, `M_seen` 13 vs 2), on the drawer worse (4 vs 15); `frames_654` has the most mug hits but leaves 20-21 frames per
+mug cell without a record and is the worst on the drawer. The failure is the score map, not the decoder: in 46 of 60 `M_tall_thin` frames no candidate is within
+10 cm of the truth (peaks on the counter edge or the robot base). Disclosed deviations: 16384 points per cloud (8192 left almost no positive points at 2 cm voxels),
+`frames_654` is 728 main frames, parallel training jobs overwrote `train_record.json` (the run record was rebuilt from the per-head histories and queue times).
+Isolation is by scale, as the benchmark defines it; the instances are seen. Any leak could only raise route A, which fails by a wide margin. Still not checked:
+whether the tall-thin truth points about 50 deg around the body (§28) lie on the handle; S5-4's closed-loop success does not depend on them.

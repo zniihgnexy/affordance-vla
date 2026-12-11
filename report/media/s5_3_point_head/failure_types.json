@@ -1,0 +1,87 @@
+{
+ "M_seen/s32": {
+  "nearest candidate 3-10 cm": 47,
+  "proposed within 3 cm, another one selected": 8,
+  "no candidate within 10 cm": 4,
+  "hit": 1
+ },
+ "M_seen/roundtrip": {
+  "hit": 59,
+  "no record": 1
+ },
+ "M_seen/pointmap_main": {
+  "nearest candidate 3-10 cm": 4,
+  "no candidate within 10 cm": 54,
+  "hit": 2
+ },
+ "M_seen/pointmap_no_vlm": {
+  "no record": 3,
+  "hit": 13,
+  "no candidate within 10 cm": 34,
+  "nearest candidate 3-10 cm": 10
+ },
+ "M_seen/pointmap_frames_654": {
+  "no record": 20,
+  "hit": 17,
+  "no candidate within 10 cm": 10,
+  "nearest candidate 3-10 cm": 13
+ },
+ "M_tall_thin/s32": {
+  "nearest candidate 3-10 cm": 48,
+  "no candidate within 10 cm": 10,
+  "proposed within 3 cm, another one selected": 2
+ },
+ "M_tall_thin/roundtrip": {
+  "hit": 60
+ },
+ "M_tall_thin/pointmap_main": {
+  "no record": 2,
+  "no candidate within 10 cm": 46,
+  "hit": 5,
+  "proposed within 3 cm, another one selected": 1,
+  "nearest candidate 3-10 cm": 6
+ },
+ "M_tall_thin/pointmap_no_vlm": {
+  "no record": 3,
+  "no candidate within 10 cm": 37,
+  "hit": 9,
+  "nearest candidate 3-10 cm": 11
+ },
+ "M_tall_thin/pointmap_frames_654": {
+  "no record": 21,
+  "hit": 14,
+  "nearest candidate 3-10 cm": 20,
+  "no candidate within 10 cm": 4,
+  "proposed within 3 cm, another one selected": 1
+ },
+ "D_seen/s32": {
+  "nearest candidate 3-10 cm": 35,
+  "proposed within 3 cm, another one selected": 3,
+  "hit": 10,
+  "no candidate within 10 cm": 12
+ },
+ "D_seen/roundtrip": {
+  "hit": 59,
+  "no record": 1
+ },
+ "D_seen/pointmap_main": {
+  "proposed within 3 cm, another one selected": 3,
+  "nearest candidate 3-10 cm": 20,
+  "no candidate within 10 cm": 22,
+  "hit": 15
+ },
+ "D_seen/pointmap_no_vlm": {
+  "no candidate within 10 cm": 30,
+  "nearest candidate 3-10 cm": 22,
+  "hit": 4,
+  "no record": 2,
+  "proposed within 3 cm, another one selected": 2
+ },
+ "D_seen/pointmap_frames_654": {
+  "no candidate within 10 cm": 30,
+  "no record": 12,
+  "nearest candidate 3-10 cm": 13,
+  "proposed within 3 cm, another one selected": 2,
+  "hit": 3
+ }
+}
