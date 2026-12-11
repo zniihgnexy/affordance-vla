@@ -23,7 +23,7 @@ from affordance_vla.viz.draw import show_image
 from affordance_vla.viz.style import INK, MUTE, TRUTH
 
 PRED, GREY, YELLOW = "#d6432f", "#9a9a9a", "#fff3a8"
-HIT_M, WRONG_M, SIGMA_M, ARROW_M = 0.03, 0.10, 0.02, 0.05
+HIT_M, WRONG_M, SIGMA_M, ARROW_M, PEAK_MIN = 0.03, 0.10, 0.02, 0.05, 0.3
 CLASS_COLOR = {"hit": "#1f9d6b", "offset": "#d9962b", "wrong": "#b3261e"}
 CLASS_NOTE = {"hit": "hit (<= 3 cm)", "offset": "position off (3-10 cm)", "wrong": "wrong target (> 10 cm)"}
 NO_F_G = "NO DATA: the offline benchmark has no policy: no actions (F), keyframes (G) or video (S5-4)"
@@ -158,8 +158,11 @@ def _dir_marks(ax, d: PageData, v: int, idx: np.ndarray, vec: np.ndarray, color:
 
 
 def _pick(score: np.ndarray, sel: np.ndarray, k: int = 28) -> np.ndarray:
-    """The strongest points of a view (score >= half of the peak), thinned to at most k."""
-    ids = np.flatnonzero(sel & (score >= 0.5 * score[sel].max())) if sel.any() else np.array([], int)
+    """The strongest points of a view (score >= half of the peak and >= the decoder's minimum peak), thinned to at
+    most k: a view whose peak is below the decoder's threshold shows no marks."""
+    if not sel.any():
+        return np.array([], int)
+    ids = np.flatnonzero(sel & (score >= max(0.5 * score[sel].max(), PEAK_MIN)))
     return ids[:: max(1, len(ids) // k)]
 
 
@@ -212,7 +215,8 @@ def panel_c(axs, d: PageData) -> None:
             continue
         for g in p["all"]:
             gp, z = project(cam, g["point"])
-            if z[0] <= 0 or not np.isfinite(gp).all():
+            h, w = d.frame["rgb"].shape[1:3]
+            if z[0] <= 0 or not np.isfinite(gp).all() or not (0 <= gp[0, 0] < w and 0 <= gp[0, 1] < h):
                 continue
             if g["id"] == p["id"]:
                 ax.plot(*gp[0], "*", ms=15, color=PRED, mec="white", mew=0.8, zorder=6)

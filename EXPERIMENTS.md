@@ -1011,3 +1011,36 @@ VLA Lead acceptance (2026-12-10, after three rounds; outputs in `$W/runs/rc365_c
 - The M tall_thin cell was recomputed from the saved surfaces with main's `fit_frame` + `handle_mask` (on the handle 4 / 4, angles within 5 deg); the knob ratios match.
 - The notebook was rebuilt on the Mac with 0 errors.
 - Only the record, notebook, figures, report scripts, weekly section and this section are in `main`. The code stays on `agent/vla-engineer/affo-63` (`db0e4d2`) until AFFO-20.
+
+## 29. Route A: affordance map head on the point cloud, scored on the S5 offline benchmark (AFFO-72, S5-3 of AFFO-49; server, CPU for frames and cache, GPU 1.72 h in 11 queue jobs, 2.1 h approved)
+
+Branch `agent/vla-engineer/affo-72`, from the benchmark commit `aa026a8`. Record: `docs/vla/2026-12-11_VLA_branch_类别泛化_S5-3_点云affordance头.md`. Registration (pass line, main model, ablations, comparisons, review rule): `configs/affordance/s5_3_register.yaml`, committed (`39f5b70`) before the first scoring. Everything new is in new files; `configs/affordance/s5_score.yaml` is AFFO-71's file (quoting fix only).
+
+```bash
+cd ~/wt-affo-72 && source envs/server/robocasa365_env.sh && export W=/mnt/nas/xinyizheng/affordance_vla PYTHONPATH=$PWD:$PWD/scripts/affordance
+AV=/data/xinyizheng/envs/affordance-vla/bin/python; C=configs/affordance/s5_3_point.yaml; R=$W/runs/rc365_category/s5_3_point_v1
+# 1. frames of 842 training demonstrations (CPU software rendering, 8 processes, about 1 h) and the benchmark scenes (isolation check input)
+"$RC365_PYTHON" scripts/affordance/s5_3_render_frames.py --config $C
+"$RC365_PYTHON" scripts/rc365/s5_3_bench_scenes.py
+# 2. isolation check (writes check/split_check.json and check/excluded_demos.json), point-set cache (CPU, 10 workers)
+$AV scripts/affordance/s5_3_check_split.py --config $C
+$AV scripts/affordance/s5_3_build_cache.py --config $C --workers 10
+# 3. GPU, shared queue only (one card each; features about 5 min, main about 19 min, no_vlm 18 min, frames_654 9 min, predict 2 min each)
+S=scripts/server/submit_queue_job.sh; G=$PWD/scripts/affordance/run_s5_3_gpu.sh
+bash $S 164 s5_3_features 16000 1 "cards=1 2 3 5 6 7" -- bash $G features
+for V in main no_vlm frames_654; do bash $S 164 s5_3_train_$V 16000 1 "cards=1 2 3 5 6 7" -- bash $G train --variants $V; done
+for V in main no_vlm frames_654; do bash $S 164 s5_3_predict_$V 16000 1 "cards=1 2 3 5 6 7" -- bash $G predict --variant $V; done
+# 4. score (S3-2 head and the round-trip ceiling are AFFO-71's prediction folders), recompute in plain Python, run record
+P2=$W/runs/rc365_category/s5_2_reg_v1/preds; B=$W/runs/rc365_category/s5_bench_v1
+M="--method s32=$P2/s32 --method roundtrip=$P2/roundtrip --method pointmap_main=$R/preds/pointmap_main --method pointmap_no_vlm=$R/preds/pointmap_no_vlm --method pointmap_frames_654=$R/preds/pointmap_frames_654"
+$AV scripts/affordance/s5_bench_score.py --root $B $M --reference s32 --out $R/scores
+$AV scripts/affordance/s5_3_recompute.py --root $B --scores $R/scores --out $R/scores --reference s32 $M   # exit 1 if a number differs
+$AV scripts/affordance/s5_3_run_record.py --scores $R/scores
+# 5. blind-prediction test, review pack (JPEGs into report/media/s5_3_point_head/), notebook (Mac or server env with nbformat)
+$AV -m pytest tests/affordance/test_point_blind.py tests/affordance/test_point_pages.py tests/affordance/test_point_head.py -q
+$AV scripts/affordance/s5_3_review_figures.py --run $R --bench $B --scores $R/scores --main pointmap_main --reference s32 --ref-preds $P2/s32 --media report/media/s5_3_point_head
+cp $R/scores/{scores,failure_types,recompute}.json report/media/s5_3_point_head/
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/report/build_s5_3_point_head.py
+```
+
+Measured (benchmark `aa026a8`, 60 frames per cell, one training seed per variant; hit <= 3 cm / offset 3-10 cm / wrong > 10 cm, no record counts as wrong): main model on `M_tall_thin` 5 / 7 / 48 (8.3 % hit, 80.0 % wrong), S3-2 head 0 / 25 / 35, round-trip ceiling 60 / 0 / 0. **Pass line (hit >= 50 %, wrong <= 10 %) not met by the main model, nor by either ablation** (`no_vlm` 9 / 11 / 40, `frames_654` 14 / 21 / 25 with 21 frames without a record). Paired difference main minus S3-2 on `M_tall_thin`: hit +8.3 points (95 % interval 1.7 to 16.7), wrong target +21.7 (5.0 to 38.3). `M_seen`: main 2 / 4 / 54; `D_seen`: main 15 / 20 / 25, S3-2 10 / 32 / 18. For the main model on `M_tall_thin`, 46 of 60 frames have no candidate within 10 cm of the truth (the score map has no peak on the mug), 1 frame has a candidate within 3 cm that is not selected. Isolation: the benchmark scale (0.8, 0.8, 1.3) is not in the training data; 1 demonstration with the same kitchen and mug instance as a benchmark scene is excluded; the 12 pretrain mugs are shared with training and 2 benchmark kitchens appear in training (reported, not removed). GPU: 1.72 h by `status.tsv` against 1.5 h registered; 2.1 h approved after two training jobs (23 min each) were stopped by a batch-assembly bug (fixed in `db60269`). Not a result: no policy was run; panels F, G and the video do not exist offline. The notebook was rebuilt on the Mac with 0 errors.

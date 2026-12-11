@@ -13,5 +13,5 @@ pass_line:                                        # set by VLA Lead (AFFO-49, di
 paired:
   bootstrap: {draws: 10000, seed: 20261210, ci_percent: 95, resample: frames}
   metrics: [hit, wrong, error_cm]                 # mean of (method - reference) per frame
-no_record: counted as a wrong-target frame (handle not visible: "not guessed, counted as wrong target")
+no_record: "counted as a wrong-target frame (handle not visible: not guessed, scored as a wrong target)"
 review_rule: "visualisation standard v1, section 4: all frames as thumbnails; per (cell x outcome class) the first 2 in seed order plus the frames where the methods disagree; the script picks them"

@@ -69,17 +69,14 @@ def _header(fig, d: pp.PageData, roles: list[str]) -> None:
         f"frame_sha {str(h.get('frame_sha', ''))[:8]}   frame_match: n/a offline (the scored frame is the input)"
     )
     res = f"{pp.CLASS_NOTE[cls]}: {e['contact_cm']:.1f} cm" if e else "no record: counted as wrong target"
+    line3 = (
+        f"instruction: {d.frame['lang']}   |   picked as: {'; '.join(roles)}   |   "
+        "3D: robot base frame, m; distance cm; angle deg"
+    )
     fig.text(0.015, 0.992, line1, fontsize=9.5, fontweight="bold", va="top", color=INK)
-    fig.text(0.015, 0.980, line2, fontsize=7.5, va="top", color=MUTE)
-    fig.text(
-        0.015, 0.971, f"instruction: {d.frame['lang']}   |   picked as: {'; '.join(roles)}", fontsize=7.5, va="top"
-    )
-    fig.text(
-        0.985, 0.992, f"result: {res}", fontsize=10, fontweight="bold", va="top", ha="right", color=pp.CLASS_COLOR[cls]
-    )
-    fig.text(
-        0.985, 0.980, "3D: robot base frame, m; distance cm; angle deg", fontsize=7, va="top", ha="right", color=MUTE
-    )
+    fig.text(0.015, 0.981, line2, fontsize=7.5, va="top", color=MUTE)
+    fig.text(0.015, 0.972, line3, fontsize=7.5, va="top")
+    fig.text(0.015, 0.961, f"result: {res}", fontsize=10, fontweight="bold", va="top", color=pp.CLASS_COLOR[cls])
 
 
 def round_page(d: pp.PageData, roles: list[str], path: Path | str) -> Path:
@@ -92,7 +89,7 @@ def round_page(d: pp.PageData, roles: list[str], path: Path | str) -> Path:
         figure=fig,
         height_ratios=[2.7, 7.8, 3.0, 3.4, 3.6],
         hspace=0.22,
-        top=0.955,
+        top=0.945,
         bottom=0.015,
         left=0.04,
         right=0.98,

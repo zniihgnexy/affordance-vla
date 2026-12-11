@@ -1,0 +1,126 @@
+{
+ "rule": "Per cell, from the scored rows of the main model (`rows[cell]`, frame order) and the S3-2 head (`ref`):\n    the first 2 frames in index order; the first frame of each class that is not a hit (position off, wrong target);\n    the first frame the main model gets wrong and the S3-2 head hits (and the reverse). At most 6 per cell; a frame\n    keeps every role it qualifies for. A class with no frame is written down (`missing`).",
+ "picks": [
+  {
+   "cell": "M_seen",
+   "name": "M_seen_000",
+   "roles": [
+    "first in index order",
+    "first offset"
+   ],
+   "cls": "offset",
+   "missing_in_cell": []
+  },
+  {
+   "cell": "M_seen",
+   "name": "M_seen_001",
+   "roles": [
+    "first in index order",
+    "first wrong"
+   ],
+   "cls": "wrong",
+   "missing_in_cell": []
+  },
+  {
+   "cell": "M_seen",
+   "name": "M_seen_035",
+   "roles": [
+    "main misses, S3-2 hits"
+   ],
+   "cls": "wrong",
+   "missing_in_cell": []
+  },
+  {
+   "cell": "M_seen",
+   "name": "M_seen_026",
+   "roles": [
+    "main hits, S3-2 misses"
+   ],
+   "cls": "hit",
+   "missing_in_cell": []
+  },
+  {
+   "cell": "M_tall_thin",
+   "name": "M_tall_thin_000",
+   "roles": [
+    "first in index order",
+    "first wrong"
+   ],
+   "cls": "wrong",
+   "missing_in_cell": [
+    "main misses, S3-2 hits"
+   ]
+  },
+  {
+   "cell": "M_tall_thin",
+   "name": "M_tall_thin_001",
+   "roles": [
+    "first in index order"
+   ],
+   "cls": "wrong",
+   "missing_in_cell": [
+    "main misses, S3-2 hits"
+   ]
+  },
+  {
+   "cell": "M_tall_thin",
+   "name": "M_tall_thin_007",
+   "roles": [
+    "first offset"
+   ],
+   "cls": "offset",
+   "missing_in_cell": [
+    "main misses, S3-2 hits"
+   ]
+  },
+  {
+   "cell": "M_tall_thin",
+   "name": "M_tall_thin_003",
+   "roles": [
+    "main hits, S3-2 misses"
+   ],
+   "cls": "hit",
+   "missing_in_cell": [
+    "main misses, S3-2 hits"
+   ]
+  },
+  {
+   "cell": "D_seen",
+   "name": "D_seen_000",
+   "roles": [
+    "first in index order",
+    "first wrong"
+   ],
+   "cls": "wrong",
+   "missing_in_cell": []
+  },
+  {
+   "cell": "D_seen",
+   "name": "D_seen_001",
+   "roles": [
+    "first in index order",
+    "first offset"
+   ],
+   "cls": "offset",
+   "missing_in_cell": []
+  },
+  {
+   "cell": "D_seen",
+   "name": "D_seen_006",
+   "roles": [
+    "main misses, S3-2 hits"
+   ],
+   "cls": "offset",
+   "missing_in_cell": []
+  },
+  {
+   "cell": "D_seen",
+   "name": "D_seen_007",
+   "roles": [
+    "main hits, S3-2 misses"
+   ],
+   "cls": "hit",
+   "missing_in_cell": []
+  }
+ ]
+}
