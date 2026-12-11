@@ -80,7 +80,7 @@ def panel_record(ax, ep: BundleEpisode, group: str) -> None:
     src = "map decode" if group == "K-Pred" else "category label"
     lines.append(
         (
-            "contact (m, obs frame)",
+            "contact (m)",
             fmt_vec(given, 2),
             fmt_vec(true_contact, 2),
             "-" if err is None else f"{err:.1f} cm",
@@ -110,7 +110,7 @@ def panel_record(ax, ep: BundleEpisode, group: str) -> None:
                     "simulator" if group == "K-Pred" and name in GT_FIELDS else src,
                 )
             )
-    widths = (0.28, 0.24, 0.24, 0.10, 0.14)
+    widths = (0.19, 0.28, 0.28, 0.10, 0.15)
     for r, row in enumerate(lines):
         x = 0.0
         for w, cell in zip(widths, row):
@@ -120,7 +120,7 @@ def panel_record(ax, ep: BundleEpisode, group: str) -> None:
                 1 - r * 0.15,
                 cell,
                 transform=ax.transAxes,
-                fontsize=5.6,
+                fontsize=4.6,
                 va="top",
                 family="monospace",
                 fontweight="bold" if r == 0 else "normal",
