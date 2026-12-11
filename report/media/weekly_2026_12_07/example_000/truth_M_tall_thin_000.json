@@ -1,0 +1,104 @@
+{
+ "truth_record": {
+  "part": {
+   "id": "obj",
+   "role": "object:mug",
+   "parent_frame": "base",
+   "source": "oracle",
+   "confidence": 1.0,
+   "model": ""
+  },
+  "grasps": [
+   {
+    "id": "g0",
+    "kind": "category:mug_handle",
+    "point": [
+     0.22003842578275395,
+     0.039546512161154415,
+     0.9465737949094409
+    ],
+    "approach": [
+     0.25246556774943185,
+     0.5402687772575113,
+     -0.8027270927417554
+    ],
+    "closing": [
+     0.8697351736270826,
+     -0.490280884032237,
+     -0.05643919301723555
+    ],
+    "width": 0.0,
+    "hold_width": 0.0,
+    "target_pose": {},
+    "contact_patch": {}
+   }
+  ],
+  "motion": null,
+  "feasibility": [],
+  "selected": "g0",
+  "version": 1,
+  "schema": "interaction_record/v1",
+  "meta": {
+   "label_source": "category:mug_handle",
+   "units": {
+    "point": "m, robot base frame",
+    "centre": "m, robot base frame",
+    "closing": "unit line, robot base frame (sign meaningless)",
+    "approach": "unit vector, robot base frame, palm to fingertips",
+    "path": "unit vector, robot base frame, gripper travel before the contact",
+    "motion": "unit vector, robot base frame, part travel after the contact (0 for a grasp)"
+   },
+   "centre_base_m": [
+    0.22013952197007952,
+    0.03950418431612312,
+    0.9460053700098834
+   ],
+   "path_base": [
+    0.16656954709321464,
+    0.045706222132321596,
+    -0.9849698103188506
+   ],
+   "motion_base": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "category_frame": "category frame of AFFO-15 with handle length aligned (AFFO-18)",
+   "peak_score": 1.0,
+   "region_points": 3,
+   "region_radius_m": 0.008810877747941707,
+   "scene_instance": "obj",
+   "cell": "M_tall_thin",
+   "seed": 1576144014,
+   "index": 0
+  },
+  "frame": "base",
+  "provenance": {
+   "point": "category:mug_handle",
+   "closing": "category:mug_handle",
+   "approach": "category:mug_handle",
+   "width": "category:mug_handle: median over the source grasps",
+   "hold_width": "category:mug_handle: median"
+  },
+  "decode_log": []
+ },
+ "lang": "Pick the mug from the counter and place it under the coffee machine dispenser.",
+ "describe": {
+  "variant": "M_tall_thin",
+  "objects": {
+   "obj": "objaverse/mug/mug_18"
+  },
+  "instance": "objaverse/mug/mug_18",
+  "object_scale": [
+   0.8,
+   0.8,
+   1.3
+  ]
+ },
+ "target_name": "obj",
+ "task": "CoffeeSetupMug",
+ "seed": 1576144014,
+ "index": 0,
+ "cell": "M_tall_thin",
+ "frame_sha": "aaf172df1af52bdc0b6f011f1aa3c53786a2874713f216275f71a45522bb5244"
+}

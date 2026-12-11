@@ -62,6 +62,9 @@ EXPERIMENTS.md       every experiment's command and settings
 One weekly review per London calendar week (Monday to Sunday), named after its Monday; within a week newer content
 replaces older content. Briefings for meetings sit beside them, named after the meeting day.
 
+- [Weekly review, 7-13 Dec](report/2026-12-07_weekly_review.ipynb) — in English, for the group meeting (AFFO-76): one mug (`M_tall_thin` #0) told through the whole
+  pipeline, one big figure per section (S1-1 ... S5-4), interactive 3D for the map and the closed-loop paths, a results table and the open decisions. Built by
+  `scripts/report/build_weekly_2026_12_07.py` after `scripts/report/build_ex000_figures.py`; `scripts/report/export_weekly_html.py` makes a self-contained HTML (not tracked).
 - [Proposal briefing, 3 Dec](report/2026-12-03_proposal_briefing.ipynb) — in English, for the project meeting: the problem, the interaction
   representation for action, where it comes from, the model, training the actions to use it, how generalisation is tested,
   the evidence so far and the next steps; videos embedded. Built by `scripts/report/build_briefing_2026_12_03.py`.

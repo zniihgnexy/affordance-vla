@@ -177,6 +177,8 @@
 
 ### 会议汇报（和周报并列）
 
+- [周报 · 第六周：2026-12-07 至 12-13（组会用英文版，AFFO-76）](../../report/2026-12-07_weekly_review.ipynb)：英文；一个例子（`M_tall_thin` 第 0 个回合）讲透整条 pipeline，每节一张大图（S1-1 到 S5-4），3D 图可交互，结果表和待决事项；由 `scripts/report/build_weekly_2026_12_07.py` 生成（先跑 `build_ex000_figures.py`），`export_weekly_html.py` 导出自包含 HTML（不入 git）。
+
 - [项目会议汇报：2026-12-03](../../report/2026-12-03_proposal_briefing.ipynb)：英文，自顶向下讲 proposal：问题、面向动作的交互表示、它从哪来、模型、怎么训练动作去用它、怎么证明泛化、已有证据、下一步；视频都嵌在里面。由 `scripts/report/build_briefing_2026_12_03.py` 生成（在 `affordance-vla-sim` 里跑）。AFFO-20 的厨房视频和数字当时还在验收，notebook 里已标明。
 
 - [周报 · 第五周：2026-11-30 至 12-06（伦敦时间，和 12-03 会议汇报并列）](../../report/2026-11-30_weekly_review.ipynb)：英文；pipeline v4 图上标出本周每个实验测的部分、12-03 方向调整、动作服从计划（AFFO-20，验收中）、3D 交互球（部件、物体）、闭环仿真测试、Mac 上的 RoboCasa365、本周所有 Mac 命令的实际运行结果、决定和时间线。图和录像按路径引用（notebook 约 80 KB）。由 `scripts/report/build_weekly_2026_11_30.py` 生成。
