@@ -27,7 +27,8 @@ from affordance_vla.sim.rc365_plan_feed_cat import CategoryPlanFeed, CategoryPre
 from affordance_vla.sim.rc365_policy_io import episode_seed  # noqa: E402
 from affordance_vla.sim.rc365_variants import VariantEnv, load_variants  # noqa: E402
 
-GROUPS = {"C0": "none", "I-GT": "F", "K-GT": "F", "K-Pred": "F"}  # group -> the way the plan reaches the model
+GROUPS = {"C0": "none", "I-GT": "F", "K-GT": "F", "K-Pred": "F", "K-Pred-Reg": "F"}  # group -> the way the plan reaches the model
+PREDICTED = ("K-Pred", "K-Pred-Reg")  # the plan from a learned map's record (K-Pred-Reg: route B, AFFO-73)
 
 
 def done_indices(path: Path, label: str) -> set[int]:
@@ -40,9 +41,9 @@ def done_indices(path: Path, label: str) -> set[int]:
 def make_feed(group: str, models: dict, task: str, cell: str, preds: Path | None):
     if group not in GROUPS:
         raise SystemExit(f"group must be one of {sorted(GROUPS)}, got {group!r}")
-    if group == "K-Pred":
+    if group in PREDICTED:
         if preds is None:
-            raise SystemExit("K-Pred needs --preds (the folder of <cell>_<seed>.json records)")
+            raise SystemExit(f"{group} needs --preds (the folder of <cell>_<seed>.json records)")
         return CategoryPredictedFeed(models, task, GROUPS[group], preds, cell)
     return CategoryPlanFeed(models, task, GROUPS[group])
 
