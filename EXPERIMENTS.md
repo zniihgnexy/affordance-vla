@@ -1012,6 +1012,82 @@ VLA Lead acceptance (2026-12-10, after three rounds; outputs in `$W/runs/rc365_c
 - The notebook was rebuilt on the Mac with 0 errors.
 - Only the record, notebook, figures, report scripts, weekly section and this section are in `main`. The code stays on `agent/vla-engineer/affo-63` (`db0e4d2`) until AFFO-20.
 
+## 27. Category generalisation, main experiment: four groups in the closed loop (AFFO-66, S5-1 of AFFO-49; server, GPU <= 10 h through the queue, one closed-loop job at a time)
+
+Record: `docs/vla/2026-12-11_VLA_branch_类别泛化_S5-1_主实验.md` (no main conclusion; the R2 review pack waits for the member). Four groups, all FiLM route F, 8
+tasks, 4000 of the 12000-step schedule: **C0** (no plan; AFFO-20's R0@4000, the same data as S2-2's F), **I-GT** (S2-2's F@4000, plan = the category map moved onto
+the test instance), **K-GT** (category labels for M and D plus S4-1's counterfactual types a and b; same plan source as I-GT), **K-Pred** (K-GT's policy, the plan from
+the map head retrained on category labels; motion, turn and kind come from the simulator). Test cells (S4-0's seeds, base seed 4000, 60 episodes each, `clients=12`):
+`M_seen`, `M_tall_thin` (four groups), `D_seen` (C0 and K-GT). Config: `configs/rc365/s5_1/{data,K_GT,eval}.yaml`, `configs/affordance/s5_1_heads.yaml`, registry
+`configs/rc365/data_registry_s5_1/`. Code: `scripts/rc365/s5_1_*.py`, `scripts/rc365/run_s5_1_*_gpu.sh`, `scripts/affordance/{s5_1_head_labels,s5_1_predict_plans}.py`,
+`affordance_vla/analysis/s5_1_{stats,keyframes}.py` (pre-registered stats, commit `56c5c8d`, before the first evaluation job), `affordance_vla/sim/rc365_plan_feed_cat.py`,
+`affordance_vla/viz/r2_*.py`, `scripts/report/{r2_make_bundle,build_r2_review,r2_review_text}.py`. Outputs only in `$W/runs/rc365_category/s5_1_v1/` (`run_record.json`
+has the commit, seeds, checkpoints, data composition, every queue job with its GPU hours from `status.tsv`, and the pre-registration time against the first evaluation job).
+K-Pred needs a one-card queue job for the head (0.37 h) and one for the map -> record step (0.02 h). Nothing of AFFO-20 / S2-2 / S3-2 / S4-0 / S4-1 is changed; a new
+run uses a new folder.
+
+```bash
+# 0. data (CPU): category-level plan tables, bundles without the excluded sample, stage-5 data root, composition table and checks
+cd ~/wt-affo-66; source envs/server/project_env.sh; export PYTHONPATH=$PWD
+python scripts/rc365/s5_1_build_data.py --config configs/rc365/s5_1/data.yaml --stage tables bundles check
+python scripts/rc365/s5_1_compare_configs.py            # C0 / K-GT differ from S2-2's F only in the listed keys -> config_compare/
+# 1. K-GT training, one card (2.2 h), then fold the adapters of C0 (R0@4000) and K-GT into the weights (CPU)
+bash scripts/server/submit_queue_job.sh 164 s5_1_train_K_GT 40000 1 "cards=0 1 2 3 5" -- bash $PWD/scripts/rc365/run_s5_1_train_gpu.sh
+bash scripts/rc365/s5_1_merge.sh
+# 2. K-Pred's map head: labels (links), cache, sensor depth, features + 3 seeds (queue), head tables, test frames, maps -> records (queue)
+python scripts/affordance/s5_1_head_labels.py --out $W/runs/rc365_category/s5_1_v1/head/labels
+python scripts/affordance/s2_1_build_cache.py --config configs/affordance/s5_1_heads.yaml
+python scripts/affordance/s3_2_sensor_depth.py --config configs/affordance/s5_1_heads.yaml
+bash scripts/server/submit_queue_job.sh 164 s5_1_head_train 16000 1 "cards=0 1 2 3 5 6 7" -- bash $PWD/scripts/affordance/run_s5_1_head_train_gpu.sh
+python scripts/affordance/s2_1_eval.py --config configs/affordance/s5_1_heads.yaml
+source envs/server/robocasa365_env.sh
+PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/s5_1_render_frames.py --cells M_seen M_tall_thin
+bash scripts/server/submit_queue_job.sh 164 s5_1_predict 16000 1 "cards=1 2 3" -- bash $PWD/scripts/affordance/run_s5_1_predict_gpu.sh
+# 3. evaluation: ONE closed-loop job at a time (look at /home/xinyizheng/vid_tokenizer/queue/status.tsv first); restartable; <= 12 simulator processes
+for G in C0 I-GT K-GT K-Pred; do   # submit the next one after the previous has left the queue: scripts/rc365/s5_1_submit_after.sh <previous job file> <group>
+  bash scripts/server/submit_queue_job.sh 164 s5_1_eval_${G//-/_} 24000 1 "cards=2 3 5 6 7" -- env GROUP=$G bash $PWD/scripts/rc365/run_s5_1_eval_gpu.sh
+done
+# 4. numbers (standard library only, no GPU, no simulator): eval/summary.json and eval/table.md
+python scripts/rc365/s5_1_report.py --eval $W/runs/rc365_category/s5_1_v1/eval
+python scripts/rc365/s5_1_run_record.py --commit <sha> --prereg-commit 56c5c8d
+# 5. watch one episode, the four groups side by side (CPU, offscreen, software rendering; the evaluation recorded the states)
+PYTHONPATH=$W/repos/starVLA_rc365:. "$RC365_PYTHON" scripts/rc365/s5_1_replay_groups.py --cell M_tall_thin --index 0 --out $W/runs/rc365_category/s5_1_v1/eval/M_tall_thin_000.mp4
+# 6. R2 review pack: bundle on the server (CPU), notebook on the Mac (from the bundle, summary.json and the videos in report/media/2026-12-11_affordance_R2_review/)
+python scripts/report/r2_make_bundle.py --eval $W/runs/rc365_category/s5_1_v1/eval --out $W/runs/rc365_category/s5_1_v1/r2_bundle
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/report/build_r2_review.py --date 2026-12-11 --commit <sha>
+```
+
+Weekly section `scripts/report/weekly_2026_12_07_category_main.py` (media `report/media/weekly_2026_12_07/category_main/`).
+
+Cost: 8.00 GPU hours of the 10 h cap (queue `status.tsv`; the runs that count 7.18 h, the other 0.83 h is the aborted K-GT run with the frame bug 0.53 h, a stopped start 0.10 h and two
+trials 0.20 h; the K-Pred evaluation is split into two jobs after one chunk crashed in the renderer). Not a result: the pass lines were not met (`M_tall_thin` K-GT - C0
++1.7 points [-6.7, +10.0]; K-GT - I-GT -3.3 [-10.0, +3.3]; retained gain -3.00 [-6.0, +1.0]); one seed, 60 episodes per cell; K-GT - C0 contains the plan and the extra
+counterfactual episodes at once. Before / after check of the shared code touched (`scripts/affordance/s2_1_build_cache.py`, `rc365_plan_feed*.py`, `rc365_plan_hooks.py`):
+the S2-1 cache code gives identical output on 120 of 120 frames (`$W/runs/rc365_category/s5_1_v1/before_after_check.log`); the other three get hooks whose defaults are the old behaviour
+(full test suite: 999 passed).
+
+Only the record, the notebook, its builder (`scripts/report/build_r2_review.py`, `scripts/report/r2_review_text.py`), the media, the weekly section and this
+section are in `main`. The builder imports `affordance_vla/viz/r2_*.py` and `affordance_vla/analysis/s5_1_stats.py`, which stay with the other code and tests on
+`agent/vla-engineer/affo-66` (`9524c49`, carrying AFFO-20, AFFO-59, AFFO-63 and AFFO-65), so steps 0-6 are run from that branch.
+
+VLA Lead acceptance (2026-12-11, round 1, `9524c49`): passed. Recomputed with a separate plain-Python script from the four `episodes.jsonl`
+(`$W/runs/rc365_category/affo66_accept/recompute66.py` -> `recompute66.json`; the pre-registered bootstrap seed 20261210 and a second seed 7). Successes of 60
+(`M_seen` / `M_tall_thin` / `D_seen`): C0 22 / 6 / 38, I-GT 13 / 9 / -, K-GT 18 / 7 / 22, K-Pred 7 / 3 / -. Every paired difference, interval, gap, the retained gain
+(-3.00 [-6.0, +1.0]), the error medians, the attribution and the K-Pred picks equal `eval/summary.json` (226 values, 0 differences); the three pass lines are not met.
+The second seed moves two interval ends by one episode and no conclusion. Queue `status.tsv`: 12 jobs, 8.00 GPU h <= 10 h, one card each; the four closed-loop
+evaluations ran one after another on card 2 (01:14-09:04) with no other closed-loop job in that window; `clients=12` in all four. Pre-registration `56c5c8d`
+(00:55:14) precedes the first formal evaluation (C0, 01:14); the voided trial I-GT job was written at 00:55:57; `s5_1_stats.py` is unchanged after `56c5c8d`. Data: the
+recorded configs differ from S2-2's F only in the listed keys; `cfa_CoffeeSetupMug_0020_mug_3_as_placed` (index 179 of 231 in code-point order) is not in training;
+no training episode carries an object scale; 2 of the 60 tall-thin (layout, style, instance) triples occur in training, as designed (seen mug, seen kitchen, new
+scale). Code, in a server worktree at `9524c49`: pytest 998 passed, 3 skipped with `tests/affordance/test_category_cf_mimicgen.py` left out (the delivery reports
+999); ruff clean; no file over 500 lines; the S2-1 cache before / after check is 120 of 120 identical. Step 5 with `--cell M_tall_thin --index 11` runs on the
+server and its labels match the records (C0 fail, I-GT success, K-GT success, K-Pred fail). Corrections to the record: (1) all four groups start from the same base
+`steps_48000` and add 4000 steps of a new 12000-step schedule (200 warm-up steps, cosine, lr 5e-5), so C0 below S4-0's base is not "4000 against 48000 steps";
+inference: the further fine-tuning itself costs success, and every comparison is 4000 against 4000 steps; (2) on `M_tall_thin` K-GT's first contact is within
+5 cm of the true contact in 56 of 60 episodes (C0 36), yet 49 of them fail after contact; inference: the limit lies after contact, which the plan does not cover;
+(3) R2 checklist item 13 prints fractions labelled as points (0.0167 = +1.7 points) and items 3-4 print raw dicts; the correct numbers are in AFFO-67's
+description. Not checked: why `plans_kgt` has 102 mug rows against 105 human episodes; the K-Pred head was trained from a tree marked `aa785b4+dirty`.
+
 ## 28. Route B: category 3D map registration from depth, and the offline benchmark shared with route A (AFFO-71, S5-2 of AFFO-49; server CPU, 0.017 GPU h)
 
 > On `main` this section has only the record, the review notebook, its builder and media, and the commands (VLA Lead, 2026-12-10, after acceptance).

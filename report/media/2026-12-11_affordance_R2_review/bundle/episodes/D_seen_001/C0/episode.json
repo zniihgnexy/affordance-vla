@@ -1,0 +1,25 @@
+{
+ "seed": 1493025454,
+ "success": false,
+ "first_success_step": null,
+ "steps": 750,
+ "horizon": 750,
+ "lang": "Open the right drawer.",
+ "task": "OpenDrawer",
+ "cell": "D_seen",
+ "index": 1,
+ "built": {
+  "variant": "D_seen",
+  "objects": {
+   "drawer_obj": "lightwheel/dish_brush/DishBrush002",
+   "distr_counter_1": "objaverse/teapot/teapot_13",
+   "distr_counter_2": "objaverse/bottled_water/bottled_water_11",
+   "distr_counter_3": "lightwheel/cinnamon/Cinnamon006"
+  },
+  "handle_style": "CabinetHandle026",
+  "handle_asked": null,
+  "handle": "CabinetHandle026"
+ },
+ "frame_every": 2,
+ "fps": 10
+}
