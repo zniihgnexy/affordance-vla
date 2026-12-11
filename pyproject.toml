@@ -51,6 +51,8 @@ select = ["E", "F", "W", "I"]
 "affordance_vla/affordance/s5_4_*.py" = ["E501"]
 "affordance_vla/analysis/s5_4_*.py" = ["E501"]
 "scripts/*/s5_4_*.py" = ["E501"]
+"affordance_vla/viz/s5_4_*.py" = ["E501"]
+"scripts/report/*s5_4_*.py" = ["E501"]
 "tests/**/test_s5_4_*.py" = ["E501"]
 
 [tool.ruff.lint.isort]

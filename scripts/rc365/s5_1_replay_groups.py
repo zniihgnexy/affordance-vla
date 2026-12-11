@@ -43,7 +43,7 @@ def group_frames(env, folder: Path, group: str) -> tuple[list[np.ndarray], str]:
             draw_point(image, camera, np.asarray(true), GREEN)
         latest = [q for q in queries if q["step"] <= step]
         if group != "C0" and latest and any(latest[-1]["plan"][18:21]):  # a plan was given
-            draw_point(image, camera, np.asarray(latest[-1]["contact_world"]), RED if group == "K-Pred" else BLUE)
+            draw_point(image, camera, np.asarray(latest[-1]["contact_world"]), RED if group in ("K-Pred", "K-Pred-Reg") else BLUE)
         frames.append(image)
     verdict = "success" if info.get("success") else "failed"
     return frames, f"{group}{' (no plan)' if group == 'C0' else ''}: {verdict}, {info.get('steps')} steps"

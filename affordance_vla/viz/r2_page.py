@@ -33,6 +33,7 @@ TITLES = {
     "I-GT": "I-GT · category truth, per-demonstration training",
     "K-GT": "K-GT · category truth, category training",
     "K-Pred": "K-Pred · plan from the learned map",
+    "K-Pred-Reg": "K-Pred-Reg · plan from route B (category registration)",
 }
 
 
@@ -49,14 +50,14 @@ def header(row: dict, ckpts: dict, commit: str) -> tuple[str, str]:
     return line1, line2
 
 
-def page(bundle: Bundle, cell: str, index: int, ckpts: dict, commit: str):
+def page(bundle: Bundle, cell: str, index: int, ckpts: dict, commit: str, groups: tuple[str, ...] = GROUPS):
     setup()
-    present = {g: bundle.row(g, cell, index) for g in GROUPS}
+    present = {g: bundle.row(g, cell, index) for g in groups}
     ref = next(r for r in present.values() if r)
-    eps = {g: bundle.episode(g, cell, index) if present[g] else None for g in GROUPS}
+    eps = {g: bundle.episode(g, cell, index) if present[g] else None for g in groups}
     fig = plt.figure(figsize=(W_IN, H_IN))
     gs = fig.add_gridspec(
-        len(RATIOS), 4, height_ratios=RATIOS, hspace=0.3, wspace=0.12, left=0.035, right=0.985, top=0.985, bottom=0.008
+        len(RATIOS), len(groups), height_ratios=RATIOS, hspace=0.3, wspace=0.12, left=0.035, right=0.985, top=0.985, bottom=0.008
     )
     hd = fig.add_subplot(gs[0, :])
     hd.axis("off")
@@ -65,18 +66,18 @@ def page(bundle: Bundle, cell: str, index: int, ckpts: dict, commit: str):
     hd.text(0, 0.3, l2, fontsize=6.5, va="top", color=MUTE)
     first = next(e for e in eps.values() if e)
     P.panel_start([fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])], first, "")
-    scene = fig.add_subplot(gs[1, 2:])
+    scene = fig.add_subplot(gs[1, 2:] if len(groups) > 2 else gs[1, 1:])
     scene.axis("off")
     scene.text(
         0,
         1,
         f"instruction: {first.info.get('lang', '')}\nA input: the two agent-view cameras at the start of the episode; the green star is the true contact point on the\n"
-        "handle (category-level label, the S4-1 truth moved onto this instance). Same seed, so the four groups see the same kitchen and object.",
+        "handle (category-level label, the S4-1 truth moved onto this instance). Same seed, so the groups see the same kitchen and object.",
         fontsize=7,
         va="top",
         color=INK,
     )
-    for c, g in enumerate(GROUPS):
+    for c, g in enumerate(groups):
         row, ep = present[g], eps[g]
         mismatch = row is not None and row["frame_match"] is False
         title = fig.add_subplot(gs[2, c])
@@ -99,6 +100,12 @@ def page(bundle: Bundle, cell: str, index: int, ckpts: dict, commit: str):
             panel_map(fig, gs[3, c].subgridspec(4, 5, hspace=0.12, wspace=0.08), ep)
             c_axes = gs[4, c].subgridspec(1, 2, wspace=0.05)
             panel_decode([fig.add_subplot(c_axes[0]), fig.add_subplot(c_axes[1])], ep)
+        elif g == "K-Pred-Reg":
+            from affordance_vla.viz import s5_4_reg_panels as reg
+
+            reg.panel_map(fig, gs[3, c].subgridspec(4, 5, hspace=0.12, wspace=0.08), ep)
+            c_axes = gs[4, c].subgridspec(1, 2, wspace=0.05)
+            reg.panel_decode([fig.add_subplot(c_axes[0]), fig.add_subplot(c_axes[1])], ep)
         else:
             _no_map(fig.add_subplot(gs[3, c]), ep, g)
             _no_map(fig.add_subplot(gs[4, c]), ep, g)

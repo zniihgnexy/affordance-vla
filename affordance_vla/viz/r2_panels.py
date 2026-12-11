@@ -23,6 +23,7 @@ FIELDS = (
     ("motion", slice(12, 15)),
     ("turn", slice(15, 18)),
 )
+PREDICTED = ("K-Pred", "K-Pred-Reg")  # groups whose plan comes from a learned map's record (AFFO-73: K-Pred-Reg)
 GT_FIELDS = ("kind", "motion", "turn")  # K-Pred: filled from the simulator (`plan.gt_fields`)
 KINDS = ("grasp", "slide", "hinge")
 
@@ -77,7 +78,7 @@ def panel_record(ax, ep: BundleEpisode, group: str) -> None:
     given = np.asarray(q["contact"], float)
     lines = [("field", "given", "true", "error", "source")]
     err = None if true_contact is None else 100 * float(np.linalg.norm(given - true_contact))
-    src = "map decode" if group == "K-Pred" else "category label"
+    src = "map decode" if group in PREDICTED else "category label"
     lines.append(
         (
             "contact (m)",
@@ -96,7 +97,7 @@ def panel_record(ax, ep: BundleEpisode, group: str) -> None:
                     KINDS[int(np.argmax(a))],
                     KINDS[int(np.argmax(b))],
                     "-",
-                    "simulator" if group == "K-Pred" else "category label",
+                    "simulator" if group in PREDICTED else "category label",
                 )
             )
         else:
@@ -107,14 +108,14 @@ def panel_record(ax, ep: BundleEpisode, group: str) -> None:
                     fmt_vec(a, 2),
                     fmt_vec(b, 2),
                     "-" if e is None else f"{e:.0f} deg",
-                    "simulator" if group == "K-Pred" and name in GT_FIELDS else src,
+                    "simulator" if group in PREDICTED and name in GT_FIELDS else src,
                 )
             )
     widths = (0.19, 0.28, 0.28, 0.10, 0.15)
     for r, row in enumerate(lines):
         x = 0.0
         for w, cell in zip(widths, row):
-            fill = GT_FIELDS and group == "K-Pred" and row[0] in GT_FIELDS and r > 0
+            fill = GT_FIELDS and group in PREDICTED and row[0] in GT_FIELDS and r > 0
             ax.text(
                 x,
                 1 - r * 0.15,
@@ -148,7 +149,7 @@ def panel_directions(axes, ep: BundleEpisode, group: str) -> None:
         return
     plan, truth = np.asarray(q["plan"], float), np.asarray(q.get("plan_true", q["plan"]), float)
     given, true = np.asarray(q["contact"], float), true_in_obs_frame(ep)
-    colour = MODEL if group == "K-Pred" else PLAN
+    colour = MODEL if group in PREDICTED else PLAN
     for ax, (i, j), name in zip(axes, ((0, 1), (0, 2)), ("top (x, y)", "front (x, z)")):
         for contact, vecs, c in ((true, truth, TRUTH), (given, plan, colour)):
             if contact is None:

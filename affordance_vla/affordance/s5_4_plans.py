@@ -17,15 +17,19 @@ views were rendered, `S2_1_FRAME`; S5-2's benchmark scores them against the trut
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 from affordance_vla.affordance import category as cat
 from affordance_vla.affordance import category_register as cr
 from affordance_vla.affordance import category_register_pred as crp
+from affordance_vla.affordance.category_map import carry, window_by_robot
 from affordance_vla.affordance.record import Record
 from affordance_vla.plan.rc365_map_plan import Framed, map_plan_from_record, s2_1_pose
+from affordance_vla.sim.object_surface import Surface
 from affordance_vla.viz.framed import S2_1_FRAME
 
 SOURCE = crp.SOURCE  # "pred:category_reg"
@@ -84,3 +88,27 @@ def plan_file(model: cat.CategoryModel, inputs: dict, truth: dict, cfg: dict, he
         body["chosen_to_gt_m"] = float(np.linalg.norm(mp.contact - gt))
         body["nearest_candidate_to_gt_m"] = body["chosen_to_gt_m"]
     return body
+
+
+def register_map(model: cat.CategoryModel, inputs: dict, cfg: dict) -> dict | None:
+    """Route B's map for drawing (review pack panel B): the registered cluster's observed points (base frame), the category map's
+    score carried onto them (the competing region is `handle`: `ReadConfig`), the fitted body and the category frame. The same steps
+    as `register` (`category_register_pred.candidates` -> `register_frame` -> `carry`); None when no cluster registered a handle."""
+    rc = cr.RegisterConfig.from_dict(cfg["register"])
+    cc = crp.ChoiceConfig.from_dict(cfg.get("choice", {}))
+    cal = crp.FrameCalibration.from_dict(cfg.get("frame", {}))
+    rd = crp.ReadConfig.from_dict(cfg.get("read", {}))
+    cands, z_table = crp.candidates(cr.lift_views(inputs, rc), rc, cc)
+    if not cands or cands[0].handle is None:
+        return None
+    cand = cands[0]
+    frame = crp.register_frame(cand.fit, cand.handle[0], cal)
+    if model._tree is None:
+        model._tree = cKDTree(model.field.points)
+    carried = window_by_robot(carry(model.field, frame, Surface(cand.points, np.zeros_like(cand.points)), tree=model._tree),
+                              frame, np.zeros(3), True)
+    in_cat = frame.point_to_category(cand.points)
+    handle = (in_cat[:, 0] > rd.handle_x_min) & (np.abs(in_cat[:, 1]) < rd.handle_y_abs)
+    return {"points": cand.points, "score": np.asarray(replace(carried, score=np.where(handle, carried.score, 0.0)).score, float),
+            "handle": handle, "centre_xy": cand.fit.centre, "radius": np.float64(cand.fit.radius), "z_table": np.float64(z_table),
+            "azimuth": np.float64(cand.handle[0]), "inlier_share": np.float64(cand.fit.inlier_share)}

@@ -61,8 +61,8 @@ class BundleEpisode(Episode):
 
 
 class Bundle:
-    def __init__(self, root: Path):
-        self.root = Path(root)
+    def __init__(self, root: Path, groups: tuple[str, ...] = GROUPS):
+        self.root, self.groups = Path(root), groups
         self.rows = json.loads((self.root / "rows.json").read_text())
         self.selection = json.loads((self.root / "selection.json").read_text())
         self._index = {(r["group"], r["cell"], r["index"]): r for r in self.rows}
@@ -71,7 +71,7 @@ class Bundle:
         return self._index.get((group, cell, index))
 
     def groups_of(self, cell: str) -> list[str]:
-        return [g for g in GROUPS if any(r["group"] == g and r["cell"] == cell for r in self.rows)]
+        return [g for g in self.groups if any(r["group"] == g and r["cell"] == cell for r in self.rows)]
 
     def episode(self, group: str, cell: str, index: int) -> BundleEpisode | None:
         folder = self.root / "episodes" / f"{cell}_{index:03d}" / group
