@@ -23,5 +23,5 @@ groups:            # paths relative to $W
   K-Pred:          # K-GT's policy, the plan from the map head (contact, approach, closing); motion, turn, kind from the simulator
     ckpt: runs/rc365_category/s5_1_v1/merged/s5_1_K_GT_merged_4000/checkpoints/steps_4000_pytorch_model.pt
     plan_aware: true
-    preds: runs/rc365_category/s5_1_v1/preds
+    preds: runs/rc365_category/s5_1_v1/kpred/plans
     cells: [M_seen, M_tall_thin]

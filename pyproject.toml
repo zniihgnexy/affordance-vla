@@ -34,6 +34,9 @@ select = ["E", "F", "W", "I"]
 "scripts/report/r0_review_text.py" = ["E501"]  # the R0 notebook text (AFFO-65)
 # AFFO-65 (R0 review package): long figure labels and Chinese notebook text
 "affordance_vla/viz/r0_*.py" = ["E501"]
+"affordance_vla/viz/r2_*.py" = ["E501"]  # the R2 review pack pages (AFFO-66)
+"scripts/report/r2_*.py" = ["E501"]
+"scripts/report/build_r2_review.py" = ["E501"]
 # AFFO-66 (S5-1): long docstrings and comments in the new modules
 "affordance_vla/training/category_plan_table.py" = ["E501"]
 "affordance_vla/**/s5_1_*.py" = ["E501"]
