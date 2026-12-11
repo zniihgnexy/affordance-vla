@@ -102,7 +102,7 @@ def attribution_bars(ax, summary: dict) -> None:
     ax.set_title(
         "every episode in exactly one class (v1 section 2 G; green = followed and succeeded)", fontsize=8, loc="left"
     )
-    ax.legend(fontsize=6, frameon=False, loc="lower right")
+    ax.legend(fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.06), ncol=2)
 
 
 def error_table(ax, summary: dict) -> None:
@@ -180,7 +180,7 @@ def summary_page(summary: dict, out: Path):
     setup()
     fig = plt.figure(figsize=(16, 12))
     gs = fig.add_gridspec(
-        3, 2, height_ratios=[1.0, 1.0, 0.45], hspace=0.35, wspace=0.18, left=0.05, right=0.98, top=0.96, bottom=0.03
+        3, 2, height_ratios=[1.0, 1.0, 0.45], hspace=0.35, wspace=0.18, left=0.085, right=0.98, top=0.96, bottom=0.03
     )
     success_bars(fig.add_subplot(gs[0, :]), summary)
     attribution_bars(fig.add_subplot(gs[1, 0]), summary)
@@ -237,9 +237,9 @@ def thumb_pages(bundle: Bundle, cell: str, out_dir: Path) -> list[Path]:
             ha="left",
         )
         fig.subplots_adjust(left=0.005, right=0.995, top=0.94, bottom=0.005, hspace=0.45, wspace=0.03)
-        path = out_dir / f"thumbs_{cell}_{page}.png"
+        path = out_dir / f"thumbs_{cell}_{page}.jpg"
         path.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(path, dpi=100)
+        fig.savefig(path, dpi=100, pil_kwargs={"quality": 80})
         plt.close(fig)
         paths.append(path)
     return paths
