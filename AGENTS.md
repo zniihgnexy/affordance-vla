@@ -234,6 +234,11 @@ Rules specific to this repository:
   episode pages go to an appendix or a link. A panel without data is left out and named in one line under the
   figure (no "NO DATA" boxes). Before delivery, open every exported figure and check that each sub-figure
   rendered. Comments and chat carry one or two large figures, not a batch.
+  Since 2026-12-11 (project lead): the weekly review is what she presents at the group meeting. It is written
+  entirely in English, text and figure labels alike, and is visual first. Each experiment's figures sit in that
+  experiment's own section, not in an appendix: one screen per section (title, the pipeline link it tests, one or
+  two large figures, two to four bullets with numbers). Where the data allow, one example episode runs through
+  all sections; for the week of 2026-12-07 it is `M_tall_thin` #000 (AFFO-76).
 
 Still open (2026-11-17): training and evaluation runs are configured through environment variables of
 `scripts/vla/run_*_gpu.sh` and `scripts/eval/run_libero_pro_gpu.sh`, documented per run in `EXPERIMENTS.md`, not
