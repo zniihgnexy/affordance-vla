@@ -52,12 +52,23 @@ def frame_targets_of(d: Path) -> list[dict]:
     ]
 
 
-def init(root: str, heads: list[str], seeds: list[int]) -> None:
-    c = Path(root) / "cache"
+def init(
+    root: str,
+    heads: list[str],
+    seeds: list[int],
+    cache: str | None = None,
+    sensor_depth: str | None = None,
+    preds: str | None = None,
+) -> None:
+    """`cache`, `preds`: another run's cache and predictions (read only); `sensor_depth`: a `.npy` of the sensor's depth
+    per cell to decode on instead of the labels' (AFFO-60); all off by default, which is S2-1."""
+    c = Path(cache) if cache else Path(root) / "cache"
     STATE["frames"] = json.loads((c / "frames.json").read_text())
     STATE["cams"] = dict(np.load(c / "cameras.npz"))
     STATE["labels"] = {g: dict(np.load(c / f"labels_{g}.npz")) for g in ("dense", "grid")}
-    STATE["preds"] = {(h, s): dict(np.load(Path(root) / "preds" / f"{h}_s{s}.npz")) for h in heads for s in seeds}
+    STATE["sensor_depth"] = np.load(sensor_depth) if sensor_depth else None
+    pdir = Path(preds or Path(root) / "preds")
+    STATE["preds"] = {(h, s): dict(np.load(pdir / f"{h}_s{s}.npz")) for h in heads for s in seeds}
 
 
 def one(args) -> tuple[list, list, list, list]:
@@ -69,7 +80,8 @@ def one(args) -> tuple[list, list, list, list]:
     depth_px = None
     if head == "regression":
         depth_px = [np.load(Path(f["dir"]) / f"view_{c}.npz")["depth"].astype(np.float32) for c in CAMS]
-    cands, sel, _ = decode_head_frame(head, out, cams, patch, lab["depth"][i], depth_px)
+    depth_cell = lab["depth"][i] if STATE["sensor_depth"] is None or head != "dense" else STATE["sensor_depth"][i]
+    cands, sel, _ = decode_head_frame(head, out, cams, patch, depth_cell, depth_px)
     valid = STATE["labels"]["dense"]["valid"][i]
     cand_patch = 1 if head == "regression" else patch
     frame, rows, cand_rows = evaluate_frame(cands, sel, frame_targets_of(Path(f["dir"])), cams, valid, 14, cand_patch)
@@ -107,12 +119,18 @@ def main() -> None:
     ap.add_argument("--config", required=True)
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     ap.add_argument("--workers", type=int, default=12)
-    ap.add_argument("--parts", nargs="*", default=["test", "seen_test"], help="which parts of the cache to score")
+    ap.add_argument("--parts", nargs="*", default=None, help="parts of the cache to score (default: test, seen_test)")
     args = ap.parse_args()
     cfg = load_config(REPO / args.config, args.set)
-    root = Path(os.environ.get("W", "/mnt/nas/xinyizheng/affordance_vla")) / cfg["out"]
-    init(str(root), cfg["heads"], cfg["seeds"])
-    idx = [i for i, f in enumerate(STATE["frames"]) if f["part"] in args.parts]
+    work = Path(os.environ.get("W", "/mnt/nas/xinyizheng/affordance_vla"))
+    root = work / cfg["out"]
+    cache = str(work / cfg["cache"]) if cfg.get("cache") else None
+    sensor = work / cfg["sensor_depth_file"] if cfg.get("sensor_depth_file") else None
+    sensor = sensor or (root / "sensor_depth_dense.npy" if cfg.get("sensor_depth") else None)
+    preds = str(work / cfg["preds"]) if cfg.get("preds") else None
+    init(str(root), cfg["heads"], cfg["seeds"], cache, str(sensor) if sensor else None, preds)
+    parts = args.parts or (cfg.get("eval") or {}).get("parts") or ["test", "seen_test"]
+    idx = [i for i, f in enumerate(STATE["frames"]) if f["part"] in parts]
     jobs = [(i, h, s) for h in cfg["heads"] for s in cfg["seeds"] for i in idx]
     print(
         len(idx),
@@ -128,7 +146,7 @@ def main() -> None:
     with mp.get_context("fork").Pool(args.workers) as pool:
         res = pool.map(one, jobs, chunksize=16)
     out = root / "eval"
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     for k, name in enumerate(("frame_rows", "target_rows", "cand_rows", "field_rows")):
         write_csv(out / f"{name}.csv", [r for part in res for r in part[k]])
     print("written", out, flush=True)

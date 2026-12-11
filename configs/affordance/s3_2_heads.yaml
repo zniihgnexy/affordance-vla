@@ -1,0 +1,13 @@
+# AFFO-60 (S3-2): the 16 px dense head with the contact depth as a residual on the sensor's visible depth.
+# Everything else is S2-1's (same cached features, labels, split, seeds, loss weights); the S2-1 outputs are read only.
+base: s2_1_heads.yaml
+name: s3_2_heads_v1
+cache: runs/affordance_module/s2_1_heads_v1/cache            # S2-1's cache, read only
+out: runs/affordance_module/s3_2_heads_v1                    # sensor depth, heads, predictions, tables
+reference: runs/affordance_module/s2_1_heads_v1              # S2-1's predictions and evaluation (read only), the comparison
+heads: [dense]
+sensor_depth: true            # the heads' decode and training use the sensor's per-cell depth (no instance ids)
+train:
+  model: {dim: 256, dropout: 0.1, residual: true}
+eval:
+  parts: [test, seen_test, val]       # val: the validation frames fit the temperature of the confidence

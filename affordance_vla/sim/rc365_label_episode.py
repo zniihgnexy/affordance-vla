@@ -46,7 +46,7 @@ def process(env, ds: Path, spec: dict, split: str, task: str, ep: int, out: Path
                 out / "surfaces" / f"{info['instance'].replace('/', '__')}.npz", scan.object_surface(env, name)
             )
     else:
-        event = scan.scan_part_touch(env, episode)
+        event = scan.scan_part_touch(env, episode, spec.get("joint_suffix"))
         result["events"] = [event] if event else []
     result["steps"] = len(episode["states"])
     return result

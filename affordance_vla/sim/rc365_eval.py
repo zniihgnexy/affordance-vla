@@ -97,25 +97,38 @@ def run_episode(
     n_act: int,
     video_path: Path | None = None,
     probes: Sequence[Any] = (),
+    plan: Any = None,
+    recorder: Any = None,
 ) -> dict[str, Any]:
     """One episode from the scene drawn by `seed`; returns its record (success, steps, a coarse trace).
 
     `probes` (affordance_vla.sim.rc365_probe) add their results to the record under their names; none by default.
+    `plan` (affordance_vla.sim.rc365_plan_feed.PlanFeed) gives the policy a plan and adds `plan` to the record;
+    `recorder` (StateRecorder) writes the episode's simulator states; both None by default (the record is then
+    unchanged).
     """
     started = time.time()
     obs, _ = env.reset(seed=seed)
     for probe in probes:
         probe.reset()
+    if plan is not None:
+        plan.reset(env, seed, obs)
+    if recorder is not None:
+        recorder.start(env, seed)
     steps, first_success, queries, policy_seconds = 0, None, 0, 0.0
     trace: list[list[float]] = []
+    quats: list[list[float]] = []  # AFFO-59, only with a plan feed that records the pose
     frames: list[np.ndarray] = []
     while steps < horizon and first_success is None:
         asked = time.perf_counter()
-        chunk = action_steps(policy(build_example(obs)), n_act)
+        example = build_example(obs) if plan is None else plan.example(obs, steps)
+        chunk = action_steps(policy(example), n_act)
         policy_seconds += time.perf_counter() - asked
         queries += 1
         eef = np.round(obs["state.end_effector_position_relative"], 3)
         trace.append([steps, *eef, float(obs["state.gripper_qpos"][0])])
+        if plan is not None and plan.record_pose:
+            quats.append(np.round(obs["state.end_effector_rotation_relative"], 4).tolist())
         for action in chunk:
             if video_path is not None and steps % VIDEO_EVERY == 0:
                 frames.append(obs[f"video.{CAMERAS[0]}"])
@@ -123,6 +136,10 @@ def run_episode(
             steps += 1
             for probe in probes:
                 probe.step()
+            if plan is not None:
+                plan.after_step(obs, action)
+            if recorder is not None:
+                recorder.step(action)
             if info["success"]:
                 first_success = steps
                 break
@@ -131,7 +148,7 @@ def run_episode(
     if video_path is not None:
         _write_video(frames, video_path)
     inner = getattr(env, "env", None)
-    return {
+    record = {
         "seed": seed,
         "success": first_success is not None,
         "first_success_step": first_success,
@@ -144,25 +161,51 @@ def run_episode(
         "layout_id": _plain(getattr(inner, "layout_id", None)),
         "style_id": _plain(getattr(inner, "style_id", None)),
         "trace": trace,
+        **({"trace_quat": quats} if quats else {}),
         **{probe.name: probe.result() for probe in probes},
+        **({} if plan is None else {"plan": plan.result()}),
     }
+    return record
 
 
 def run_cell(
     task: str, condition: str, indices: list[int], policy: Callable[[dict], np.ndarray], base_seed: int,
     n_act: int, out_jsonl: Path, video_dir: Path | None = None, videos_per_cell: int = 3,
-    horizon: int | None = None, probe_names: Sequence[str] = (),
+    horizon: int | None = None, probe_names: Sequence[str] = (), plan_settings: dict | None = None,
+    record_states: int = 0, state_dir: Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Episodes `indices` of one (task, condition) cell; each record is appended to `out_jsonl` as it finishes."""
+    """Episodes `indices` of one (task, condition) cell; each record is appended to `out_jsonl` as it finishes.
+
+    `plan_settings` ({stats, mode, given, shift_m}) gives the policy the ground-truth plan
+    (affordance_vla.sim.rc365_plan_feed; with `source: predicted` and `preds` the plan of a learned map, AFFO-60);
+    with `record_states` N the first N episodes of the cell also write their simulator states under `state_dir`.
+    """
     env = make_env(task, condition)
     probes = make_probes(probe_names, env, task)
+    feed = recorder = None
+    if plan_settings:
+        from affordance_vla.sim.rc365_plan_feed import PlanFeed, StateRecorder
+
+        args = (plan_settings["stats"], task, plan_settings["mode"], plan_settings["given"], plan_settings["shift_m"])
+        if plan_settings.get("source") == "predicted":  # AFFO-60: the plan from a learned map's record
+            from affordance_vla.sim.rc365_plan_feed_pred import PredictedPlanFeed
+
+            feed = PredictedPlanFeed(*args, plan_settings["preds"])
+        else:
+            feed = PlanFeed(*args, plan_settings.get("record_pose", False))  # AFFO-59: record_pose
+        recorder = StateRecorder(state_dir) if record_states and state_dir else None
     horizon = horizon or task_horizon(task)
     records = []
     try:
         for index in indices:
             video = video_dir / f"{task}_{condition}_{index:03d}.mp4" if video_dir and index < videos_per_cell else None
-            record = run_episode(env, policy, episode_seed(base_seed, task, index), horizon, n_act, video, probes)
+            record = run_episode(env, policy, episode_seed(base_seed, task, index), horizon, n_act, video, probes,
+                                 feed, recorder if recorder and index < record_states else None)
             record |= {"task": task, "condition": condition, "index": index}
+            if plan_settings:
+                record["plan_given"] = plan_settings["given"]
+                if recorder and index < record_states:
+                    recorder.save(f"{task}_{condition}_{plan_settings['given']}_{index:03d}", record, feed.queries)
             records.append(record)
             with out_jsonl.open("a") as handle:
                 handle.write(record_line(record) + "\n")

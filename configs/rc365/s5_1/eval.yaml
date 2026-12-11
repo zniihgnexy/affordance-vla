@@ -1,0 +1,27 @@
+# AFFO-66 (S5-1): how the four groups are evaluated on S4-0's cells (scripts/rc365/s5_1_eval.py, one group per queue job).
+# Scenes and seeds are S4-0's: configs/rc365/s4_0/conditions.yaml, base_seed 4000, episode_seed(base_seed, task, index).
+# Pre-registered with s5_1_stats.py before the first evaluation job; after that only additions, the old version kept.
+conditions: configs/rc365/s4_0/conditions.yaml
+models: runs/rc365_category/s4_1_v1/model      # S4-1's category models (mug_handle.npz, drawer_handle.npz): the test-time truth
+episodes: 60       # paired episodes per cell
+chunk: 5           # episodes per client process (one simulator build per chunk)
+clients: 12        # simulator processes at once; AFFO-66 caps it at 12
+n_act: 8           # actions executed per policy query (the model predicts 16), as AFFO-16 / S4-0
+groups:            # paths relative to $W
+  C0:              # no plan; the same data as S2-2's F (AFFO-20's R0), 4000 steps of the 12000-step schedule
+    ckpt: runs/rc365_category/s5_1_v1/merged/affo20_R0_merged_4000/checkpoints/steps_4000_pytorch_model.pt
+    plan_aware: false
+    cells: [M_seen, M_tall_thin, D_seen]
+  I-GT:            # S2-2's F: the plan the policy was trained on is AFFO-20's per-demonstration one; at test time the category map moved onto the instance
+    ckpt: runs/rc365_category/s5_1_v1/merged/s2_2_F_merged_4000/checkpoints/steps_4000_pytorch_model.pt
+    plan_aware: true
+    cells: [M_seen, M_tall_thin]
+  K-GT:            # FiLM trained on category-level labels plus S4-1's counterfactual episodes (types a and b)
+    ckpt: runs/rc365_category/s5_1_v1/merged/s5_1_K_GT_merged_4000/checkpoints/steps_4000_pytorch_model.pt
+    plan_aware: true
+    cells: [M_seen, M_tall_thin, D_seen]
+  K-Pred:          # K-GT's policy, the plan from the map head (contact, approach, closing); motion, turn, kind from the simulator
+    ckpt: runs/rc365_category/s5_1_v1/merged/s5_1_K_GT_merged_4000/checkpoints/steps_4000_pytorch_model.pt
+    plan_aware: true
+    preds: runs/rc365_category/s5_1_v1/kpred/plans
+    cells: [M_seen, M_tall_thin]

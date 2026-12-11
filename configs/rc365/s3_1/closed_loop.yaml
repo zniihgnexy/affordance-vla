@@ -1,0 +1,20 @@
+# AFFO-59 (S3-1) closed loop: S1-2's Q1 scoring (configs/s1_2/q1.yaml, as S2-2) of L1 and L2 against L3 on the same 80 scenes
+# (8 tasks x the first 10 seeds, each given the true and the moved plan). Paths relative to $W. L3 = S2-2's s2_2_F_4000 (read only).
+# `pose` names, per model, where the first-event pose was recorded (S3-1 runs record it; L3's S2-2 run did not, so L3's pose comes
+# from a re-run of its true-plan episodes, if the GPU budget allowed it).
+closed_loop:
+  models:
+    L1: [runs/affordance_module/s3_1_content_v1/closed_loop, s3_1_L1_4000_plan_A]
+    L2: [runs/affordance_module/s3_1_content_v1/closed_loop, s3_1_L2_4000_plan_A]
+    L3: [runs/affordance_module/s2_2_injection_v1/closed_loop, s2_2_F_4000_plan_A]
+  pose:
+    L1: [runs/affordance_module/s3_1_content_v1/closed_loop, s3_1_L1_4000_plan_A]
+    L2: [runs/affordance_module/s3_1_content_v1/closed_loop, s3_1_L2_4000_plan_A]
+    L3: [runs/affordance_module/s3_1_content_v1/closed_loop, s3_1_L3_4000_plan_A]
+  paired: [[L3, L1], [L3, L2], [L2, L1]]      # first minus second, by scene
+  contacts: runs/affordance_module/s1_2_diag_v1/q1/contacts
+  radii_m: [0.03, 0.05]
+  shift_m: 0.10
+  n_boot: 4000
+  seed: 0
+  out: runs/affordance_module/s3_1_content_v1/closed_loop
