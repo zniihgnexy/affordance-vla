@@ -223,6 +223,9 @@ Rules specific to this repository:
   simulator so the result can be watched; the review and the simulations behind its visualisations are built and
   run on the Mac where possible (training, evaluation and data stay on the server); and the Mac clone matches the
   server's repository apart from large data and models. How the last two are met is set up under AFFO-22.
+  Since 2026-12-11 (project lead, recorded on AFFO-22): every notebook update, including one first sent in chat or
+  in a comment, is also committed next to the earlier notebooks: the week's review in `report/`, a single
+  experiment in `report/experiments/`. An attachment alone is not enough.
 
 Still open (2026-11-17): training and evaluation runs are configured through environment variables of
 `scripts/vla/run_*_gpu.sh` and `scripts/eval/run_libero_pro_gpu.sh`, documented per run in `EXPERIMENTS.md`, not
