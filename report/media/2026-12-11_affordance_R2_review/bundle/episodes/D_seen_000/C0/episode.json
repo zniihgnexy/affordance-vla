@@ -1,0 +1,23 @@
+{
+ "seed": 804975160,
+ "success": true,
+ "first_success_step": 196,
+ "steps": 196,
+ "horizon": 750,
+ "lang": "Open the left drawer.",
+ "task": "OpenDrawer",
+ "cell": "D_seen",
+ "index": 0,
+ "built": {
+  "variant": "D_seen",
+  "objects": {
+   "drawer_obj": "objaverse/rolling_pin/rolling_pin_1",
+   "distr_counter_1": "objaverse/broccoli/broccoli_0"
+  },
+  "handle_style": "CabinetHandle045",
+  "handle_asked": null,
+  "handle": "CabinetHandle045"
+ },
+ "frame_every": 2,
+ "fps": 10
+}

@@ -1,0 +1,23 @@
+{
+ "seed": 2001317493,
+ "success": false,
+ "first_success_step": null,
+ "steps": 750,
+ "horizon": 750,
+ "lang": "Open the right drawer.",
+ "task": "OpenDrawer",
+ "cell": "D_seen",
+ "index": 23,
+ "built": {
+  "variant": "D_seen",
+  "objects": {
+   "drawer_obj": "lightwheel/wooden_spoon/WoodenSpoon003",
+   "distr_counter_1": "objaverse/fork/fork_11"
+  },
+  "handle_style": "CabinetHandle032",
+  "handle_asked": null,
+  "handle": "CabinetHandle032"
+ },
+ "frame_every": 2,
+ "fps": 10
+}

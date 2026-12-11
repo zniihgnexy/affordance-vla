@@ -1,0 +1,53 @@
+{
+ "D_seen": {
+  "cell": "D_seen",
+  "indices": [
+   0,
+   1,
+   14,
+   23
+  ],
+  "reason": {
+   "0": "first",
+   "1": "first",
+   "14": "k_gt_success_c0_fail",
+   "23": "k_gt_success_c0_fail"
+  },
+  "has_success": true,
+  "has_failure": true
+ },
+ "M_seen": {
+  "cell": "M_seen",
+  "indices": [
+   0,
+   1,
+   12,
+   20
+  ],
+  "reason": {
+   "0": "first",
+   "1": "first",
+   "12": "k_gt_success_c0_fail",
+   "20": "k_gt_success_c0_fail"
+  },
+  "has_success": true,
+  "has_failure": true
+ },
+ "M_tall_thin": {
+  "cell": "M_tall_thin",
+  "indices": [
+   0,
+   1,
+   11,
+   15
+  ],
+  "reason": {
+   "0": "first",
+   "1": "first",
+   "11": "k_gt_success_c0_fail",
+   "15": "k_gt_success_c0_fail"
+  },
+  "has_success": true,
+  "has_failure": true
+ }
+}

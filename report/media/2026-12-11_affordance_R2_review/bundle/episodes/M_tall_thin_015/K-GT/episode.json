@@ -1,0 +1,25 @@
+{
+ "seed": 393692868,
+ "success": true,
+ "first_success_step": 515,
+ "steps": 515,
+ "horizon": 600,
+ "lang": "Pick the mug from the counter and place it under the coffee machine dispenser.",
+ "task": "CoffeeSetupMug",
+ "cell": "M_tall_thin",
+ "index": 15,
+ "built": {
+  "variant": "M_tall_thin",
+  "objects": {
+   "obj": "objaverse/mug/mug_11"
+  },
+  "instance": "objaverse/mug/mug_11",
+  "object_scale": [
+   0.8,
+   0.8,
+   1.3
+  ]
+ },
+ "frame_every": 2,
+ "fps": 10
+}

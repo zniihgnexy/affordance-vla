@@ -1,0 +1,24 @@
+{
+ "seed": 1107322901,
+ "success": false,
+ "first_success_step": null,
+ "steps": 750,
+ "horizon": 750,
+ "lang": "Open the left drawer.",
+ "task": "OpenDrawer",
+ "cell": "D_seen",
+ "index": 14,
+ "built": {
+  "variant": "D_seen",
+  "objects": {
+   "drawer_obj": "lightwheel/whisk/Whisk003",
+   "distr_counter_1": "objaverse/boxed_drink/boxed_drink_3",
+   "distr_counter_2": "objaverse/jug/jug_1"
+  },
+  "handle_style": "CabinetHandle019",
+  "handle_asked": null,
+  "handle": "CabinetHandle019"
+ },
+ "frame_every": 2,
+ "fps": 10
+}
