@@ -226,6 +226,14 @@ Rules specific to this repository:
   Since 2026-12-11 (project lead, recorded on AFFO-22): every notebook update, including one first sent in chat or
   in a comment, is also committed next to the earlier notebooks: the week's review in `report/`, a single
   experiment in `report/experiments/`. An attachment alone is not enough.
+  Since 2026-12-11 (project lead, recorded on AFFO-22; visual review standard v1.1 on AFFO-49): in experiment
+  records and figures, one example explained clearly and in detail beats many small images side by side. Each
+  experiment is told through one example, picked by a rule, step by step along map → record → plan → action →
+  outcome. Use a few large figures that can be read at notebook width, each with a caption saying what to look
+  at. Overlay group comparisons in one figure. Put the numbers in one table. Thumbnail grids and batches of
+  episode pages go to an appendix or a link. A panel without data is left out and named in one line under the
+  figure (no "NO DATA" boxes). Before delivery, open every exported figure and check that each sub-figure
+  rendered. Comments and chat carry one or two large figures, not a batch.
 
 Still open (2026-11-17): training and evaluation runs are configured through environment variables of
 `scripts/vla/run_*_gpu.sh` and `scripts/eval/run_libero_pro_gpu.sh`, documented per run in `EXPERIMENTS.md`, not
