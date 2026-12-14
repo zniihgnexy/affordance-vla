@@ -1267,3 +1267,46 @@ python scripts/report/export_weekly_html.py report/2026-12-14_affordance_map_rep
 ```
 
 (All in the Mac environment of `envs/local/`.) Recomputed from the stored read-outs and truth files: depth-only read-out on `M_tall_thin` 41 / 17 / 2 (hit / offset / wrong), closing / approach median 9.6 / 10.1 deg; `M_seen` 44 / 15 / 1; both match section 28. The paste of the category map on the observed points of example #000 (frame rebuilt from the stored fit) gives the stored read-out point to 0.0 mm. Not measured: a downstream learner trained on the retargeted data; noise of a real depth sensor.
+
+
+## 34. Integration branch: AFFO-20 and the stage 2-5 code in one testable branch (AFFO-85, S6-3 of AFFO-49; Mac and server, CPU only, no GPU, no new experiment)
+
+> On `main` this section has only the record, this section and README entry 45 (VLA Lead, 2026-12-14, after acceptance). The integration branch itself, the AFFO-20 record
+> `docs/vla/2026-12-02_VLA_branch_第1步_服从计划.md`, the three S6-3 files named below and all code stay on `agent/vla-engineer/affo-85` (`ad63b94`); approval 9 (AFFO-84)
+> decides whether it goes into `main`. Run the commands from a checkout of that branch. Sections 32 and 33 and README entries 43 and 44 are reserved for S6-1 (AFFO-82) and S6-2 (AFFO-83).
+
+Record: `docs/vla/2026-12-14_VLA_branch_代码整合_S6-3_整合分支.md` (merge plan, every conflict with its resolution, what was dropped, tests, the reproduction table).
+Branch `agent/vla-engineer/affo-85`, from `origin/main` (`932f237`); it is **not** in `main` (approval 9, AFFO-84, decides). Only two of the ten code branches are tips: `affo-73` (it contains `affo-20`, 55, 59, 60, 63, 65, 66, 71)
+and `affo-72` (S5-3; shares the benchmark commit `aa026a8` with `affo-71`), merged in that order (`11f91de`, `48976b6`, then `main`'s later hand-over commits `c7b8b43`). No baseline commit on any of them. AFFO-45 (the AFFO-43 line) is not merged. S6-1 (AFFO-82) and S6-2
+(AFFO-83) were not accepted when this was delivered; VLA Lead merges them afterwards (sections 32 and 33, README entries 43 and 44 are theirs).
+Conflicts were all in documents or `pyproject.toml`: `EXPERIMENTS.md`, `docs/vla/README.md` and the S5-3 / S5-4 records keep `main`'s text (it carries the acceptance parts and sections 27-31); the ruff `per-file-ignores` list keeps both sides' entries.
+`git diff origin/main -- EXPERIMENTS.md docs/` before this section: additions only (one new record, `2026-12-02_VLA_branch_第1步_服从计划.md`, 204 lines). Against `main` the branch adds 320 files (303 new, 17 changed, +28 506 / -60 lines); no code was dropped.
+New files of this issue: `scripts/affordance/s6_3_reproduce_reported.py` (+ `tests/affordance/test_s6_3_reproduce.py`), `scripts/affordance/s6_3_server_repro.sh`.
+
+```bash
+# Mac (affordance-vla-sim): tests, lint, and the reported S5 numbers re-derived from the files that are in git (18 checks)
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python -m pytest -q && ruff check .
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/affordance/s6_3_reproduce_reported.py
+# server (worktree of the branch; W=/mnt/nas/xinyizheng/affordance_vla): tests, lint, byte-for-byte reproduction from the NAS inputs (about 10 min, one core)
+source envs/server/project_env.sh && export PYTHONPATH=$PWD && python -m pytest -q && ruff check .
+RC365_PYTHON=/data/xinyizheng/envs/robocasa365/bin/python python -m pytest -q tests/affordance/test_category_truth.py   # needs the old env's interpreter, see the record
+bash scripts/affordance/s6_3_server_repro.sh    # writes only $W/runs/rc365_category/s6_3_repro/ (new folder; it refuses to overwrite)
+```
+
+Results. Tests: server 1066 passed / 3 skipped (the skips are two simulator tests and a legacy one that needs `open3d`; the two simulator tests pass with the old `robocasa365` env: 3 + 3 passed), Mac 1057 passed / 6 skipped, ruff clean on both.
+Reproduction with the merged code, all **byte-identical** to the files of the original runs: route B B-geo / B-oracle predictions on the 120 benchmark frames (120 / 120 and 120 / 120) and the truth-map round trip (180 / 180), `s5_2_reg_v1/scores/scores.json`
+(B-geo on `M_tall_thin` 41 / 17 / 2, `M_seen` 44 / 15 / 1; B-geo minus S3-2 head +68.3 points [+56.7, +80.0]); the S4-1 mug transfer check (503 grasps, landing 0.9443, closing axis median 11.96 deg); `summary.json` of S5-1 and of S5-4 from the stored `episodes.jsonl` (all paired differences).
+On the Mac alone, from `readouts_b_geo.json` and the stored per-frame rows (S5-2, S5-3): 18 of 18 checks equal (counts, medians to the last digit, paired differences and intervals). Not reproduced: the closed-loop episodes themselves (GPU, simulator); the S6-1 correction of the tall-thin benchmark truth (the 41 / 17 / 2 is the number before it).
+
+VLA Lead acceptance (2026-12-14, round 1 at `ad63b94`; outputs in `$W/runs/rc365_category/affo85_accept/`): passed. On GitHub `main` is still `932f237` and the branch is
+`ad63b94`; `932f237`, `affo-73` (`be2c8a2`) and `affo-72` (`62a7c59`) are its ancestors and `affo-66` (`9524c49`) is in `affo-73`; the 80 commits of `main..ad63b94` hold no
+platform baseline commit. Of the 326 files that differ from `main`, 294 have the blob of the `affo-73` tip and 25 that of the `affo-72` tip, so no code file was edited by hand
+in the merge; the other seven are `EXPERIMENTS.md` and `docs/vla/README.md` (`main` plus section 34 / entry 45), `pyproject.toml` (`main`'s list, then the `affo-73` entries,
+then one S6-3 entry; the `affo-72` list is a subset), the S6-3 record and the three S6-3 files. `git diff 932f237 ad63b94 -- EXPERIMENTS.md docs/`: +320 / -0.
+Tests: a fresh server worktree at `ad63b94` with the server env, 1066 passed / 3 skipped, ruff clean; on the Mac, the binary diff applied to a `main` checkout gives tree
+`50eb5cd` (the tree of `ad63b94`), then 1057 passed / 6 skipped (the six skips listed in the record), ruff clean, `s6_3_reproduce_reported.py` 18 / 18; no source file over
+500 lines. My own re-runs with the branch's code: `s5_2_register.py --mode b_geo` on the 120 benchmark frames, 120 / 120 prediction files byte-identical; scored with the
+stored S3-2, B-oracle and round-trip predictions, `scores.json` byte-identical (`M_tall_thin` 41 / 17 / 2, `M_seen` 44 / 15 / 1; S3-2 head 0 / 25 / 35 and 1 / 28 / 31);
+`s5_4_report.py`, `summary.json` byte-identical (successes `M_seen` / `M_tall_thin`: C0 22 / 6, K-GT 18 / 7, K-Pred 7 / 3, K-Pred-Reg 18 / 9). The four summary files in the
+engineer's `s6_3_repro/` have the same sha256 as the originals. The delivery has no figures. Not checked: the closed loop itself (GPU, simulator); the 41 / 17 / 2 is still
+under the old tall-thin truth that S6-1 corrects.
