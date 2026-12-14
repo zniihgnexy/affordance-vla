@@ -1,4 +1,4 @@
-"""English review of 7 - 13 Dec 2026 (AFFO-76), part C: sections 10 - 14 (route B, route A, S5-4 status, results table, next)."""
+"""English review of 7 - 13 Dec 2026 (AFFO-76), part C: sections 10 - 14 (route B, route A, S5-4, results table, next)."""
 
 from weekly_2026_12_07_en_common import EXP, REC, figure, figure3d, foot, head, points
 
@@ -52,7 +52,7 @@ def s5_3_cells(md, code) -> None:
     )
 
 
-def s5_4_cells(md) -> None:
+def s5_4_cells(md, code) -> None:
     head(
         md,
         "12",
@@ -61,9 +61,26 @@ def s5_4_cells(md) -> None:
         "Does the map from route B, put into the K-GT policy, change the closed-loop success?",
         "image -> map -> action, end to end",
     )
-    md(
-        "**Status (11 Dec): in progress, not yet accepted by VLA Lead (AFFO-73).** The runs use route B only (route A did not pass the offline line). No result is shown here until the issue is accepted; "
-        "this section is filled in place then."
+    code('display(Image(filename=str(ROOT / "report/media/s5_4_kpred_routes/story/action.jpg"), width=1100))')
+    points(
+        md,
+        "The figure is tall-thin episode #11 (seed 270172893), not #0: on #0 every group fails, so #11 was picked after the results to show four different outcomes. "
+        "Gripper paths of four groups in one 3D view, distance to the true contact and gripper opening over time. Route B's record is 1.0 cm from the truth (2D head 10.7 cm); "
+        "K-Pred-Reg and K-GT nearly coincide up to the grasp (closest 2.2 and 1.7 cm), then K-GT lets go at step 340 and succeeds, K-Pred-Reg holds to step 562 and fails. "
+        "On #0 route B reads 0.9 cm off and the first contact is 3.6 cm away, and the episode fails like all the others.",
+        "Successes out of 60 (seen / tall-thin): C0 22 / 6, I-GT 13 / 9, K-GT 18 / 7, K-Pred (2D head) 7 / 3, **K-Pred-Reg 18 / 9**. "
+        "Tall-thin, paired: K-Pred-Reg − K-Pred **+10.0 points [+1.7, +20.0]**, − C0 +5.0 [−5.0, +15.0], − K-GT +3.3 [−5.0, +13.3]. "
+        "So route B's plans do as well as the true plan, and the 2D head's loss of S5-1 is gone.",
+        "The retained-gain line (≥ 0.5 of K-GT − C0) cannot be judged: K-GT is only +1.7 points above C0 on tall-thin and below it on seen. "
+        "Tall-thin attribution of K-Pred-Reg: record off 19, not followed 4, followed but failed 31, success 6, so the episodes still fail after contact.",
+        "The truth check asked in S5-2: in 12 of route B's 17 offset reads on tall-thin, the true contact lies on the body wall (0.1 - 0.5 cm outside the body circle, "
+        "1.9 - 3.2 cm from the handle), not on the handle, while route B reads the handle. The benchmark truth therefore overstates route B's error there; it was not corrected.",
+    )
+    foot(
+        md,
+        REC
+        + "2026-12-14_*S5-4*.md (60 paired episodes per cell, the other four groups are AFFO-66's, recomputed at acceptance; GPU 1.03 h of 2.5 h)",
+        EXP + "2026-12-14_s5_4_kpred_routes.ipynb",
     )
 
 
@@ -81,7 +98,7 @@ TABLE = """
 | S5-1 AFFO-66 | end to end | K-GT − C0 success, tall-thin | +1.7 points [−6.7, +10.0] | ≥ +10 and interval above 0 (and two more) | **not met** (3 of 3 lines) |
 | S5-2 AFFO-71 | image to map, route B | 3 cm hit / wrong target | 41/60 (68.3 %) / 2/60 | hit ≥ 50 %, wrong ≤ 10 % | **passed** |
 | S5-3 AFFO-72 | image to map, route A | 3 cm hit / wrong target | 5/60 (8.3 %) / 48/60 (80 %) | same | **not passed** |
-| S5-4 AFFO-73 | route B in the loop | closed-loop success | under review | — | not shown |
+| S5-4 AFFO-73 | route B in the loop | success, tall-thin; retained gain | 9/60 (K-GT 7, C0 6); vs 2D head +10.0 [+1.7, +20.0]; retained 3.0 [−0.5, 7.0] | retained ≥ 0.5 | **cannot be judged** (K-GT − C0 only +1.7) |
 """
 
 
@@ -96,7 +113,7 @@ def table_cells(md) -> None:
     md(TABLE)
     foot(
         md,
-        "the records named in sections 1 - 11; intervals as in the records (bootstrap over episodes or frames, 10000 draws, except Wilson in the drawings)",
+        "the records named in sections 1 - 12; intervals as in the records (bootstrap over episodes or frames, 10000 draws, except Wilson in the drawings)",
     )
 
 
@@ -110,11 +127,12 @@ def next_cells(md) -> None:
     )
     md(
         """
-Waiting for AFFO-73 and the stage-5 summary on AFFO-49. Then the project lead decides two things on AFFO-68:
+AFFO-73 is accepted (14 Dec), so approval 6 (AFFO-68) is open. The project lead decides three things there:
 
-1. **Do we write a main conclusion?** The lines are K-GT ≥ C0 + 10 points with an interval above 0 (not met: +1.7 [−6.7, +10.0]); K-GT better than I-GT (not met: −3.3 [−10.0, +3.3]); K-Pred keeps half of the K-GT gain (not met). Options: write what holds, or first add runs (a second seed for K-GT and C0, about 6 GPU hours; K-GT without the counterfactuals, about 3 GPU hours).
-2. **What next?** Candidates: merge the code of the stage-5 branches into `main` (with AFFO-20); improve the contact read-out of the map heads; a second platform.
+1. **Do we write a main conclusion?** The lines are K-GT ≥ C0 + 10 points with an interval above 0 (not met: +1.7 [−6.7, +10.0]); K-GT better than I-GT (not met: −3.3 [−10.0, +3.3]); a predicted map keeps half of the K-GT gain (2D head −3.0; route B 3.0 [−0.5, 7.0], not judgeable). Options: write what holds, or first add runs (a second seed for K-GT and C0, about 6 GPU hours; K-GT without the counterfactuals, about 3 GPU hours).
+2. **The map heads.** Route A failed offline; route B matches the true plan in the closed loop. Options: keep route B as the map, fix the benchmark truth on tall-thin mugs.
+3. **What next?** Candidates: what happens after contact (the plan's direction is not used); merge the code of the stage-5 branches into `main` (with AFFO-20); a second platform.
 
-**Not yet checked:** whether the tall-thin truth points (about 50 deg around the body from B-geo's read) lie on the handle; it bears on the benchmark truth and on the tall-thin plans of S5-1.
+**Checked on 14 Dec:** the tall-thin truth points about 50 deg round the body from route B's read lie on the body wall, not on the handle (section 12); the S5-1 tall-thin plans use the same labels.
 """
     )

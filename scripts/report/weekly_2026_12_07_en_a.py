@@ -12,7 +12,7 @@ def intro_cells(md) -> None:
     md(r"""
 # Weekly review, 7 - 13 Dec 2026: the affordance map, from the module to category generalisation
 
-*Meeting version (English, one example told through the whole pipeline). Updated in place on 11 Dec; the section on AFFO-73 (S5-4) is still open.*
+*Meeting version (English, one example told through the whole pipeline). Updated in place on 11 Dec; the section on AFFO-73 (S5-4) filled in on 14 Dec after its acceptance.*
 
 **How to read it.** Every section is one screen: what link of the pipeline it tests, one big figure, a few numbers. The running example is
 **one mug**: `M_tall_thin` episode 0 (seed 1576144014, the first tall-thin episode in seed order). Each section shows what that experiment's method
@@ -48,7 +48,7 @@ def overview_cells(md, code) -> None:
         "**Claim under test.** A category-level 3D interaction map lets a policy handle new instances of a category, and the plan helps only if the action is trained to obey it.",
         "**What the week found.** The map can be read off depth (route B hits 41/60, S5-2), but the policy does not use the plan's direction (S3-1), "
         "and the first hand contact is close in 56/60 closed-loop episodes yet only 7 of those succeed (S5-1).",
-        "**Open.** Route B in the closed loop (AFFO-73) and the approval of stage 5 (AFFO-68).",
+        "**Route B in the closed loop** does as well as the true plan (tall-thin 9/60 against K-GT 7/60, +10 points over the 2D head, S5-4). **Open:** the approval of stage 5 (AFFO-68).",
     )
     md("### The example")
     figure(code, "fig_0_2_scene.png")

@@ -1195,3 +1195,62 @@ mug cell without a record and is the worst on the drawer. The failure is the sco
 `frames_654` is 728 main frames, parallel training jobs overwrote `train_record.json` (the run record was rebuilt from the per-head histories and queue times).
 Isolation is by scale, as the benchmark defines it; the instances are seen. Any leak could only raise route A, which fails by a wide margin. Still not checked:
 whether the tall-thin truth points about 50 deg around the body (§28) lie on the handle; S5-4's closed-loop success does not depend on them.
+
+## 30. Route B in the closed loop: K-Pred-Reg (AFFO-73, S5-4 of AFFO-49; server, GPU 1.033 h through the queue, one closed-loop job at a time)
+
+Record: `docs/vla/2026-12-14_VLA_branch_类别泛化_S5-4_新map头闭环.md` (no main conclusion; waits for R2 and approval 6). One new group, **K-Pred-Reg**: AFFO-66's K-GT policy
+(`s5_1_K_GT_merged_4000`, not retrained), the plan from route B (AFFO-71's B-geo, `pred:category_reg`) read once at the episode start; `kind`, `motion`, `turn` and the plan
+end from the simulator exactly as K-Pred. C0, I-GT, K-GT, K-Pred are AFFO-66's `episodes.jsonl` (not rerun), paired by seed. Cells `M_seen`, `M_tall_thin`, 60 episodes each
+(base seed 4000), `clients=12`. K-Pred-PC (AFFO-72) and route A are not run. Config: `configs/rc365/s5_4/eval.yaml` (extends `../s5_1/eval.yaml`; the resolved S5-1
+config is pinned by sha256 in a test). Code: `affordance_vla/affordance/s5_4_plans.py`, `scripts/affordance/s5_4_predict_plans.py` (`--record-source {head_2d (default,
+S5-1's path unchanged), category_reg}`), `scripts/rc365/{run_s5_4_eval_gpu.sh,s5_4_report.py,s5_4_recompute.py,s5_4_handle_check.py,s5_4_run_record.py}`,
+`affordance_vla/analysis/s5_4_stats.py` (AFFO-66's pre-registered rules applied to the new group; pre-registration commit `52ae6d2`, 2026-12-11 20:48:30 local, before the
+first job at 20:49), `affordance_vla/viz/s5_4_*.py`, `scripts/report/{s5_4_make_bundle,build_s5_4_review,s5_4_review_text}.py`. `scripts/rc365/s5_1_client.py`,
+`s5_1_replay_groups.py` and `affordance_vla/viz/r2_{panels,data,page}.py` only gained the new group name (defaults unchanged). Outputs only in
+`$W/runs/rc365_category/s5_4_v1/` (`run_record.json`: commits, pre-registration time against the first job, queue jobs with GPU hours from `status.tsv`).
+
+```bash
+# repo root on the server; W=/mnt/nas/xinyizheng/affordance_vla
+python scripts/affordance/s5_4_predict_plans.py --record-source category_reg        # CPU, seconds: 120 plan files + record_source.json
+# GPU, queue only (look at /home/xinyizheng/vid_tokenizer/queue/status.tsv first):
+bash scripts/server/submit_queue_job.sh 164 s5_4_eval_K-Pred-Reg 40000 1 "cards=0 1 2 3" -- \
+    env GROUP=K-Pred-Reg bash $PWD/scripts/rc365/run_s5_4_eval_gpu.sh
+python scripts/rc365/s5_4_report.py             # eval/summary.json + table.md (CPU, standard library)
+python scripts/rc365/s5_4_recompute.py          # independent plain-Python recompute, compares with summary.json
+python scripts/rc365/s5_4_handle_check.py       # is the true contact on the handle where route B reads ~50 deg away round the body
+python scripts/report/s5_4_make_bundle.py --out $W/runs/rc365_category/s5_4_v1/r2_bundle_v11
+python scripts/rc365/s5_4_run_record.py --commit <sha> --prereg-commit 52ae6d2
+# replay video of one episode (CPU): scripts/rc365/s5_1_replay_groups.py --eval $W/runs/rc365_category/s5_4_v1/eval_view --cell M_tall_thin --index 11 \
+#     --groups K-GT K-Pred K-Pred-Reg C0 --out $W/runs/rc365_category/s5_4_v1/videos/M_tall_thin_011.mp4
+# Mac, env affordance-vla-sim: python scripts/report/build_s5_4_review.py --commit <sha> --d-note "<one sentence>"   # report/experiments/2026-12-14_s5_4_kpred_routes.ipynb
+```
+
+Result (60 paired episodes per cell; successes `M_seen` / `M_tall_thin`): C0 22 / 6, I-GT 13 / 9, K-GT 18 / 7, K-Pred (2D head) 7 / 3, **K-Pred-Reg 18 / 9**. `M_tall_thin`
+paired differences: K-Pred-Reg - C0 +5.0 [-5.0, +15.0], - K-GT +3.3 [-5.0, +13.3], - K-Pred +10.0 [+1.7, +20.0]; K-GT - C0 +1.7 [-6.7, +10.0]. Retained gain
+(K-Pred-x - C0) / (K-GT - C0) on `M_tall_thin`: 2D head -3.00 [-6.0, +1.0], route B 3.00 [-0.5, 7.0] (line >= 0.5); the denominator is +1.7 points and positive in only 57 % of the
+resamples, so the ratio carries no statistical weight; on `M_seen` K-GT - C0 = -6.7 and the ratio is undefined for both. Pick at the start (hit / off / wrong / none): route B
+`M_seen` 44 / 15 / 0 / 1, `M_tall_thin` 41 / 17 / 0 / 2 (2D head 4 / 23 / 33 / 0 on both). Record contact median 1.2 / 2.0 cm (2D head 41.1 / 12.5); approach direction median
+94.1 / 51.9 deg (3 % within 20 deg), closing line 17.3 / 23.4 deg. Attribution on `M_tall_thin` (record wrong / not followed / followed, failed / success): K-Pred-Reg 19 / 4 / 31 / 6.
+Wiring check: all 120 episode-start frames have the pixel hash of S5-2's benchmark frames; B-geo on them equals `s5_2_reg_v1/preds/b_geo` (max point difference 0). The independent recompute
+matches 82 of 82 values. `frame_match` mismatches 0. GPU 1.033 h of 2.5 h (trial 0.183 h + `K-Pred-Reg` 0.85 h, card 1). True contact on the handle? On `M_tall_thin`, of the 17
+route-B reads 3-10 cm off, 12 are 41-62 deg round the body from the true contact; there the true contact lies 0.1-0.5 cm outside the fitted body circle and 1.9-3.2 cm from the
+nearest handle point (not on the handle; route B's read is), in the 41 hits it lies 1.2 cm outside the circle (median) and 0.3 cm from a handle point. Not done: K-Pred-PC, route A,
+`D_seen`, a byte-level before/after comparison of the AFFO-66 pages.
+
+On `main`: only the record, notebook, figures and review bundle (`report/media/s5_4_kpred_routes/`, 33.2 MB), the notebook builder and its text module, the README entry, this
+section and weekly section 12. The code stays on `agent/vla-engineer/affo-73` (`be2c8a2`) until AFFO-20; the builder imports `affordance_vla/viz/s5_4_*` and `r2_*` from that branch.
+
+VLA Lead acceptance (2026-12-14, round 1 at `be2c8a2`; outputs in `$W/runs/rc365_category/affo73_accept/`): passed. An independent plain-Python recompute from the five
+`episodes.jsonl` (`recompute73.py`, adapted from the AFFO-66 acceptance script, with the pre-registered and a second bootstrap seed) gives the same success counts, paired
+differences and intervals, retained gains, start picks and attribution as above; the seed of every (cell, index) is the same in all five groups. Queue: two jobs on card 1,
+trial 20:49-21:00 and `K-Pred-Reg` 21:01-21:52 (12-11, server time UTC+8), 1.03 GPU-h of 2.5; the pre-registration commit `52ae6d2` (20:48:30) precedes the trial by under a
+minute. The two merge commits (20:39) came two minutes before the merge-plan comment (20:41); no other work came before it. Shared evaluation code: `s5_1_client.py` and
+`s5_1_replay_groups.py` only add the group name to the existing dispatch (diff read), so the existing groups' paths are unchanged; no byte-level comparison of pages was made.
+pytest 1037 passed / 2 skipped on the server, ruff clean, largest source file 495 lines. Figures: I opened `summary.png`, the four story figures and `handle.jpg`; every panel
+renders and reads at full width. The main-text example (index 11) is from the rule-selected set but was picked after the results, as the record says; it shows the four
+outcomes, not the typical episode. Handle check recounted from `handle_check.json`: 12 of the 17 offset reads on `M_tall_thin` are 40.7-62.1 deg round the body, with the true
+contact 0.07-0.49 cm outside the fitted body circle and 1.9-3.2 cm from the nearest handle point, so those truth points lie on the body wall, not on the handle. Inference: the
+category label was carried by the instance pose onto mugs whose handle sits at another azimuth, so the benchmark truth overstates route B's error on `M_tall_thin` (its
+offline 41 / 17 / 2 and the 19 "record wrong" episodes here); the truth was not corrected and nothing was recomputed with it. Reading: route B gives the K-GT policy the same
+success as the true plan (`M_seen` 18 vs 18, `M_tall_thin` 9 vs 7) and +10.0 points [+1.7, +20.0] over the 2D head on `M_tall_thin`, so the map-prediction loss of S5-1 is
+gone; the retained-gain line cannot be judged because K-GT itself is not above C0; the episodes still fail after contact (31 of 60 followed but failed).

@@ -49,9 +49,9 @@ for fill in (
     s5_1_cells,
     s5_2_cells,
     s5_3_cells,
+    s5_4_cells,
 ):
     fill(md, code)
-s5_4_cells(md)
 table_cells(md)
 next_cells(md)
 code(CHECK)
