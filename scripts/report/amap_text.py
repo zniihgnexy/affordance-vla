@@ -74,6 +74,8 @@ intrinsics and poses and the template file: **not** the object's name, pose, seg
 - On this frame the read-out point is **{v['example_err_cm']:.1f} cm** from the true contact.
 - Over 60 frames of the stretched mug: **{c['hit']}** within 3 cm, {c['offset']} between 3 and 10 cm, {c['wrong']} wrong target or no answer; closing axis / approach direction median **{a[0]:.1f} / {a[1]:.1f} deg**.
   For the unstretched mugs: {m['hit']} / {m['offset']} / {m['wrong']}.
+  Part of the 3-10 cm offsets are truth points on the body, not on the handle (12 of the 17 offset frames; the truth lies 41-62 deg around the body from the read-out point, 1.9-3.2 cm from the nearest observed handle point).
+  This comes from a separate check and is not recomputed here. Inference: the truth is moved from the category annotation to the instance pose, and the handle azimuth of some mugs does not match the annotation.
 - For comparison, a head that learns the map from the image reaches {v['image_head_hits']} of 60 hits on the stretched mug, and a head that learns it from the point cloud {v['point_head_hits']} of 60.
   On objects of a new shape, the template plus registration is the more reliable route to the map.
 """
