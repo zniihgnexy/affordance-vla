@@ -27,7 +27,9 @@ from affordance_vla.sim.rc365_plan_feed_cat import CategoryPlanFeed, CategoryPre
 from affordance_vla.sim.rc365_policy_io import episode_seed  # noqa: E402
 from affordance_vla.sim.rc365_variants import VariantEnv, load_variants  # noqa: E402
 
-GROUPS = {"C0": "none", "I-GT": "F", "K-GT": "F", "K-Pred": "F", "K-Pred-Reg": "F"}  # group -> the way the plan reaches the model
+GROUPS = {"C0": "none", "I-GT": "F", "K-GT": "F", "K-Pred": "F", "K-Pred-Reg": "F",
+          "K-GT-Dwrong": "F", "K-GT-Dnone": "F"}  # group -> the way the plan reaches the model
+EDITS = {"K-GT-Dwrong": "wrong", "K-GT-Dnone": "none"}  # AFFO-83 (S6-2): K-GT's plan with approach and closing turned 90 deg / zeroed
 PREDICTED = ("K-Pred", "K-Pred-Reg")  # the plan from a learned map's record (K-Pred-Reg: route B, AFFO-73)
 
 
@@ -45,7 +47,7 @@ def make_feed(group: str, models: dict, task: str, cell: str, preds: Path | None
         if preds is None:
             raise SystemExit(f"{group} needs --preds (the folder of <cell>_<seed>.json records)")
         return CategoryPredictedFeed(models, task, GROUPS[group], preds, cell)
-    return CategoryPlanFeed(models, task, GROUPS[group])
+    return CategoryPlanFeed(models, task, GROUPS[group], edit=EDITS.get(group))
 
 
 def main() -> None:

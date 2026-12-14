@@ -20,6 +20,8 @@ from affordance_vla.sim.rc365_policy_io import build_example
 
 
 class PlanFeed:
+    edit: str | None = None  # AFFO-83: name of an edit of the plan the policy is given (`_given`); None = as it is
+
     def __init__(self, stats: dict, task: str, mode: str, given: str, shift_m: float, record_pose: bool = False):
         self.oracle = self._make_oracle(stats, task, given, shift_m, record_pose)
         self.mode, self.cameras = mode, load_cameras()
@@ -33,14 +35,22 @@ class PlanFeed:
         self.oracle.reset(env, seed, obs)
         self.queries = []
 
+    def _given(self, plan: np.ndarray, obs: dict) -> np.ndarray:
+        """The vector the policy is given for the oracle's `plan`; the default is the plan itself (AFFO-83 hook)."""
+        return plan
+
     def example(self, obs: dict, step: int) -> dict:
         plan = self.oracle.plan(obs)
+        given = self._given(plan, obs)
         contact = np.asarray(self.oracle.contact_now).tolist()
         world = np.asarray(self.oracle.contact_world_now).tolist()
-        self.queries.append({"step": step, "plan": plan.tolist(), "contact": contact, "contact_world": world})
+        query = {"step": step, "plan": given.tolist(), "contact": contact, "contact_world": world}
+        if given is not plan:  # an edit: log the vector the oracle made next to the one the policy got
+            query |= {"plan_unedited": plan.tolist(), "edit": self.edit}
+        self.queries.append(query)
         if self.mode == "none":  # the oracle only measures (a policy without a plan input)
             return build_example(obs)
-        return build_example(obs, plan=plan, plan_mode=self.mode, cameras=self.cameras)
+        return build_example(obs, plan=given, plan_mode=self.mode, cameras=self.cameras)
 
     def after_step(self, obs: dict, action: dict) -> None:
         self.oracle.after_step(obs, bool(np.asarray(action["action.gripper_close"]).ravel()[0] > 0))

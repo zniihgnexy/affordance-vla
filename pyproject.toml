@@ -54,6 +54,11 @@ select = ["E", "F", "W", "I"]
 "affordance_vla/viz/s5_4_*.py" = ["E501"]
 "scripts/report/*s5_4_*.py" = ["E501"]
 "tests/**/test_s5_4_*.py" = ["E501"]
+# AFFO-83 (S6-2): long docstrings and comments in the new modules
+"affordance_vla/analysis/s6_2_*.py" = ["E501"]
+"affordance_vla/analysis/direction_edit.py" = ["E501"]
+"scripts/*/s6_2_*.py" = ["E501"]
+"tests/**/test_s6_2_*.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["affordance_vla"]
