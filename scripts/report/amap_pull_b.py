@@ -32,6 +32,30 @@ def _tar(root: str, files: list[str], dest: Path) -> None:
     tarfile.open(fileobj=io.BytesIO(data)).extractall(dest, filter="data")
 
 
+def short_error(text: str) -> str:
+    """The exception line of a stored traceback (`RuntimeError: ...`), without file paths: the report keeps no absolute paths."""
+    return text.split(" | ")[-1].strip()
+
+
+# Run on the server: when the registered config was committed, and when each rim run wrote its config and attempt files (Beijing time, +08:00).
+RUN_TIMES = r"""
+import datetime, json, os, subprocess
+N = "%s"
+tz = datetime.timezone(datetime.timedelta(hours=8))
+iso = lambda t: datetime.datetime.fromtimestamp(t, tz).isoformat(timespec="seconds")
+out = {"commit_c8fab65_committed": subprocess.run(["git", "-C", os.path.expanduser("~/wt-affo-81"), "log", "-1", "--format=%%cI", "c8fab65"], capture_output=True, text=True).stdout.strip()}
+for d in ("rim_pilot_a", "rim_pilot_b", "rim_v1"):
+    fs = sorted((os.stat(f"{N}/{d}/attempts/{f}").st_mtime, f) for f in os.listdir(f"{N}/{d}/attempts"))
+    out[d] = {"config_json_written": iso(os.stat(f"{N}/{d}/config.json").st_mtime), "n_attempts": len(fs),
+              "first_attempt": {"written": iso(fs[0][0]), "id": fs[0][1][:-5]}, "last_attempt": {"written": iso(fs[-1][0]), "id": fs[-1][1][:-5]}}
+print(json.dumps(out, indent=1))
+""" % NAS
+
+
+def pull_run_times() -> None:
+    (RIM_SIM / "run_times.json").write_bytes(_ssh(f"python3 -c '{RUN_TIMES}'"))
+
+
 def pull_handle_demos() -> None:
     _tar(f"{NAS}/handle_demos_v1", ["grasps.json", "mugs.npz"], HANDLE_DEMOS)
 
@@ -43,6 +67,7 @@ def pull_rim_sim() -> list[str]:
     RIM_SIM.mkdir(parents=True, exist_ok=True)
     rows = [json.loads(t) for t in _ssh(f"cd {NAS}/rim_v1/attempts && for f in *.json; do tr -d '\\n' < $f; echo; done").decode().splitlines() if t]
     rows.sort(key=lambda r: r["id"])
+    rows = [{**r, "error": short_error(r["error"])} if r.get("error") else r for r in rows]
     (RIM_SIM / "attempts.json").write_text(json.dumps(rows, indent=1))
     (RIM_SIM / "config.json").write_bytes(_ssh(f"cat {NAS}/rim_v1/config.json"))
     chosen = R.pick_figure_attempts(rows)
@@ -61,6 +86,7 @@ def main() -> None:
     print("handle demos:", sorted(p.name for p in HANDLE_DEMOS.iterdir()))
     if "--no-rim" not in __import__("sys").argv:
         print("rim moments:", pull_rim_sim())
+        pull_run_times()
 
 
 if __name__ == "__main__":

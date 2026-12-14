@@ -1,0 +1,39 @@
+{
+ "commit_c8fab65_committed": "2026-12-14T21:14:34+08:00",
+ "rim_pilot_a": {
+  "config_json_written": "2026-12-14T21:13:44+08:00",
+  "n_attempts": 2,
+  "first_attempt": {
+   "written": "2026-12-14T21:15:05+08:00",
+   "id": "ep0000_seen_s0"
+  },
+  "last_attempt": {
+   "written": "2026-12-14T21:15:09+08:00",
+   "id": "ep0000_tall_thin_s0"
+  }
+ },
+ "rim_pilot_b": {
+  "config_json_written": "2026-12-14T21:16:24+08:00",
+  "n_attempts": 10,
+  "first_attempt": {
+   "written": "2026-12-14T21:17:35+08:00",
+   "id": "ep0000_tall_wide_s0"
+  },
+  "last_attempt": {
+   "written": "2026-12-14T21:17:53+08:00",
+   "id": "ep0000_short_thin_s0"
+  }
+ },
+ "rim_v1": {
+  "config_json_written": "2026-12-14T21:20:14+08:00",
+  "n_attempts": 240,
+  "first_attempt": {
+   "written": "2026-12-14T21:21:24+08:00",
+   "id": "ep0000_seen_s1"
+  },
+  "last_attempt": {
+   "written": "2026-12-14T21:55:13+08:00",
+   "id": "ep0104_tall_wide_s1"
+  }
+ }
+}

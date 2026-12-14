@@ -7644,7 +7644,7 @@
   "yaw_offset_rad": 0.0,
   "success": false,
   "reason": "error",
-  "error": "  File \"/mnt/nas/xinyizheng/affordance_vla/repos/robocasa365/robocasa/environments/kitchen/kitchen.py\", line 648, in _load_model |     raise RuntimeError( | RuntimeError: Ran _load_model() 50 times but could not initialize task!",
+  "error": "RuntimeError: Ran _load_model() 50 times but could not initialize task!",
   "seconds": 453.96374917030334
  },
  {
@@ -7660,7 +7660,7 @@
   "yaw_offset_rad": -2.8103410979086934,
   "success": false,
   "reason": "error",
-  "error": "  File \"/mnt/nas/xinyizheng/affordance_vla/repos/robocasa365/robocasa/environments/kitchen/kitchen.py\", line 648, in _load_model |     raise RuntimeError( | RuntimeError: Ran _load_model() 50 times but could not initialize task!",
+  "error": "RuntimeError: Ran _load_model() 50 times but could not initialize task!",
   "seconds": 404.95657444000244
  },
  {
@@ -7782,7 +7782,7 @@
   "yaw_offset_rad": 0.0,
   "success": false,
   "reason": "error",
-  "error": "  File \"/mnt/nas/xinyizheng/affordance_vla/repos/robocasa365/robocasa/environments/kitchen/kitchen.py\", line 648, in _load_model |     raise RuntimeError( | RuntimeError: Ran _load_model() 50 times but could not initialize task!",
+  "error": "RuntimeError: Ran _load_model() 50 times but could not initialize task!",
   "seconds": 416.02521228790283
  },
  {
@@ -7798,7 +7798,7 @@
   "yaw_offset_rad": -2.8103410979086934,
   "success": false,
   "reason": "error",
-  "error": "  File \"/mnt/nas/xinyizheng/affordance_vla/repos/robocasa365/robocasa/environments/kitchen/kitchen.py\", line 648, in _load_model |     raise RuntimeError( | RuntimeError: Ran _load_model() 50 times but could not initialize task!",
+  "error": "RuntimeError: Ran _load_model() 50 times but could not initialize task!",
   "seconds": 452.9567971229553
  },
  {
