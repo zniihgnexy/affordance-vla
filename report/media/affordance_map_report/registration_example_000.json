@@ -1,0 +1,78 @@
+{
+ "schema": "affordance_map_registration/v1",
+ "template": "category:mug_handle",
+ "example": "M_tall_thin #000",
+ "input": {
+  "depth": "two depth views (224 x 224, metres), intrinsics K and camera pose T_base_cam of each view",
+  "frame": "robot base, z up, metres",
+  "not_inputs": "object name, object pose, segmentation, the label"
+ },
+ "fit": {
+  "body_centre_xy_m": [
+   0.23580107466057318,
+   0.07377444427410716
+  ],
+  "body_radius_m": 0.02835570766521271,
+  "body_height_m": 0.1243890047020304,
+  "table_z_m": 0.9219266821135517,
+  "handle_azimuth_rad": -1.9927670645954083,
+  "handle_points": 37
+ },
+ "frame": {
+  "origin_m": [
+   0.23580107466057318,
+   0.07377444427410716,
+   0.9199266821135517
+  ],
+  "rotation_rows": [
+   [
+    -0.40955911895338887,
+    -0.9122835787638205,
+    0.0
+   ],
+   [
+    0.9122835787638205,
+    -0.40955911895338887,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "scale": [
+   35.62249343331396,
+   35.62249343331396,
+   8.039295775341765
+  ],
+  "doc": "category point = ((p_world - origin) @ rotation_rows.T) * scale"
+ },
+ "output": {
+  "contact_m": [
+   0.21900216432542652,
+   0.046413404364418154,
+   0.952868079002402
+  ],
+  "approach": [
+   0.31464908805490877,
+   0.566255423699442,
+   -0.761807552152891
+  ],
+  "closing_axis": [
+   0.8334976551394265,
+   -0.5488392368836308,
+   -0.0636957685727364
+  ],
+  "units": "metres / unit vectors, robot base frame",
+  "closing_axis_note": "a line: its sign has no meaning"
+ },
+ "truth": {
+  "contact_m": [
+   0.22003842578275395,
+   0.039546512161154415,
+   0.9465737949094409
+  ],
+  "note": "from the simulator, not an input"
+ }
+}
