@@ -1,0 +1,14 @@
+# AFFO-20 evaluation (1): does the action follow the plan? Condition A (pretrain kitchens and objects), 8 tasks x 20
+# episodes (the seeds of AFFO-16's final evaluation), every episode run twice: given the ground-truth plan ("true")
+# and given the plan moved by 10 cm ("moved"). The given-true runs are also the success table's condition A.
+# `plan.mode`: A (embedding), D (drawn on the images), none (a policy without a plan input: nothing is given, the
+# result still measures the distance to the true and to the moved contact). Records `plan` per episode, and the
+# simulator states of the first 3 episodes of every cell (`record_states`, for replay and the weekly review).
+base: base_policy_eval.yaml
+conditions: [A]
+plan:
+  mode: A
+  given: ["true", "moved"]
+  stats: runs/rc365_plan/plan_stats_v2.json
+  shift_m: 0.10
+record_states: 3

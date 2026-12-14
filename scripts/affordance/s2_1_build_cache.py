@@ -64,9 +64,9 @@ def one_frame(args):
         "task": fr["task"],
         "kind": fr["kind"],
         "lang": fr["lang"],
-        "layout_id": fr["layout_id"],
+        "layout_id": fr.get("layout_id", -1),  # S4-1 category frames do not record it (AFFO-66)
         "frame_rule": fr["frame_rule"],
-        "gripper_dist_m": fr["gripper_dist_m"],
+        "gripper_dist_m": fr.get("gripper_dist_m", float("nan")),  # same
         "n_targets": fr["n_targets"],
         "model": truth.part.model,
         **tags(truth, splits),

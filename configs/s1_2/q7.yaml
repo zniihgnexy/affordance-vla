@@ -1,0 +1,41 @@
+# AFFO-53 S1-2, Q7: open-loop gain of the AFFO-20 plan interfaces. Paths relative to the work directory $W (the NAS).
+# The thresholds are fixed here before any number exists (aligned_spec_E1.md v1.1, section 6): gamma >= 0.7 high,
+# gamma < 0.3 low, a rise of less than 0.1 from 4k to 12k steps is flat; in between: reported, no P0 probe.
+snapshots:                      # stage 1 (scripts/rc365/s1_2_q7_alternates.py, CPU simulator) and stage 2 (s1_2_q7_frames.py)
+  tasks: [OpenDrawer, OpenCabinet, TurnOffStove, PickPlaceCounterToCabinet, PickPlaceCounterToStove,
+          PickPlaceSinkToCounter]   # CoffeeSetupMug and TurnOnSinkFaucet have no other target in the scene (E1 census)
+  source: pretrain human demonstrations (plans_v2); the AFFO-20 training set includes these frames
+  data_root: data/robocasa365
+  plan_table: runs/rc365_plan/plans_v2
+  stats: runs/rc365_plan/plan_stats_v2.json
+  episodes_per_task: 10         # episodes that have a valid alternative target, drawn in random order
+  max_tries_per_task: 30
+  step_fractions: [0.3, 0.6]    # snapshot steps: this fraction of the way from the start to the first contact
+  min_remaining_m: 0.06         # at least this much demonstrated path left to the contact
+  alt_min_m: 0.08               # the other target is 8 to 70 cm from the true one (first pass 8-30 cm, box margin 5 cm:
+  alt_max_m: 0.70               # kept OpenCabinet, TurnOffStove, CounterToCabinet; Drawer/Sink/Stove found none, so relaxed;
+                                # the distance of every snapshot is stored and the results are split by it)
+  box_margin_m: 0.15            # and inside the demonstrated workspace widened by this
+  controls: 2                   # random-direction controls of the same size per real edit
+  seed: 0
+  workers: 6
+  out: runs/affordance_module/s1_2_diag_v1/q7/snapshots
+infer:                          # scripts/rc365/s1_2_q7_infer.py (GPU, through the queue)
+  runs_root: runs/robocasa365_starvla
+  merged_root: runs/affordance_module/s1_2_diag_v1/merged    # 4k and 8k are merged here; 12k are AFFO-20's merged folders
+  # order = priority when the GPU budget runs short: 12k and 4k of route A first, route D last
+  checkpoints: [[affo20_R2, 12000], [affo20_R2, 4000], [affo20_R1, 12000], [affo20_R1, 4000], [affo20_R2, 8000],
+                [affo20_R1, 8000], [affo20_R3, 12000], [affo20_R3, 4000], [affo20_R3, 8000]]
+  budget_minutes: 50            # no new checkpoint is started when the elapsed time plus the last one's time exceeds this
+  modes: {affo20_R1: A, affo20_R2: A, affo20_R3: D}   # route A (plan embedding) or D (plan drawn on the images)
+  batch_size: 8
+  blank_value: 127              # the "images blanked" variant: a flat grey picture, the plan kept
+  out: runs/affordance_module/s1_2_diag_v1/q7/predictions
+report:                         # scripts/rc365/s1_2_q7_report.py (numpy)
+  n_boot: 4000
+  seed: 0
+  high: 0.7
+  low: 0.3
+  near_m: 0.30                  # descriptive split of the results by the distance of the other target (not a threshold)
+  flat_rise: 0.1
+  out: runs/affordance_module/s1_2_diag_v1/q7

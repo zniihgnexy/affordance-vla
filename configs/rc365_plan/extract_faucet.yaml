@@ -1,0 +1,9 @@
+# AFFO-20: the faucet demonstrations again. AFFO-15 recorded the first joint of the handle body, which is the water
+# temperature joint; TurnOnSinkFaucet needs the on/off joint (handle_joint). Same extractor, same output format.
+name: extract_faucet_v2
+data_root: data/robocasa365
+splits: [pretrain]
+workers: 24
+tasks:
+  TurnOnSinkFaucet: {kind: part, joint_suffix: handle_joint}
+out: runs/rc365_plan/extract_faucet_v2

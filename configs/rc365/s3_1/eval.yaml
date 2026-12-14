@@ -1,0 +1,13 @@
+# AFFO-59 (S3-1) closed loop: S2-2's evaluation (configs/rc365/plan_eval_A.yaml: condition A, 8 tasks, every episode given the true and
+# the plan moved by 10 cm) on the first 10 episode seeds of each task = 160 episodes per model, at most 12 simulator processes,
+# plus the gripper pose (trace_quat per query, first_event_pose at the first event; default off elsewhere). Route F: the plan
+# vector is the same as always; a level's zeroed slices are removed inside the model (framework.plan.keep of its checkpoint).
+base: ../plan_eval_A.yaml
+episodes: 10
+clients: 12
+# the simulator states + actions + plan queries of ALL 10 episodes of every cell (the review package of AFFO-49 / visualisation standard v1
+# redraws action chunks, gripper track and plan from them; route F with a given plan has no map head, so no heat map exists)
+record_states: 10
+plan:
+  mode: F
+  record_pose: true

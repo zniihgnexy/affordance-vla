@@ -1,0 +1,8 @@
+# R1: route A (plan embedding added to the action queries), demonstrated plans only (no moved plans).
+base: base.yaml
+run_id: affo20_R1
+framework:
+  plan: {mode: A}
+datasets:
+  vla_data:
+    plan: {mode: A, table: /mnt/nas/xinyizheng/affordance_vla/runs/rc365_plan/plans_v2, p_moved: 0.0, p_other: 0.0, seed: 42}

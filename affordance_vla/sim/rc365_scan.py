@@ -135,17 +135,21 @@ def scan_object_grasps(env, episode: dict, tracked: dict[str, str]) -> list[dict
     return events
 
 
-def _joint_above(model, body: int) -> int | None:
-    """The first hinge or slide joint on the body or above it (the joint that moves the part)."""
+def _joint_above(model, body: int, suffix: str | None = None) -> int | None:
+    """The first hinge or slide joint on the body or above it (the joint that moves the part).
+
+    With `suffix`, the first one whose name ends with it: a sink faucet handle has two joints (on/off and water
+    temperature) and the first one is the temperature (AFFO-20)."""
     while body > 0:
         for joint in range(model.body_jntadr[body], model.body_jntadr[body] + model.body_jntnum[body]):
-            if model.jnt_type[joint] in (SLIDE, HINGE):
+            name = model.joint_id2name(joint) or ""
+            if model.jnt_type[joint] in (SLIDE, HINGE) and (suffix is None or name.endswith(suffix)):
                 return int(joint)
         body = int(model.body_parentid[body])
     return None
 
 
-def scan_part_touch(env, episode: dict) -> dict | None:
+def scan_part_touch(env, episode: dict, joint_suffix: str | None = None) -> dict | None:
     """The first touch of the part (handle or knob) the gripper touches most, with the motion that follows."""
     rig = Rig(env)
     steps = len(episode["states"])
@@ -174,7 +178,7 @@ def scan_part_touch(env, episode: dict) -> dict | None:
     count, body, spans = max(candidates)
     start = spans[0][0]
     stop = min(start + MOTION_STEPS, steps - 1)
-    joint = _joint_above(rig.model, body)
+    joint = _joint_above(rig.model, body, joint_suffix)
     part_pos, part_rot = track[start]["part"][body]
     event = {
         "kind": "part",

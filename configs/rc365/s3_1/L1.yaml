@@ -1,0 +1,9 @@
+# S3-1, level L1 of the plan content (AFFO-59): route F exactly as S2-2 (configs/rc365/s2_2/F.yaml: same base, data, plans_v2,
+# moved plans p_moved 0.5 / p_other 0.15 / seed 42, 12000-step schedule stopped at 4000), but the policy sees only where the
+# contact is and what kind of event it is. `framework.plan.keep` lists the plan slices the FiLM module reads (SLICES in
+# affordance_vla/plan/rc365_plan.py); the others are zeroed inside the module, for every sample including the moved ones, in
+# training, open loop and closed loop. L3 (all 21 numbers) is S2-2's s2_2_F and is not retrained.
+base: ../s2_2/F.yaml
+run_id: s3_1_L1
+framework:
+  plan: {keep: [reach_far, reach_near, kind]}

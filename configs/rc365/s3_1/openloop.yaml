@@ -1,0 +1,12 @@
+# AFFO-59 (S3-1) open-loop gain by plan-content level: S2-2's snapshots (148 frames of the held-out target split, read only), the
+# same tools and thresholds as AFFO-53's Q7. L3 = S2-2's s2_2_F (2000 and 4000 steps; its predictions are linked, not recomputed),
+# L1, L2 = s3_1_L1, s3_1_L2 at the same steps. Paths relative to $W.
+base: ../s2_2/openloop.yaml
+infer:
+  merged_root: runs/affordance_module/s3_1_content_v1/merged
+  checkpoints: [[s3_1_L1, 4000], [s3_1_L2, 4000], [s3_1_L1, 2000], [s3_1_L2, 2000]]
+  budget_minutes: 30
+  modes: {s3_1_L1: F, s3_1_L2: F, s2_2_F: F}
+  out: runs/affordance_module/s3_1_content_v1/openloop/predictions
+report:
+  out: runs/affordance_module/s3_1_content_v1/openloop

@@ -1,0 +1,14 @@
+# S5-1 (AFFO-66), group K-GT: route F exactly as S2-2 (configs/rc365/s2_2/F.yaml: same base checkpoint, FiLM interface, 12000-step
+# schedule stopped at 4000, moved plans p_moved 0.5 / p_other 0.15 / seed 42) with two changes of the DATA: the plans of the
+# CoffeeSetupMug (M) and OpenDrawer (D) human demonstrations are the category-level labels of S4-1 (`table`: plans_kgt; the six
+# other tasks link to AFFO-20's plans_v2 unchanged), and the S4-1 paired counterfactual episodes of M and D (types a and b,
+# without the excluded sample) join the mixture with their category-level plans (`cf_table`). Data root and mixture:
+# scripts/rc365/s5_1_build_data.py, configs/rc365/data_registry_s5_1 (the data root is set by scripts/rc365/run_s5_1_train_gpu.sh).
+base: ../s2_2/F.yaml
+run_id: s5_1_K_GT
+datasets:
+  vla_data:
+    data_mix: s5_1_kgt_8tasks
+    plan:
+      table: /mnt/nas/xinyizheng/affordance_vla/runs/rc365_category/s5_1_v1/plans_kgt
+      cf_table: /mnt/nas/xinyizheng/affordance_vla/runs/rc365_category/s5_1_v1/plans_cf
