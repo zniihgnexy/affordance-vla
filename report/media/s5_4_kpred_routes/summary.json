@@ -1,0 +1,973 @@
+{
+  "rates": {
+    "C0": {
+      "M_seen": {
+        "n": 60,
+        "wins": 22,
+        "rate": 0.36666666666666664
+      },
+      "M_tall_thin": {
+        "n": 60,
+        "wins": 6,
+        "rate": 0.1
+      }
+    },
+    "I-GT": {
+      "M_seen": {
+        "n": 60,
+        "wins": 13,
+        "rate": 0.21666666666666667
+      },
+      "M_tall_thin": {
+        "n": 60,
+        "wins": 9,
+        "rate": 0.15
+      }
+    },
+    "K-GT": {
+      "M_seen": {
+        "n": 60,
+        "wins": 18,
+        "rate": 0.3
+      },
+      "M_tall_thin": {
+        "n": 60,
+        "wins": 7,
+        "rate": 0.11666666666666667
+      }
+    },
+    "K-Pred": {
+      "M_seen": {
+        "n": 60,
+        "wins": 7,
+        "rate": 0.11666666666666667
+      },
+      "M_tall_thin": {
+        "n": 60,
+        "wins": 3,
+        "rate": 0.05
+      }
+    },
+    "K-Pred-Reg": {
+      "M_seen": {
+        "n": 60,
+        "wins": 18,
+        "rate": 0.3
+      },
+      "M_tall_thin": {
+        "n": 60,
+        "wins": 9,
+        "rate": 0.15
+      }
+    }
+  },
+  "paired": {
+    "M_seen": {
+      "K-Pred-Reg-C0": {
+        "pairs": 60,
+        "difference": -0.06666666666666667,
+        "ci95": [
+          -0.21666666666666667,
+          0.08333333333333333
+        ],
+        "a_only": 8,
+        "b_only": 12,
+        "both": 10,
+        "neither": 30
+      },
+      "K-Pred-Reg-K-GT": {
+        "pairs": 60,
+        "difference": 0.0,
+        "ci95": [
+          -0.13333333333333333,
+          0.13333333333333333
+        ],
+        "a_only": 8,
+        "b_only": 8,
+        "both": 10,
+        "neither": 34
+      },
+      "K-Pred-Reg-K-Pred": {
+        "pairs": 60,
+        "difference": 0.18333333333333332,
+        "ci95": [
+          0.08333333333333333,
+          0.3
+        ],
+        "a_only": 12,
+        "b_only": 1,
+        "both": 6,
+        "neither": 41
+      },
+      "K-Pred-C0": {
+        "pairs": 60,
+        "difference": -0.25,
+        "ci95": [
+          -0.38333333333333336,
+          -0.11666666666666667
+        ],
+        "a_only": 3,
+        "b_only": 18,
+        "both": 4,
+        "neither": 35
+      },
+      "K-Pred-K-GT": {
+        "pairs": 60,
+        "difference": -0.18333333333333332,
+        "ci95": [
+          -0.31666666666666665,
+          -0.05
+        ],
+        "a_only": 3,
+        "b_only": 14,
+        "both": 4,
+        "neither": 39
+      },
+      "K-GT-C0": {
+        "pairs": 60,
+        "difference": -0.06666666666666667,
+        "ci95": [
+          -0.2,
+          0.06666666666666667
+        ],
+        "a_only": 7,
+        "b_only": 11,
+        "both": 11,
+        "neither": 31
+      }
+    },
+    "M_tall_thin": {
+      "K-Pred-Reg-C0": {
+        "pairs": 60,
+        "difference": 0.05,
+        "ci95": [
+          -0.05,
+          0.15
+        ],
+        "a_only": 6,
+        "b_only": 3,
+        "both": 3,
+        "neither": 48
+      },
+      "K-Pred-Reg-K-GT": {
+        "pairs": 60,
+        "difference": 0.03333333333333333,
+        "ci95": [
+          -0.05,
+          0.13333333333333333
+        ],
+        "a_only": 5,
+        "b_only": 3,
+        "both": 4,
+        "neither": 48
+      },
+      "K-Pred-Reg-K-Pred": {
+        "pairs": 60,
+        "difference": 0.1,
+        "ci95": [
+          0.016666666666666666,
+          0.2
+        ],
+        "a_only": 7,
+        "b_only": 1,
+        "both": 2,
+        "neither": 50
+      },
+      "K-Pred-C0": {
+        "pairs": 60,
+        "difference": -0.05,
+        "ci95": [
+          -0.13333333333333333,
+          0.03333333333333333
+        ],
+        "a_only": 2,
+        "b_only": 5,
+        "both": 1,
+        "neither": 52
+      },
+      "K-Pred-K-GT": {
+        "pairs": 60,
+        "difference": -0.06666666666666667,
+        "ci95": [
+          -0.16666666666666666,
+          0.016666666666666666
+        ],
+        "a_only": 2,
+        "b_only": 6,
+        "both": 1,
+        "neither": 51
+      },
+      "K-GT-C0": {
+        "pairs": 60,
+        "difference": 0.016666666666666666,
+        "ci95": [
+          -0.06666666666666667,
+          0.1
+        ],
+        "a_only": 4,
+        "b_only": 3,
+        "both": 3,
+        "neither": 50
+      }
+    }
+  },
+  "retained": {
+    "M_seen": {
+      "K-Pred": {
+        "pairs": 60,
+        "pred_minus_ref": -0.25,
+        "gt_minus_ref": -0.06666666666666667,
+        "retained": null,
+        "defined": false,
+        "ci95": null,
+        "ci_share_of_resamples": 0.141
+      },
+      "K-Pred-Reg": {
+        "pairs": 60,
+        "pred_minus_ref": -0.06666666666666667,
+        "gt_minus_ref": -0.06666666666666667,
+        "retained": null,
+        "defined": false,
+        "ci95": null,
+        "ci_share_of_resamples": 0.141
+      }
+    },
+    "M_tall_thin": {
+      "K-Pred": {
+        "pairs": 60,
+        "pred_minus_ref": -0.05,
+        "gt_minus_ref": 0.016666666666666666,
+        "retained": -3.0,
+        "defined": true,
+        "ci95": [
+          -6.0,
+          1.0
+        ],
+        "ci_share_of_resamples": 0.5701
+      },
+      "K-Pred-Reg": {
+        "pairs": 60,
+        "pred_minus_ref": 0.05,
+        "gt_minus_ref": 0.016666666666666666,
+        "retained": 3.0,
+        "defined": true,
+        "ci95": [
+          -0.5,
+          7.0
+        ],
+        "ci_share_of_resamples": 0.5701
+      }
+    }
+  },
+  "groups": {
+    "C0": {
+      "M_seen": {
+        "errors": {
+          "record_contact_cm": {
+            "n": 0
+          },
+          "first_event_cm": {
+            "n": 59,
+            "median": 2.9514705997915303,
+            "mean": 3.1025062313797
+          },
+          "approach_deg": {
+            "n": 57,
+            "median": 94.1746656770404,
+            "mean": 93.0599756210826,
+            "within_20": 0.0
+          },
+          "closing_deg": {
+            "n": 59,
+            "median": 12.34875910827455,
+            "mean": 16.70722416327546,
+            "within_20": 0.7288135593220338
+          },
+          "first_event_within_5cm": {
+            "count": 56,
+            "of": 60
+          },
+          "first_event_within_3cm": {
+            "count": 31,
+            "of": 60
+          }
+        },
+        "attribution": {
+          "n": 60,
+          "classes": {
+            "record_wrong": 0,
+            "not_followed": 4,
+            "followed_failed": 34,
+            "success": 22,
+            "other": 0
+          },
+          "sub": {},
+          "success_by_class": {
+            "not_followed": [
+              0,
+              4
+            ],
+            "followed_failed": [
+              0,
+              34
+            ],
+            "success": [
+              22,
+              22
+            ]
+          }
+        }
+      },
+      "M_tall_thin": {
+        "errors": {
+          "record_contact_cm": {
+            "n": 0
+          },
+          "first_event_cm": {
+            "n": 55,
+            "median": 4.302427697283338,
+            "mean": 4.42602084538059
+          },
+          "approach_deg": {
+            "n": 53,
+            "median": 81.60074297417597,
+            "mean": 87.361173003937,
+            "within_20": 0.0
+          },
+          "closing_deg": {
+            "n": 55,
+            "median": 21.087409427281788,
+            "mean": 27.06151030221864,
+            "within_20": 0.4727272727272727
+          },
+          "first_event_within_5cm": {
+            "count": 36,
+            "of": 60
+          },
+          "first_event_within_3cm": {
+            "count": 14,
+            "of": 60
+          }
+        },
+        "attribution": {
+          "n": 60,
+          "classes": {
+            "record_wrong": 0,
+            "not_followed": 24,
+            "followed_failed": 30,
+            "success": 6,
+            "other": 0
+          },
+          "sub": {},
+          "success_by_class": {
+            "not_followed": [
+              0,
+              24
+            ],
+            "followed_failed": [
+              0,
+              30
+            ],
+            "success": [
+              6,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "I-GT": {
+      "M_seen": {
+        "errors": {
+          "record_contact_cm": {
+            "n": 60,
+            "median": 0.14721789785688538,
+            "mean": 0.21256204688322858
+          },
+          "first_event_cm": {
+            "n": 58,
+            "median": 2.183555462598992,
+            "mean": 2.2035560895191377
+          },
+          "approach_deg": {
+            "n": 51,
+            "median": 97.5904695307514,
+            "mean": 87.92271356820996,
+            "within_20": 0.09803921568627451
+          },
+          "closing_deg": {
+            "n": 58,
+            "median": 12.457401232478945,
+            "mean": 16.416451174437814,
+            "within_20": 0.7413793103448276
+          },
+          "first_event_within_5cm": {
+            "count": 58,
+            "of": 60
+          },
+          "first_event_within_3cm": {
+            "count": 45,
+            "of": 60
+          }
+        },
+        "attribution": {
+          "n": 60,
+          "classes": {
+            "record_wrong": 0,
+            "not_followed": 2,
+            "followed_failed": 45,
+            "success": 13,
+            "other": 0
+          },
+          "sub": {},
+          "success_by_class": {
+            "not_followed": [
+              0,
+              2
+            ],
+            "followed_failed": [
+              0,
+              45
+            ],
+            "success": [
+              13,
+              13
+            ]
+          }
+        }
+      },
+      "M_tall_thin": {
+        "errors": {
+          "record_contact_cm": {
+            "n": 60,
+            "median": 0.09212473816072958,
+            "mean": 0.13101009759020255
+          },
+          "first_event_cm": {
+            "n": 57,
+            "median": 3.313925909037474,
+            "mean": 3.407333502756011
+          },
+          "approach_deg": {
+            "n": 42,
+            "median": 50.75988157432614,
+            "mean": 67.46699759139098,
+            "within_20": 0.19047619047619047
+          },
+          "closing_deg": {
+            "n": 57,
+            "median": 21.2675796487084,
+            "mean": 26.36550582466897,
+            "within_20": 0.43859649122807015
+          },
+          "first_event_within_5cm": {
+            "count": 49,
+            "of": 60
+          },
+          "first_event_within_3cm": {
+            "count": 23,
+            "of": 60
+          }
+        },
+        "attribution": {
+          "n": 60,
+          "classes": {
+            "record_wrong": 0,
+            "not_followed": 11,
+            "followed_failed": 42,
+            "success": 7,
+            "other": 0
+          },
+          "sub": {},
+          "success_by_class": {
+            "not_followed": [
+              2,
+              11
+            ],
+            "followed_failed": [
+              0,
+              42
+            ],
+            "success": [
+              7,
+              7
+            ]
+          }
+        }
+      }
+    },
+    "K-GT": {
+      "M_seen": {
+        "errors": {
+          "record_contact_cm": {
+            "n": 60,
+            "median": 0.14721789785688538,
+            "mean": 0.21256204688322858
+          },
+          "first_event_cm": {
+            "n": 59,
+            "median": 2.1500426507597603,
+            "mean": 2.1337404353828906
+          },
+          "approach_deg": {
+            "n": 34,
+            "median": 84.54981515326241,
+            "mean": 87.02610106553337,
+            "within_20": 0.11764705882352941
+          },
+          "closing_deg": {
+            "n": 59,
+            "median": 16.755495385164,
+            "mean": 19.874116244694495,
+            "within_20": 0.6271186440677966
+          },
+          "first_event_within_5cm": {
+            "count": 58,
+            "of": 60
+          },
+          "first_event_within_3cm": {
+            "count": 52,
+            "of": 60
+          }
+        },
+        "attribution": {
+          "n": 60,
+          "classes": {
+            "record_wrong": 0,
+            "not_followed": 2,
+            "followed_failed": 40,
+            "success": 18,
+            "other": 0
+          },
+          "sub": {},
+          "success_by_class": {
+            "not_followed": [
+              0,
+              2
+            ],
+            "followed_failed": [
+              0,
+              40
+            ],
+            "success": [
+              18,
+              18
+            ]
+          }
+        }
+      },
+      "M_tall_thin": {
+        "errors": {
+          "record_contact_cm": {
+            "n": 60,
+            "median": 0.09212473816072958,
+            "mean": 0.13101009759020255
+          },
+          "first_event_cm": {
+            "n": 58,
+            "median": 2.4633694465116323,
+            "mean": 2.5432258106510908
+          },
+          "approach_deg": {
+            "n": 39,
+            "median": 51.86082951052453,
+            "mean": 69.43078586915794,
+            "within_20": 0.07692307692307693
+          },
+          "closing_deg": {
+            "n": 58,
+            "median": 21.159132066769892,
+            "mean": 25.2244527683651,
+            "within_20": 0.4827586206896552
+          },
+          "first_event_within_5cm": {
+            "count": 56,
+            "of": 60
+          },
+          "first_event_within_3cm": {
+            "count": 36,
+            "of": 60
+          }
+        },
+        "attribution": {
+          "n": 60,
+          "classes": {
+            "record_wrong": 0,
+            "not_followed": 4,
+            "followed_failed": 49,
+            "success": 7,
+            "other": 0
+          },
+          "sub": {},
+          "success_by_class": {
+            "not_followed": [
+              0,
+              4
+            ],
+            "followed_failed": [
+              0,
+              49
+            ],
+            "success": [
+              7,
+              7
+            ]
+          }
+        }
+      }
+    },
+    "K-Pred": {
+      "M_seen": {
+        "errors": {
+          "record_contact_cm": {
+            "n": 60,
+            "median": 41.09685611940655,
+            "mean": 35.785364804562576
+          },
+          "first_event_cm": {
+            "n": 31,
+            "median": 3.8690430734192467,
+            "mean": 7.263378042601734
+          },
+          "approach_deg": {
+            "n": 23,
+            "median": 134.05252406867166,
+            "mean": 112.55792869175858,
+            "within_20": 0.0
+          },
+          "closing_deg": {
+            "n": 31,
+            "median": 29.135798708956624,
+            "mean": 32.690419769295914,
+            "within_20": 0.3225806451612903
+          },
+          "first_event_within_5cm": {
+            "count": 23,
+            "of": 60
+          },
+          "first_event_within_3cm": {
+            "count": 7,
+            "of": 60
+          }
+        },
+        "attribution": {
+          "n": 60,
+          "classes": {
+            "record_wrong": 56,
+            "not_followed": 1,
+            "followed_failed": 1,
+            "success": 2,
+            "other": 0
+          },
+          "sub": {
+            "record_wrong:position off": 23,
+            "record_wrong:wrong target": 33
+          },
+          "success_by_class": {
+            "record_wrong": [
+              5,
+              56
+            ],
+            "not_followed": [
+              0,
+              1
+            ],
+            "followed_failed": [
+              0,
+              1
+            ],
+            "success": [
+              2,
+              2
+            ]
+          }
+        },
+        "pick": {
+          "n": 60,
+          "hit": 4,
+          "position off": 23,
+          "wrong target": 33,
+          "nothing decoded": 0,
+          "s3_2_hits": [
+            14,
+            80
+          ],
+          "frame_mismatch": 0
+        }
+      },
+      "M_tall_thin": {
+        "errors": {
+          "record_contact_cm": {
+            "n": 60,
+            "median": 12.534902865398,
+            "mean": 35.38862450769432
+          },
+          "first_event_cm": {
+            "n": 32,
+            "median": 5.145956652529319,
+            "mean": 9.918306813964788
+          },
+          "approach_deg": {
+            "n": 16,
+            "median": 105.2070725249151,
+            "mean": 101.8641204588082,
+            "within_20": 0.0
+          },
+          "closing_deg": {
+            "n": 32,
+            "median": 26.081198009014315,
+            "mean": 33.27636999708108,
+            "within_20": 0.40625
+          },
+          "first_event_within_5cm": {
+            "count": 13,
+            "of": 60
+          },
+          "first_event_within_3cm": {
+            "count": 5,
+            "of": 60
+          }
+        },
+        "attribution": {
+          "n": 60,
+          "classes": {
+            "record_wrong": 56,
+            "not_followed": 0,
+            "followed_failed": 3,
+            "success": 1,
+            "other": 0
+          },
+          "sub": {
+            "record_wrong:wrong target": 33,
+            "record_wrong:position off": 23
+          },
+          "success_by_class": {
+            "record_wrong": [
+              2,
+              56
+            ],
+            "followed_failed": [
+              0,
+              3
+            ],
+            "success": [
+              1,
+              1
+            ]
+          }
+        },
+        "pick": {
+          "n": 60,
+          "hit": 4,
+          "position off": 23,
+          "wrong target": 33,
+          "nothing decoded": 0,
+          "s3_2_hits": [
+            14,
+            80
+          ],
+          "frame_mismatch": 0
+        }
+      }
+    },
+    "K-Pred-Reg": {
+      "M_seen": {
+        "errors": {
+          "record_contact_cm": {
+            "n": 59,
+            "median": 1.2393848571527326,
+            "mean": 1.886292146650505
+          },
+          "first_event_cm": {
+            "n": 56,
+            "median": 2.450832747190974,
+            "mean": 2.562610796241422
+          },
+          "approach_deg": {
+            "n": 31,
+            "median": 94.09157850842038,
+            "mean": 92.11892836941718,
+            "within_20": 0.03225806451612903
+          },
+          "closing_deg": {
+            "n": 56,
+            "median": 17.32458667967095,
+            "mean": 19.073296257583397,
+            "within_20": 0.6785714285714286
+          },
+          "first_event_within_5cm": {
+            "count": 55,
+            "of": 60
+          },
+          "first_event_within_3cm": {
+            "count": 45,
+            "of": 60
+          }
+        },
+        "attribution": {
+          "n": 60,
+          "classes": {
+            "record_wrong": 16,
+            "not_followed": 3,
+            "followed_failed": 28,
+            "success": 13,
+            "other": 0
+          },
+          "sub": {
+            "record_wrong:nothing decoded": 1,
+            "record_wrong:position off": 15
+          },
+          "success_by_class": {
+            "record_wrong": [
+              5,
+              16
+            ],
+            "not_followed": [
+              0,
+              3
+            ],
+            "followed_failed": [
+              0,
+              28
+            ],
+            "success": [
+              13,
+              13
+            ]
+          }
+        },
+        "pick": {
+          "n": 60,
+          "hit": 44,
+          "position off": 15,
+          "wrong target": 0,
+          "nothing decoded": 1,
+          "s3_2_hits": [
+            14,
+            80
+          ],
+          "frame_mismatch": 0
+        }
+      },
+      "M_tall_thin": {
+        "errors": {
+          "record_contact_cm": {
+            "n": 58,
+            "median": 2.0305927455901798,
+            "mean": 2.2874914947816807
+          },
+          "first_event_cm": {
+            "n": 55,
+            "median": 3.2393019156282623,
+            "mean": 3.214336828233981
+          },
+          "approach_deg": {
+            "n": 30,
+            "median": 51.94459622144245,
+            "mean": 70.93420714175815,
+            "within_20": 0.03333333333333333
+          },
+          "closing_deg": {
+            "n": 55,
+            "median": 23.400340561696414,
+            "mean": 28.99920834727153,
+            "within_20": 0.43636363636363634
+          },
+          "first_event_within_5cm": {
+            "count": 50,
+            "of": 60
+          },
+          "first_event_within_3cm": {
+            "count": 24,
+            "of": 60
+          }
+        },
+        "attribution": {
+          "n": 60,
+          "classes": {
+            "record_wrong": 19,
+            "not_followed": 4,
+            "followed_failed": 31,
+            "success": 6,
+            "other": 0
+          },
+          "sub": {
+            "record_wrong:position off": 17,
+            "record_wrong:nothing decoded": 2
+          },
+          "success_by_class": {
+            "record_wrong": [
+              3,
+              19
+            ],
+            "not_followed": [
+              0,
+              4
+            ],
+            "followed_failed": [
+              0,
+              31
+            ],
+            "success": [
+              6,
+              6
+            ]
+          }
+        },
+        "pick": {
+          "n": 60,
+          "hit": 41,
+          "position off": 17,
+          "wrong target": 0,
+          "nothing decoded": 2,
+          "s3_2_hits": [
+            14,
+            80
+          ],
+          "frame_mismatch": 0
+        }
+      }
+    }
+  },
+  "selection": {
+    "M_seen": {
+      "cell": "M_seen",
+      "indices": [
+        0,
+        1,
+        12,
+        20
+      ],
+      "reason": {
+        "0": "first",
+        "1": "first",
+        "12": "k_gt_success_c0_fail",
+        "20": "k_gt_success_c0_fail"
+      },
+      "has_success": true,
+      "has_failure": true
+    },
+    "M_tall_thin": {
+      "cell": "M_tall_thin",
+      "indices": [
+        0,
+        1,
+        11,
+        15
+      ],
+      "reason": {
+        "0": "first",
+        "1": "first",
+        "11": "k_gt_success_c0_fail",
+        "15": "k_gt_success_c0_fail"
+      },
+      "has_success": true,
+      "has_failure": true
+    }
+  },
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261210,
+    "pass_retain": 0.5
+  }
+}
