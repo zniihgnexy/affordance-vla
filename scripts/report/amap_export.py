@@ -52,6 +52,7 @@ for k, (tpl_file, reg_file, color) in enumerate(pairs):
     ax.scatter(*zip(*world), s=8, c=color, label=tpl["kind"] + ": top-200, placed in the world")
     ax.scatter(*read, marker="x", s=80, c="k", label=f"contact read out ({err_cm:.1f} cm from true)")
     ax.scatter(*true, marker="D", s=40, c="tab:green", label="true contact")
+    zl = ax.get_zlim(); ax.set_zlim(sum(zl) / 2 - 0.03, sum(zl) / 2 + 0.03); ax.set_aspect("equal")  # 6 cm of z, metres on all axes
     ax.legend(fontsize=6)
     print(tpl["kind"], len(world), "template points placed; contact", [round(v, 3) for v in read], "error", round(err_cm, 2), "cm")
 fig.savefig("reader_check.png", dpi=120)

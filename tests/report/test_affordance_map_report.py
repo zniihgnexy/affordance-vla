@@ -87,10 +87,10 @@ def test_exchange_files_hold_the_documented_fields() -> None:
 def test_no_banned_word_anywhere() -> None:
     raw = NOTEBOOK.read_text()
     assert not B.BANNED.search(raw), B.BANNED.search(raw)
-    files = [*(MEDIA / "figs").glob("*.json"), MEDIA / "numbers.json"]
-    files += [MEDIA / n for n in (EX.TEMPLATE_FILE, EX.REGISTRATION_FILE, RIM.TEMPLATE_FILE, RIM.REGISTRATION_FILE)]
+    files = sorted(MEDIA.rglob("*.json"))  # every JSON the report ships: figures, numbers, exchange files, inputs
+    assert len(files) > 20
     for path in files:
-        assert not B.BANNED.search(path.read_text()), path.name
+        assert not B.BANNED.search(path.read_text()), path.relative_to(MEDIA)
 
 
 @needs_outputs

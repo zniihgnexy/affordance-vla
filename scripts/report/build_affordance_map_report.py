@@ -118,7 +118,7 @@ def build_notebook(v: dict) -> nbf.NotebookNode:
         md(text(v))
         figure_cells(md, code, fig_name, T.CAPTIONS[cap])
     md(T.reuse(v))
-    code("import os\n\nos.chdir('media/affordance_map_report')  # the files are here\n" + EX.READER + "\nos.chdir('../..')  # back to the report folder")
+    code("import os; os.chdir('media/affordance_map_report')  # the files are here\n" + EX.READER + "os.chdir('../..')  # back to the report folder")
     md("![what the reader cell draws](media/affordance_map_report/reader_check.png)")
     md(T.numbers_intro())
     md(table_md(N.table_rows(v)))
