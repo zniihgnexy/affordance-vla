@@ -70,7 +70,7 @@ def panel_map(fig, subgrid, ep) -> None:
         no_data(fig.add_subplot(subgrid[:, :]), f"route B registered no handle on this frame ({r.status})", 7)
         return
     m = r.map
-    axes = [fig.add_subplot(subgrid[:2, 0:2]), fig.add_subplot(subgrid[:2, 2:4]), fig.add_subplot(subgrid[2:, :])]
+    axes = [fig.add_subplot(subgrid[:2, 0:2]), fig.add_subplot(subgrid[:2, 2:4]), fig.add_subplot(subgrid[2:, 1:4])]
     for v in range(2):
         ax = axes[v]
         show_image(ax, r.rgb[v], dim=0.45)
@@ -79,7 +79,7 @@ def panel_map(fig, subgrid, ep) -> None:
         sc = ax.scatter(uv[ok, 0], uv[ok, 1], c=m["score"][ok], cmap="viridis", vmin=0, vmax=1, s=5, zorder=4)
         _star(ax, r.cameras[v], r.truth, TRUTH, 70)
         ax.set_title(f"B · carried score, {VIEW_NAME[v]}", loc="left", fontsize=7)
-    cb = axes[1].figure.colorbar(sc, ax=axes[:2], fraction=0.03, pad=0.01)
+    cb = axes[1].figure.colorbar(sc, ax=axes[:2], fraction=0.03, pad=0.01, location="bottom")
     cb.ax.tick_params(labelsize=5)
     top = axes[2]
     pts = m["points"]
@@ -87,15 +87,23 @@ def panel_map(fig, subgrid, ep) -> None:
     angle = np.linspace(0, 2 * np.pi, 80)
     cx, cy = m["centre_xy"]
     top.plot(cx + m["radius"] * np.cos(angle), cy + m["radius"] * np.sin(angle), color=MUTE, lw=0.7, zorder=2)
-    top.annotate("", xy=(cx + 0.06 * np.cos(m["azimuth"]), cy + 0.06 * np.sin(m["azimuth"])), xytext=(cx, cy),
-                 arrowprops={"arrowstyle": "->", "color": OTHER, "lw": 0.9}, zorder=2)
+    top.annotate(
+        "",
+        xy=(cx + 0.06 * np.cos(m["azimuth"]), cy + 0.06 * np.sin(m["azimuth"])),
+        xytext=(cx, cy),
+        arrowprops={"arrowstyle": "->", "color": OTHER, "lw": 0.9},
+        zorder=2,
+    )
     top.scatter(*r.truth[:2], s=85, marker="*", c=TRUTH, edgecolors="white", linewidths=0.7, zorder=6)
     if r.selected is not None:
         top.scatter(*r.selected[:2], s=85, marker="*", c=MODEL, edgecolors="white", linewidths=0.7, zorder=7)
     top.set_aspect("equal")
     top.tick_params(labelsize=5)
-    top.set_title(f"B · top view (x, y, m, base frame): fitted body, handle azimuth (grey arrow); inliers {float(m['inlier_share']):.2f}",
-                  loc="left", fontsize=6.5)
+    top.set_title(
+        f"B · top view (x, y, m): fit inliers {float(m['inlier_share']):.2f}, handle azimuth = grey arrow",
+        loc="left",
+        fontsize=6,
+    )
 
 
 def panel_decode(axes, ep) -> None:
@@ -111,11 +119,26 @@ def panel_decode(axes, ep) -> None:
             _star(ax, r.cameras[v], r.selected, MODEL, 95, 6)
             uv, depth = project(r.cameras[v], r.selected)
             if np.isfinite(uv).all() and depth[0] > 0:
-                ax.text(uv[0, 0] + 4, uv[0, 1] - 4, f"c0 {float(r.plan['register_info']['inlier_share']):.2f}", fontsize=5.8, color=MODEL,
-                        bbox={"fc": "white", "ec": "none", "alpha": 0.6, "pad": 0.4}, zorder=7)
+                ax.text(
+                    uv[0, 0] + 4,
+                    uv[0, 1] - 4,
+                    f"c0 {float(r.plan['register_info']['inlier_share']):.2f}",
+                    fontsize=5.8,
+                    color=MODEL,
+                    bbox={"fc": "white", "ec": "none", "alpha": 0.6, "pad": 0.4},
+                    zorder=7,
+                )
         _star(ax, r.cameras[v], r.truth, TRUTH)
         ax.set_title(f"C · {VIEW_NAME[v]}", loc="left", fontsize=8.5)
-    msg = f"nothing decoded ({r.status})" if r.error_cm is None else f"selected c0: {r.error_cm:.1f} cm from the true contact  →  {klass}"
+    msg = (
+        f"nothing decoded ({r.status})"
+        if r.error_cm is None
+        else f"selected c0: {r.error_cm:.1f} cm from the true contact  →  {klass}"
+    )
     axes[0].set_xlabel(msg, fontsize=7.5, loc="left", color=HIT_COLOR[klass], fontweight="bold")
-    axes[1].set_xlabel("one candidate: the registered mug's handle-region peak (no NMS; the 'confidence' is the circle fit's inlier share)",
-                       fontsize=6, loc="left", color=INK)
+    axes[1].set_xlabel(
+        "one candidate (handle-region peak, no NMS); confidence = circle-fit inlier share",
+        fontsize=5.5,
+        loc="left",
+        color=INK,
+    )

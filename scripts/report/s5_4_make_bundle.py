@@ -90,7 +90,11 @@ def episode_files(view: Path, row: dict, steps: dict, out: Path, kpred: Path, ex
     stem = f"{row['condition']}_{row['seed']}"
     if row["group"] == "K-Pred":
         (dst / "kpred").mkdir(exist_ok=True)
-        for sub, ext, name in (("frames", "npz", "frames.npz"), ("plans", "json", "plan.json"), ("maps", "npz", "maps.npz")):
+        for sub, ext, name in (
+            ("frames", "npz", "frames.npz"),
+            ("plans", "json", "plan.json"),
+            ("maps", "npz", "maps.npz"),
+        ):
             if (kpred / sub / f"{stem}.{ext}").exists():
                 shutil.copy(kpred / sub / f"{stem}.{ext}", dst / "kpred" / name)
     if row["group"] == "K-Pred-Reg":
@@ -112,16 +116,21 @@ def main() -> None:
     selection = {c: st.select_episodes(rows, c, st4.SELECT_GROUPS) for c in st4.CELLS}
     (args.out / "selection.json").write_text(json.dumps(selection, indent=1))
     bench = load_config(REPO / "configs/affordance/s5_bench.yaml")
-    extra = {"kpred_reg": args.kpred_reg, "cfg": load_config(REPO / "configs/affordance/s5_register.yaml"),
-             "model": cat.load_model(W / bench["models"]["mug_handle"])}
+    extra = {
+        "kpred_reg": args.kpred_reg,
+        "cfg": load_config(REPO / "configs/affordance/s5_register.yaml"),
+        "model": cat.load_model(W / bench["models"]["mug_handle"]),
+    }
     slim_rows = []
     for row in rows:
         track = np.load(base.folder(args.view, row) / "track.npz")
         plan = row.get("plan") or {}
-        steps = key_steps(row["steps"], plan.get("first_event_step"), track["eef"], (plan.get("start") or {}).get("point_world"))
+        steps = key_steps(
+            row["steps"], plan.get("first_event_step"), track["eef"], (plan.get("start") or {}).get("point_world")
+        )
         slim_rows.append(slim(row, steps))
         base.thumb(args.view, row, steps, args.out)
-        if row["index"] in selection[row["condition"]]["indices"] and row["group"] != "C0":
+        if row["index"] in selection[row["condition"]]["indices"]:
             episode_files(args.view, row, steps, args.out, args.kpred, extra)
     (args.out / "rows.json").write_text(json.dumps(slim_rows))
     print(len(slim_rows), "episodes;", {c: s["indices"] for c, s in selection.items()})
