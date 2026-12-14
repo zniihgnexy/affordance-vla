@@ -147,8 +147,8 @@ python -m nbconvert --to notebook --execute --inplace report/2026-12-14_affordan
 
 CAPTIONS = {
     "fig1": "Look at: red points are where demonstrated grasps put the fingers (the handle zone at the front right, plus a ring of body grasps); at the highest-scoring point the orange line is the closing axis and the blue arrow the approach direction.",
-    "fig2": "Look at: the same red pattern lands at the handle of every mug, even on the tall thin one; each mug is turned so its handle faces the camera; pass line landing 0.8 / axis 20 deg.",
+    "fig2": "Look at: the same red pattern lands at the handle of every mug, even on the tall thin one; each mug is turned so its handle faces the camera and is cropped to its own size (two rows of three); pass line landing 0.8 / axis 20 deg.",
     "fig3": "Look at: the pasted score (orange to red) sits only on the handle; the red cross is the contact read from the map, 0.9 cm from the green diamond; toggle layers in the legend.",
     "fig4": "Look at: left, the true contacts (diamonds) scatter over the counter; right, once each is placed in its own mug's frame, they collapse to one spot at the handle.",
-    "fig5": "Look at: grey = the demonstration; every coloured path ends on a different place of the handle (or another mug / the drawer) and each one succeeded in the simulator.",
+    "fig5": "Look at: grey = the demonstration; every coloured path ends on a different place of the handle (or another mug / the drawer) and each one succeeded in the simulator; the path colours are named under each panel.",
 }

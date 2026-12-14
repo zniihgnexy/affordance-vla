@@ -106,10 +106,10 @@ def fig_four_demos() -> go.Figure:
         fig.data[-1].showlegend, fig.data[-1].legendgroup = first, "contact"
         for tr in F.approach_arrow(centre, approach, 0.05, first):
             fig.add_trace(tr)
-        label = F.points([[shift[0], -0.11, 0.0]], "", "rgba(0,0,0,0)", 1, text=[f"<b>{g['why']}</b><br>{g['mug'].split('/')[-1]}, height {g['t']:.2f}<br>fingers {100 * width:.1f} cm apart"], mode="text")
+        label = F.points([[shift[0], -0.03, -0.085]], "", "rgba(0,0,0,0)", 1, text=[f"<b>{g['why']}</b><br>{g['mug'].split('/')[-1]}, height {g['t']:.2f}<br>fingers {100 * width:.1f} cm apart"], mode="text")
         label.showlegend = False
         fig.add_trace(label)
     F.layout(fig, "Figure 7. The gripper at four demonstrated handle grasps",
              "grasps of Figure 6 picked by a rule (lowest, median, highest on the handle; the median of another mug), handle to the right, seen from the side<br>"
-             "simplified Panda-like hand (fingers and a narrower palm) at the demonstrated pose, fingers closed on the handle", "m", None, 500, axes=False)  # fmt: skip
-    return F.zoom(fig, {"x": 0.0, "y": -0.85, "z": 0.6}, [-0.36, 0.36], [-0.14, 0.1], [-0.01, 0.2], 430)
+             "simplified Panda-like hand (fingers and a narrower palm) at the demonstrated pose, fingers closed on the handle", "m", None, 470, axes=False)  # fmt: skip
+    return F.zoom(fig, {"x": 0.0, "y": -1.1, "z": 0.06}, [-0.36, 0.36], [-0.14, 0.1], [-0.14, 0.15], 470)

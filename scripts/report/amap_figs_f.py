@@ -90,7 +90,7 @@ def fig_rim_closeup() -> go.Figure:
              "the same moment as Figure 10, seen along the wall; the red dots are the fingertips, the blue arrow is the approach direction (down onto the rim)<br>"
              f"fingertip centre {100 * cw[2]:.1f} cm above the table, the mug is held; the grasp stayed within {held:.1f} cm of the grasped rim point at the release",
              "m", None, 600, axes=False)  # fmt: skip
-    return F.zoom(fig, {"x": 0.0, "y": -1.1, "z": 0.25}, [cw[0] - 0.09, cw[0] + 0.09], [-0.06, 0.06], [cw[2] - 0.1, cw[2] + 0.1], 600)
+    return F.zoom(fig, {"x": 0.0, "y": -0.95, "z": 0.2}, [cw[0] - 0.07, cw[0] + 0.09], [-0.06, 0.06], [cw[2] - 0.09, cw[2] + 0.1], 600)
 
 
 def sequence_png(attempt_id: str, dest) -> None:

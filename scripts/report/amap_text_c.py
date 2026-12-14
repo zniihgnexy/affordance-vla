@@ -13,8 +13,8 @@ S52 = "`2026-12-10_s5_2_category_reg.ipynb`"
 def earlier_captions(v: dict) -> dict[str, str]:
     return {
         "e1_instance_pass_and_fail": f"Look at: two instance pages of the earlier report {S41}, cropped to the 3D row and one label / truth camera group. Top, mug_4, a mug that was not used for the template: "
-        "the red label axes and the green demonstrated-truth axes lie close together (label and truth differ by 2.9 cm in the first demonstration; passes). Bottom, a drawer handle: the label does not land "
-        f"on the truth (drawer landing {v['drawer_landing']:.3f}; fails). The score, closing line, approach, contact depth and confidence are drawn on the camera images in red (label) and green (truth).",
+        "the red label axes and the green demonstrated-truth axes lie close together (label and truth differ by 2.9 cm in the first demonstration; passes). Bottom, the drawer handle CabinetHandle001: the label does not land "
+        f"on the truth. For this handle the landing is 0.000 and the closing axis is off by 24.4 deg, so it fails on both; over all held-out drawer handles the landing is {v['drawer_landing']:.3f}. The score, closing line, approach, contact depth and confidence are drawn on the camera images in red (label) and green (truth).",
         "e2_handle_template_on_shapes": f"Look at: the same handle template laid on a normal, a tall thin and a short wide mug (top 3D row of three pages of the earlier report {S41}): in each the red score "
         "sits at the handle and the closing line and approach arrow follow it. The rim template of Figure 8 is the contrast: it moves up and out with the body; this one stays at the handle.",
         "e3_registration_zoom": f"Look at: example #000 of the earlier report {S52}, the fit behind Figure 3: the fitted mug grid and its axes x, y, z on the two zoomed camera images, the top-down fit with the handle ray "
