@@ -1,0 +1,36 @@
+# AFFO-72 (S5-3), route A: REGISTERED before the first scoring of any S5-3 model on the benchmark's M_tall_thin frames.
+# Only additions after this commit: an older version stays and the change is written down (what and why).
+version: 1
+registered_by: AFFO-72
+benchmark: {commit: aa026a8, manifest: runs/rc365_category/s5_bench_v1/manifest.json, frames: "M_seen, M_tall_thin (main), D_seen (auxiliary)"}
+scoring: configs/affordance/s5_score.yaml          # the pass line and the paired-difference rule are AFFO-71's, unchanged
+pass_line:                                          # main model only; cell M_tall_thin, 60 frames
+  model: main
+  hit3_min: 0.50
+  wrong_max: 0.10
+main_model:
+  config: configs/affordance/s5_3_point.yaml       # `variants.main`: all frames of the training demonstrations, VLM patch features, 10 epochs, seed 0
+  input: two depth images lifted to the base frame, cropped, voxel-downsampled to 16384 points (default 8192; reason in the config); xyz, RGB, normal, frozen Qwen3-VL patch feature of the pixel's cell, one frozen instruction embedding per frame
+  network: plain-PyTorch PointNet++-style, 2 set-abstraction levels, ~0.9 M parameters (limit 5 M)
+  training_data: >
+    original pretrain demonstrations only, the S3-2 split (S2-1 seen kitchens and instances, part train / val by crc32 of the sample
+    name), M and D from S4-1's category-level labels, the other 20 tasks from S2-1's per-demonstration labels, up to 8 evenly spaced
+    steps over 0..event step per demonstration plus the S2-1 / S4-1 main frame. No counterfactual, no rescaled object, no
+    benchmark frame, no development frame. Demonstrations with the same (kitchen layout, style, mug instance) as an M_tall_thin
+    frame are excluded (`s5_3_check_split.py`).
+  decode: "S4-1 rule on the head's score: region = score >= 0.8 x peak and within 3 cm of the peak; contact = region centroid snapped to the nearest observed point; source pred:pointmap"
+  selection: the instruction's `sel` output (largest sel probability in a candidate's region), as the S3-2 head
+ablations:                                          # answer "geometry or semantics" and "how much do the extra frames matter"
+  - {name: no_vlm, change: "no VLM patch feature per point (xyz, RGB, normal only); the frozen instruction embedding stays (needed to name the target); 8 epochs"}
+  - {name: frames_654, change: "one frame per demonstration (the S2-1 / S4-1 main frame) instead of up to 9; 40 epochs; the count is reported"}
+comparisons:
+  s3_2_head: {preds: runs/rc365_category/s5_2_reg_v1/preds/s32, how: "paired difference per frame (method - s32), 10000 bootstrap resamples of frames, seed 20261210, 95 % interval (s5_score.paired)"}
+  round_trip_ceiling: {preds: runs/rc365_category/s5_2_reg_v1/preds/roundtrip, how: "listed next to the numbers, not paired"}
+dev_frames: "frames_dev of the benchmark root (M_seen, M_tall_thin, indices 60-99, not in the manifest) may be used to look at outputs and debug; no number on them goes into a report"
+gpu_budget_hours: 1.5
+review_rule:                                        # visualisation standard v1, section 4; the script picks, nobody looks at results first
+  thumbnails: all 120 benchmark frames of the two main cells, one row each (one view, the selected point, the outcome class)
+  full_pages: "per (cell x outcome class of the main model: hit / offset / wrong) the first 2 frames in index (= seed) order, plus every frame where the main model and the S3-2 head disagree on 'hit'; at most 4 per cell and class; a class with no frame is written as such; failed frames are always included"
+  script: scripts/report/build_s5_3_point_head.py (rule coded in `select_review_frames`)
+seeds: {training: 0, bootstrap: 20261210, points: 0}
+limitations: "one training seed per variant (GPU budget); differences between variants smaller than a few points are not established"
