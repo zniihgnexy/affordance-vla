@@ -1051,5 +1051,130 @@
   "bootstrap": {
     "resamples": 10000,
     "seed": 20261210
+  },
+  "s6_1_truth_v2": {
+    "note": "added by AFFO-82 (S6-1); every other value of this file is unchanged and was computed against the old truth",
+    "pick": {
+      "K-Pred": {
+        "M_seen": {
+          "old_truth": {
+            "n": 60,
+            "hit": 4,
+            "position off": 23,
+            "wrong target": 33,
+            "nothing decoded": 0,
+            "record_contact_cm_median": 41.09685611940655
+          },
+          "truth_v2": {
+            "n": 60,
+            "hit": 5,
+            "position off": 22,
+            "wrong target": 33,
+            "nothing decoded": 0,
+            "record_contact_cm_median": 41.09685611940655
+          },
+          "episodes_with_truth_changed": [
+            13,
+            24,
+            39
+          ]
+        },
+        "M_tall_thin": {
+          "old_truth": {
+            "n": 60,
+            "hit": 4,
+            "position off": 23,
+            "wrong target": 33,
+            "nothing decoded": 0,
+            "record_contact_cm_median": 12.534902865398
+          },
+          "truth_v2": {
+            "n": 60,
+            "hit": 4,
+            "position off": 23,
+            "wrong target": 33,
+            "nothing decoded": 0,
+            "record_contact_cm_median": 12.534902865398
+          },
+          "episodes_with_truth_changed": [
+            2,
+            8,
+            10,
+            22,
+            23,
+            24,
+            26,
+            30,
+            32,
+            43,
+            44,
+            50
+          ]
+        }
+      },
+      "K-Pred-Reg": {
+        "M_seen": {
+          "old_truth": {
+            "n": 60,
+            "hit": 44,
+            "position off": 15,
+            "wrong target": 0,
+            "nothing decoded": 1,
+            "record_contact_cm_median": 1.2393848571527324
+          },
+          "truth_v2": {
+            "n": 60,
+            "hit": 47,
+            "position off": 12,
+            "wrong target": 0,
+            "nothing decoded": 1,
+            "record_contact_cm_median": 1.1124674320827537
+          },
+          "episodes_with_truth_changed": [
+            13,
+            24,
+            39
+          ]
+        },
+        "M_tall_thin": {
+          "old_truth": {
+            "n": 60,
+            "hit": 41,
+            "position off": 17,
+            "wrong target": 0,
+            "nothing decoded": 2,
+            "record_contact_cm_median": 2.0305927455901798
+          },
+          "truth_v2": {
+            "n": 60,
+            "hit": 52,
+            "position off": 6,
+            "wrong target": 0,
+            "nothing decoded": 2,
+            "record_contact_cm_median": 1.442613156218461
+          },
+          "episodes_with_truth_changed": [
+            2,
+            8,
+            10,
+            22,
+            23,
+            24,
+            26,
+            30,
+            32,
+            43,
+            44,
+            50
+          ]
+        }
+      }
+    },
+    "k_pred_cells_compared": {
+      "episodes": 60,
+      "identical_error_values": 0,
+      "same_class_in_both_cells": 41,
+      "reading": "the two cells' rows are different data; the counts coincide"
+    }
   }
 }
