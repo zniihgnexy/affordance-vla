@@ -1267,3 +1267,29 @@ python scripts/report/export_weekly_html.py report/2026-12-14_affordance_map_rep
 ```
 
 (All in the Mac environment of `envs/local/`.) Recomputed from the stored read-outs and truth files: depth-only read-out on `M_tall_thin` 41 / 17 / 2 (hit / offset / wrong), closing / approach median 9.6 / 10.1 deg; `M_seen` 44 / 15 / 1; both match section 28. The paste of the category map on the observed points of example #000 (frame rebuilt from the stored fit) gives the stored read-out point to 0.0 mm. Not measured: a downstream learner trained on the retargeted data; noise of a real depth sensor.
+
+
+## 34. Integration branch: AFFO-20 and the stage 2-5 code in one testable branch (AFFO-85, S6-3 of AFFO-49; Mac and server, CPU only, no GPU, no new experiment)
+
+Record: `docs/vla/2026-12-14_VLA_branch_代码整合_S6-3_整合分支.md` (merge plan, every conflict with its resolution, what was dropped, tests, the reproduction table).
+Branch `agent/vla-engineer/affo-85`, from `origin/main` (`932f237`); it is **not** in `main` (approval 9, AFFO-84, decides). Only two of the ten code branches are tips: `affo-73` (it contains `affo-20`, 55, 59, 60, 63, 65, 66, 71)
+and `affo-72` (S5-3; shares the benchmark commit `aa026a8` with `affo-71`), merged in that order (`11f91de`, `48976b6`, then `main`'s later hand-over commits `c7b8b43`). No baseline commit on any of them. AFFO-45 (the AFFO-43 line) is not merged. S6-1 (AFFO-82) and S6-2
+(AFFO-83) were not accepted when this was delivered; VLA Lead merges them afterwards (sections 32 and 33, README entries 43 and 44 are theirs).
+Conflicts were all in documents or `pyproject.toml`: `EXPERIMENTS.md`, `docs/vla/README.md` and the S5-3 / S5-4 records keep `main`'s text (it carries the acceptance parts and sections 27-31); the ruff `per-file-ignores` list keeps both sides' entries.
+`git diff origin/main -- EXPERIMENTS.md docs/` before this section: additions only (one new record, `2026-12-02_VLA_branch_第1步_服从计划.md`, 204 lines). Against `main` the branch adds 320 files (303 new, 17 changed, +28 506 / -60 lines); no code was dropped.
+New files of this issue: `scripts/affordance/s6_3_reproduce_reported.py` (+ `tests/affordance/test_s6_3_reproduce.py`), `scripts/affordance/s6_3_server_repro.sh`.
+
+```bash
+# Mac (affordance-vla-sim): tests, lint, and the reported S5 numbers re-derived from the files that are in git (18 checks)
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python -m pytest -q && ruff check .
+PATH=/opt/anaconda3/envs/affordance-vla-sim/bin:$PATH python scripts/affordance/s6_3_reproduce_reported.py
+# server (worktree of the branch; W=/mnt/nas/xinyizheng/affordance_vla): tests, lint, byte-for-byte reproduction from the NAS inputs (about 10 min, one core)
+source envs/server/project_env.sh && export PYTHONPATH=$PWD && python -m pytest -q && ruff check .
+RC365_PYTHON=/data/xinyizheng/envs/robocasa365/bin/python python -m pytest -q tests/affordance/test_category_truth.py   # needs the old env's interpreter, see the record
+bash scripts/affordance/s6_3_server_repro.sh    # writes only $W/runs/rc365_category/s6_3_repro/ (new folder; it refuses to overwrite)
+```
+
+Results. Tests: server 1066 passed / 3 skipped (the skips are two simulator tests and a legacy one that needs `open3d`; the two simulator tests pass with the old `robocasa365` env: 3 + 3 passed), Mac 1057 passed / 6 skipped, ruff clean on both.
+Reproduction with the merged code, all **byte-identical** to the files of the original runs: route B B-geo / B-oracle predictions on the 120 benchmark frames (120 / 120 and 120 / 120) and the truth-map round trip (180 / 180), `s5_2_reg_v1/scores/scores.json`
+(B-geo on `M_tall_thin` 41 / 17 / 2, `M_seen` 44 / 15 / 1; B-geo minus S3-2 head +68.3 points [+56.7, +80.0]); the S4-1 mug transfer check (503 grasps, landing 0.9443, closing axis median 11.96 deg); `summary.json` of S5-1 and of S5-4 from the stored `episodes.jsonl` (all paired differences).
+On the Mac alone, from `readouts_b_geo.json` and the stored per-frame rows (S5-2, S5-3): 18 of 18 checks equal (counts, medians to the last digit, paired differences and intervals). Not reproduced: the closed-loop episodes themselves (GPU, simulator); the S6-1 correction of the tall-thin benchmark truth (the 41 / 17 / 2 is the number before it).
