@@ -20,7 +20,8 @@ from affordance_vla.plan.category_frame import fit_frame
 UP = np.array([0.0, 0.0, 1.0])
 RIM_SCALE = [[0, "#e8dff5"], [0.5, "#9a6fd0"], [1, "#3b1a78"]]
 RIM_BAR = {"title": "rim score", "len": 0.4, "x": 0.98, "thickness": 16, "tickfont": {"size": 13}}
-SLOT_X, SLOT_Y = 0.20, 0.30  # 3 + 2 grid of Figure 8
+SLOT_X, SLOT_Y = 0.20, 0.30  # 3 + 2 grid of Figure 10
+ROW_X = 0.15  # Figure 8: one row of five mugs, seen in perspective from the front (a perspective camera zooms; an orthographic one cannot)
 
 
 def scaled_mug(scale: tuple[float, float, float]) -> dict:
@@ -54,9 +55,7 @@ def fig_rim_shapes() -> go.Figure:
         first = k == 0
         m = scaled_mug(scale)
         rot, o = turn_to(m["frame"], None)
-        row, col = divmod(k, 3)
-        n_in_row = 3 if row == 0 else 2
-        shift = np.array([(col - (n_in_row - 1) / 2) * SLOT_X, (0.5 - row) * SLOT_Y, 0.0])
+        shift = np.array([(k - 2) * ROW_X, 0.0, 0.0])
         move = lambda p: (np.atleast_2d(p) - o) @ rot.T + shift  # noqa: E731
         p, score = move(m["points"]), m["score"]
         grey = F.points(p[score <= 0.0], "mug surface", F.GREY, 2.0)
@@ -83,15 +82,14 @@ def fig_rim_shapes() -> go.Figure:
         hc.showlegend = first
         fig.add_trace(hc)
         lab = F.points([[shift[0], shift[1], 0.16]], "", "rgba(0,0,0,0)", 1, mode="text",
-                       text=[f"<b>{name}</b> ({scale[0]:g}, {scale[1]:g}, {scale[2]:g})<br>rim radius {100 * m['radius_m']:.1f} cm<br>rim height {100 * m['height_m']:.1f} cm"])  # fmt: skip
+                       text=[f"<b>{name}</b><br>stretch {scale[0]:g} / {scale[1]:g} / {scale[2]:g}<br>rim r {100 * m['radius_m']:.1f}, h {100 * m['height_m']:.1f} cm"])  # fmt: skip
         lab.showlegend = False
         fig.add_trace(lab)
     F.layout(fig, "Figure 8. Generalisation to shape: the rim template on tall, short, fat and thin mugs",
              "one mug (mug_4) stretched in its own frame (x, y, z factors in the labels), five shapes in metres in one scene, handle to the right<br>"
              "purple = rim template carried to the surface; orange diamond = where the handle template would grasp; no demonstration grasps the rim",
-             "m", {"x": 0.0, "y": -0.9, "z": 0.6}, 1100, axes=False)  # fmt: skip
-    fig.update_scenes(xaxis_range=[-0.25, 0.25], yaxis_range=[-0.22, 0.22], zaxis_range=[-0.01, 0.2])
-    return fig
+             "m", None, 520, axes=False)  # fmt: skip
+    return F.zoom(fig, {"x": 0.0, "y": -1.35, "z": 0.45}, [-0.38, 0.38], [-0.07, 0.07], [-0.005, 0.2], 520)
 
 
 def _ring(centre_xy, z, r, n=160):
@@ -130,9 +128,8 @@ def fig_rim_from_depth() -> go.Figure:
     F.layout(fig, "Figure 9. The rim from observation only: two depth maps give the rim ring and the contact",
              f"example M_tall_thin #000, metres in the robot frame; rim height error {e['height_err_cm']:+.3f} cm, rim radius error {e['radius_err_cm']:+.3f} cm (read minus true)<br>"
              "inputs: two depth maps and the template; not the instance, its pose or its label",
-             "m", {"x": 0.55, "y": -1.0, "z": 0.5}, 800)  # fmt: skip
-    fig.update_scenes(xaxis_range=[cx - 0.06, cx + 0.06], yaxis_range=[cy - 0.06, cy + 0.06], zaxis_range=[info["z_table"] - 0.01, fit_r["height_m"] + 0.03])
-    return fig
+             "m", None, 700)  # fmt: skip
+    return F.zoom(fig, {"x": 0.45, "y": -1.05, "z": 0.5}, [cx - 0.06, cx + 0.06], [cy - 0.06, cy + 0.06], [info["z_table"] - 0.01, fit_r["height_m"] + 0.045], 700)
 
 
 def rim_grasp_frame(moment) -> tuple[np.ndarray, np.ndarray, float]:

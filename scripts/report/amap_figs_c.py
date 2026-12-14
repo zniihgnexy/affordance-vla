@@ -16,15 +16,15 @@ import plotly.graph_objects as go
 
 PATH_FROM, PATH_TO = 18, 3  # steps drawn before / after the grasp step
 PALETTE = ["#4575b4", "#8e44ad", "#00a6a6", "#c2185b", "#7a5c00"]
-TILE_X, TILE_Y = 0.30, 0.42
+TILE_X = 0.17  # the four tiles sit in one row
 # tile -> (title, surface key, [(variant key, label)])
 TILES = [
-    ("same mug, another grasp on its handle", "shift +1.5 cm",
+    ("same mug,<br>another grasp", "shift +1.5 cm",
      [("source", "source demonstration"), ("shift +1.5 cm", "mug: grasp moved +1.5 cm along the handle"),
       ("shift -1.5 cm", "mug: grasp moved -1.5 cm"), ("shift -3 cm", "mug: grasp moved -3 cm"), ("turn +30 deg", "turned +30 deg around the ring")]),
-    ("another mug, same place", "other mug (as placed)", [("other mug (as placed)", "another mug, as placed")]),
-    ("another mug, handle aligned", "other mug (handle aligned)", [("other mug (handle aligned)", "another mug, handle aligned")]),
-    ("drawer, grasp moved along the handle", "drawer slid +3 cm",
+    ("another mug,<br>same place", "other mug (as placed)", [("other mug (as placed)", "another mug, as placed")]),
+    ("another mug,<br>handle aligned", "other mug (handle aligned)", [("other mug (handle aligned)", "another mug, handle aligned")]),
+    ("drawer,<br>grasp moved", "drawer slid +3 cm",
      [("drawer", "source demonstration"), ("drawer slid +3 cm", "drawer: grasp moved +3 cm"), ("drawer slid -3 cm", "drawer: grasp moved -3 cm")]),
 ]  # fmt: skip
 
@@ -45,7 +45,7 @@ def fig_downstream() -> go.Figure:
         s = cf[surface_key]["surface_base"].astype(float)
         score = np.asarray(cf[surface_key]["surface_score"], float)
         anchor = s.mean(0)
-        offset = np.array([(t % 2) * TILE_X - anchor[0], (t // 2) * TILE_Y - anchor[1], -s[:, 2].min()])
+        offset = np.array([(t - 1.5) * TILE_X - anchor[0], -anchor[1], -s[:, 2].min()])
         move = lambda p: np.atleast_2d(p) + offset  # noqa: E731
         p = move(s)
         grey = F.points(p[score < 0.02], "surface, no demonstrated contact", F.GREY, 2.0)
@@ -68,9 +68,10 @@ def fig_downstream() -> go.Figure:
                                        legendgroup=f"{t}{key}", hoverinfo="name"))  # fmt: skip
             fig.add_trace(F.points(contact, name, color, 10, "diamond", {"color": "black", "width": 2}))
             fig.data[-1].showlegend, fig.data[-1].legendgroup = False, f"{t}{key}"
-        label = F.points([[(t % 2) * TILE_X, (t // 2) * TILE_Y - 0.12, 0.0]], "", "rgba(0,0,0,0)", 1, text=[f"<b>{title}</b>"], mode="text")
+        label = F.points([[(t - 1.5) * TILE_X, -0.1, -0.015]], "", "rgba(0,0,0,0)", 1, text=[f"<b>{title}</b>"], mode="text")
         label.showlegend = False
         fig.add_trace(label)
-    return F.layout(fig, "Figure 5. What the map gives downstream training: new checked demonstrations",
-                    "grey = the demonstration; coloured = retargeted ones that succeeded in the simulator; paths = gripper centre, 18 steps up to the contact",
-                    "m", {"x": 0.0, "y": -0.65, "z": 0.55}, 1000, axes=False)  # fmt: skip
+    F.layout(fig, "Figure 5. What the map gives downstream training: new checked demonstrations",
+             "grey = the demonstration; coloured = retargeted ones that succeeded in the simulator; paths = gripper centre, 18 steps up to the contact",
+             "m", None, 560, axes=False)  # fmt: skip
+    return F.zoom(fig, {"x": 0.0, "y": -0.9, "z": 0.55}, [-0.33, 0.33], [-0.1, 0.08], [-0.07, 0.13], 480)

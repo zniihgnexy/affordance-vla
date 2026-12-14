@@ -21,53 +21,76 @@ def load_moment(attempt_id: str) -> dict:
     return {k: z[k] for k in z.files}
 
 
+ROW_X = 0.2  # Figure 10: one row of five mugs
+
+
+def draw_grasp(fig: go.Figure, att: dict, shift: np.ndarray, first: bool, dots: float = 2.2) -> np.ndarray:
+    """The mug and the gripper of one simulator attempt at the closing command, in the world frame, turned so that the grasp is on the left
+    (-x) and the handle side on +x, moved by `shift`. Returns the grasp centre in the drawing."""
+    m = load_moment(att["id"])
+    pose = m["mug_pose"]
+    surf = m["surface_body"].astype(float) @ pose[:3, :3].T + pose[:3, 3]
+    centre, rot, opening = E.rim_grasp_frame(m)
+    floor = np.array([surf[:, 0].mean(), surf[:, 1].mean(), surf[:, 2].min()])
+    radial = centre[:2] - floor[:2]
+    a = np.pi - np.arctan2(radial[1], radial[0])
+    c, s = np.cos(a), np.sin(a)
+    turn = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
+    move = lambda p: (np.atleast_2d(p) - floor) @ turn.T + shift  # noqa: E731
+    grey = F.points(move(surf), "mug surface", F.GREY, dots)
+    grey.marker.opacity, grey.showlegend, grey.legendgroup = 0.5, first, "surface"
+    fig.add_trace(grey)
+    cw, rw = move(centre)[0], turn @ rot
+    for mesh in FD.gripper(cw, rw, opening, showlegend=first):
+        fig.add_trace(mesh)
+    half = 0.5 * (opening + 2 * FD.FINGER_HALF_M[0])
+    tp = F.points(np.array([cw - half * rw[:, 0], cw + half * rw[:, 0]]), "fingertips", "#d7301f", 7, "circle", {"color": "black", "width": 1})
+    tp.showlegend, tp.legendgroup = first, "tips"
+    fig.add_trace(tp)
+    for tr in F.approach_arrow(cw, rw[:, 2], 0.045, first):
+        fig.add_trace(tr)
+    return cw
+
+
 def fig_sim_grasps() -> go.Figure:
     """Figure 10: for each shape one successful attempt (the pick rule of `amap_rim.pick_figure_attempts`), the gripper at the closing
-    command, in the world frame of the simulator, each mug moved to its own slot and turned so that the grasp is on the left."""
+    command, in the world frame of the simulator, each mug moved to its own slot in one row."""
     picks = R.pick_figure_attempts(R.attempts())
     fig = go.Figure()
     for k, shape in enumerate(R.SHAPE_ORDER):
-        first = k == 0
-        row, col = divmod(k, 3)
-        shift = np.array([(col - ((3 if row == 0 else 2) - 1) / 2) * E.SLOT_X, (0.5 - row) * E.SLOT_Y, 0.0])
         if shape not in picks:
             continue
-        att = picks[shape]
-        m = load_moment(att["id"])
-        pose = m["mug_pose"]
-        surf = m["surface_body"].astype(float) @ pose[:3, :3].T + pose[:3, 3]
-        centre, rot, opening = E.rim_grasp_frame(m)
-        floor = np.array([surf[:, 0].mean(), surf[:, 1].mean(), surf[:, 2].min()])
-        radial = centre[:2] - floor[:2]
-        a = np.pi - np.arctan2(radial[1], radial[0])  # the grasp to -x, the handle side to +x
-        c, s = np.cos(a), np.sin(a)
-        turn = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
-        move = lambda p: (np.atleast_2d(p) - floor) @ turn.T + shift  # noqa: E731
-        grey = F.points(move(surf), "mug surface", F.GREY, 2.2)
-        grey.marker.opacity, grey.showlegend, grey.legendgroup = 0.5, first, "surface"
-        fig.add_trace(grey)
-        cw, rw = move(centre)[0], turn @ rot
-        for mesh in FD.gripper(cw, rw, opening, showlegend=first):
-            fig.add_trace(mesh)
-        tips = np.array([cw - 0.5 * (opening + 2 * FD.FINGER_HALF_M[0]) * rw[:, 0], cw + 0.5 * (opening + 2 * FD.FINGER_HALF_M[0]) * rw[:, 0]])
-        tp = F.points(tips, "fingertips", "#d7301f", 7, "circle", {"color": "black", "width": 1})
-        tp.showlegend, tp.legendgroup = first, "tips"
-        fig.add_trace(tp)
-        for tr in F.approach_arrow(cw, rw[:, 2], 0.045, first):
-            fig.add_trace(tr)
-        lab = F.points([[shift[0], shift[1] - 0.085, 0.0]], "", "rgba(0,0,0,0)", 1, mode="text",
-                       text=[f"<b>{shape}</b> {att['id'].split('_')[0]} seed {att['seed']}<br>lifted {100 * att['lift_peak_m']:.0f} cm, in hand at release<br>({100 * att['rim_to_hand_at_release_m']:.1f} cm from the grasp centre)"])  # fmt: skip
+        att, shift = picks[shape], np.array([(k - 2) * ROW_X, 0.0, 0.0])
+        draw_grasp(fig, att, shift, k == 0)
+        lab = F.points([[shift[0], 0.0, -0.115]], "", "rgba(0,0,0,0)", 1, mode="text",
+                       text=[f"<b>{shape}</b> (seed {att['seed']})<br>lifted {100 * att['lift_peak_m']:.0f} cm<br>{100 * att['rim_to_hand_at_release_m']:.1f} cm off"])  # fmt: skip
         lab.showlegend = False
         fig.add_trace(lab)
     ok = R.per_shape(R.attempts())
     tally = "  ".join(f"{s} {ok[s]['success']}/{ok[s]['attempts']}" for s in R.SHAPE_ORDER)
     F.layout(fig, "Figure 10. A rim grasp in the simulator, one success per shape",
              f"the gripper 15 steps after the closing command (the mug is held), fingertips on the wall (inside and outside the cup), handle to the right<br>"
-             f"one attempt per shape chosen by a rule (section 11), not by looks<br>"
-             f"successes / attempts over all {len(R.attempts())} registered attempts: {tally}",
-             "m", {"x": 0.0, "y": -0.8, "z": 0.9}, 1100, axes=False)  # fmt: skip
-    fig.update_scenes(xaxis_range=[-0.25, 0.25], yaxis_range=[-0.26, 0.22], zaxis_range=[-0.01, 0.2])
-    return fig
+             f"one attempt per shape chosen by a rule (section 11), not by looks<br>successes / attempts over all {len(R.attempts())} registered attempts: {tally}",
+             "m", None, 500, axes=False)  # fmt: skip
+    return F.zoom(fig, {"x": 0.0, "y": -1.05, "z": 0.22}, [-0.54, 0.5], [-0.12, 0.12], [-0.16, 0.25], 470)
+
+
+def fig_rim_closeup() -> go.Figure:
+    """Figure 10b: the first successful attempt of the rule (`seen` mug), close up: one finger inside the cup, one outside the wall, at the rim."""
+    picks = R.pick_figure_attempts(R.attempts())
+    shape = next(s for s in R.SHAPE_ORDER if s in picks)
+    att = picks[shape]
+    fig = go.Figure()
+    cw = draw_grasp(fig, att, np.zeros(3), True, dots=3.0)
+    surf = np.array([fig.data[0].x, fig.data[0].y, fig.data[0].z]).T
+    near = surf[np.linalg.norm(surf - cw, axis=1) <= 0.02]  # the wall within 2 cm of the grasp centre
+    fig.add_trace(F.points(near, "wall of the mug around the grasp (within 2 cm)", "#3b1a78", 6))
+    held = 100 * float(att["rim_to_hand_at_release_m"])
+    F.layout(fig, f"Figure 10b. Close-up: one finger inside the cup, one outside the wall ({shape}, {att['id'].split('_')[0]}, seed {att['seed']})",
+             "the same moment as Figure 10, seen along the wall; the red dots are the fingertips, the blue arrow is the approach direction (down onto the rim)<br>"
+             f"fingertip centre {100 * cw[2]:.1f} cm above the table, the mug is held; the grasp stayed within {held:.1f} cm of the grasped rim point at the release",
+             "m", None, 600, axes=False)  # fmt: skip
+    return F.zoom(fig, {"x": 0.0, "y": -1.1, "z": 0.25}, [cw[0] - 0.09, cw[0] + 0.09], [-0.06, 0.06], [cw[2] - 0.1, cw[2] + 0.1], 600)
 
 
 def sequence_png(attempt_id: str, dest) -> None:

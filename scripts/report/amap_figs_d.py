@@ -12,7 +12,7 @@ import plotly.graph_objects as go
 
 LOWER_COLOR, UPPER_COLOR, BODY_COLOR, HAND_COLOR = "#1f7a8c", "#e0c98f", "#4a4a4a", "#9aa3b2"
 HEIGHT_SCALE = [[0, "#1f7a8c"], [0.5, "#f1e3b3"], [1, "#b5532a"]]
-GRID_DX, GRID_DY = 0.27, 0.34  # spacing of the 2 x 2 grid of Figure 7 (metres)
+GRID_DX = 0.19  # spacing of the row of Figure 7 (metres)
 FINGER_HALF_M, FINGER_LEN_M = (0.006, 0.011), 0.058  # a Panda finger pad: half thickness (closing direction) and width, length along the approach
 PALM_HALF_M, PALM_Z_M = (0.045, 0.02, 0.012), 0.07  # a simplified hand: half extents along closing, y, approach (the real one is 20 cm wide); centre this far behind the fingertips
 
@@ -71,9 +71,9 @@ def fig_handle_contacts() -> go.Figure:
     F.layout(fig, "Figure 6. Where the demonstrations grasp: low on the handle",
                     f"{n['demo_grasps']} demonstrated grasps on {n['mugs']} mugs, in the template's frame (x towards the handle, z up) drawn on a typical mug (r 4 cm, h 9.5 cm)<br>"
                     f"{n['lower_half_count']} of {n['handle_grasps']} handle grasps ({100 * n['lower_half_share']:.0f} %) are in the lower half of the handle; the median is at {100 * n['t_median']:.0f} % of the handle's height",
-                    "m", {"x": 0.0, "y": -2.0, "z": 0.2}, 800)  # fmt: skip
-    fig.update_scenes(camera_projection_type="orthographic", xaxis_range=[-0.045, 0.1], yaxis_range=[-0.045, 0.045], zaxis_range=[0.0, 0.1], yaxis_showticklabels=False, yaxis_title="")
-    return fig
+                    "m", None, 640)  # fmt: skip
+    fig.update_scenes(yaxis_showticklabels=False, yaxis_title="")
+    return F.zoom(fig, {"x": 0.0, "y": -1.3, "z": 0.25}, [0.0, 0.1], [-0.045, 0.045], [0.0, 0.1], 640)
 
 
 def fig_four_demos() -> go.Figure:
@@ -83,7 +83,7 @@ def fig_four_demos() -> go.Figure:
     for k, g in enumerate(picks):
         first = k == 0
         surf = d["surfaces"][g["mug"]].astype(float)
-        shift = np.array([(k % 2 - 0.5) * GRID_DX, (0.5 - k // 2) * GRID_DY, 0.0])  # 2 x 2: the first two mugs at the back
+        shift = np.array([(k - 1.5) * GRID_DX, 0.0, 0.0])  # one row of four
         move = lambda p: np.atleast_2d(p) @ turn.T + shift  # noqa: E731
         handle = H.handle_mask_m(surf, g["body_radius_m"])
         lo, hi = (np.array(g["handle_z_range_cat"]) * g["body_height_m"])
@@ -106,11 +106,10 @@ def fig_four_demos() -> go.Figure:
         fig.data[-1].showlegend, fig.data[-1].legendgroup = first, "contact"
         for tr in F.approach_arrow(centre, approach, 0.05, first):
             fig.add_trace(tr)
-        label = F.points([[shift[0], shift[1] - 0.1, 0.0]], "", "rgba(0,0,0,0)", 1, text=[f"<b>{g['why']}</b><br>{g['mug'].split('/')[-1]}, height {g['t']:.2f}<br>fingers {100 * width:.1f} cm apart"], mode="text")
+        label = F.points([[shift[0], -0.11, 0.0]], "", "rgba(0,0,0,0)", 1, text=[f"<b>{g['why']}</b><br>{g['mug'].split('/')[-1]}, height {g['t']:.2f}<br>fingers {100 * width:.1f} cm apart"], mode="text")
         label.showlegend = False
         fig.add_trace(label)
     F.layout(fig, "Figure 7. The gripper at four demonstrated handle grasps",
              "grasps of Figure 6 picked by a rule (lowest, median, highest on the handle; the median of another mug), handle to the right, seen from the side<br>"
-             "simplified Panda-like hand (fingers and a narrower palm) at the demonstrated pose, fingers closed on the handle", "m", {"x": 0.0, "y": -1.4, "z": 1.05}, 1100, axes=False)  # fmt: skip
-    fig.update_scenes(xaxis_range=[-0.25, 0.25], yaxis_range=[-0.32, 0.25], zaxis_range=[0.0, 0.2])
-    return fig
+             "simplified Panda-like hand (fingers and a narrower palm) at the demonstrated pose, fingers closed on the handle", "m", None, 500, axes=False)  # fmt: skip
+    return F.zoom(fig, {"x": 0.0, "y": -0.85, "z": 0.6}, [-0.36, 0.36], [-0.14, 0.1], [-0.01, 0.2], 430)
