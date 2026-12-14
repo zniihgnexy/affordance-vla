@@ -1310,3 +1310,26 @@ stored S3-2, B-oracle and round-trip predictions, `scores.json` byte-identical (
 `s5_4_report.py`, `summary.json` byte-identical (successes `M_seen` / `M_tall_thin`: C0 22 / 6, K-GT 18 / 7, K-Pred 7 / 3, K-Pred-Reg 18 / 9). The four summary files in the
 engineer's `s6_3_repro/` have the same sha256 as the originals. The delivery has no figures. Not checked: the closed loop itself (GPU, simulator); the 41 / 17 / 2 is still
 under the old tall-thin truth that S6-1 corrects.
+## 35. Affordance-map report, more on mug grasping: the handle grasp in detail, and a rim template checked in the simulator (AFFO-81; Mac for the report, server CPU only for the simulator, no GPU)
+
+Branch `agent/vla-engineer/affo-81`. Extends the notebook of section 31 (same file `report/2026-12-14_affordance_map_report.ipynb`, new sections 8-12; sections 1-7 keep their conclusions and numbers, `numbers.json` only gains keys). Question from the project lead: the demonstrated handle grasp is low on the handle, not what a person does; is there a rim grasp, and does the map generalise to tall, short, fat and thin mugs?
+
+- **Handle grasp** (section 8, no simulator): the 103 demonstrated grasps of the 12 source mugs, exported by `scripts/affordance/handle_demo_grasps.py` (server, CPU) to `$W/runs/affordance_map_report/handle_demos_v1/` (`grasps.json`, `mugs.npz`). 75 on the handle, 28 on the body wall; 60 of the 75 (80 %) in the lower half of the handle, median 39 % of its height.
+- **Rim template** (section 9): `category:mug_rim`, geometry only (`affordance_vla/affordance/mug_rim.py`, test `tests/affordance/test_mug_rim.py`): ring at category z = 1, radius 1; score 0 within 45 deg of the handle, else (1 - cos phi) / 2; closing radial, approach down. No demonstration.
+- **Rim from depth** (section 10): the registration of section 28 is reused; rim height / radius errors against the true category frame, recomputed from the stored read-outs (`scripts/report/amap_rim.py`): stretched mug 59 frames with a fit, height max 0.04 cm, radius max 0.23 cm; unstretched 60 frames, 0.06 / 0.37 cm. Second layer: the real rim of the 12 source mugs differs from the frame's ring in radius by 0.08 cm (median), -0.53 to +0.30 cm.
+- **Simulator** (section 11): `scripts/affordance/mug_rim_sim.py` with `configs/affordance/mug_rim_v1.yaml` (24 source scenes of CoffeeSetupMug x 5 shapes x 2 yaw seeds = 240 attempts, 12 CPU processes, 34 min). The configuration was committed (server commit `c8fab65`, 21:14) before the registered run started (first attempt 21:21). **Disclosed:** 12 pilot attempts (scenes 0 and 9, folders `rim_pilot_a`, `rim_pilot_b`) were run before; they exposed one mistake in the script's outcome rule (it compared the mug origin with the hand, wrong for tall mugs; now the grasped rim point is compared, `hold_gap_m` 0.03). No parameter was tuned for the success rate. **Result:** 131 of 240 successes (seen 25, tall_thin 33, short_wide 23, tall_wide 24, short_thin 26, each of 48); failures: arrival 53, slipped 47, not_lifted 3, knocked 2, scene error 4 (scene 61: the wide mugs do not fit that counter spot). 131 of the 183 attempts where the hand reached the grasp pose (post-hoc recount, not a registered rate). Not analysed: why the 47 slipped. The simulator's task check was true in 2 attempts (the carry is the demonstration's own path, not a result).
+
+```bash
+# server (estar), repository worktree, CPU only
+source envs/server/robocasa365_env.sh; export PYTHONPATH=$PWD
+"$RC365_PYTHON" scripts/affordance/handle_demo_grasps.py --out $W/runs/affordance_map_report/handle_demos_v1
+"$RC365_PYTHON" scripts/affordance/mug_rim_sim.py --config configs/affordance/mug_rim_v1.yaml     # new folder runs/affordance_map_report/rim_v1; never overwrites an attempt
+"$RC365_PYTHON" scripts/affordance/mug_rim_sim.py --config configs/affordance/mug_rim_v1.yaml --summary
+# Mac (affordance-vla-sim): pull the small results, rebuild, execute, export
+python scripts/report/amap_pull_b.py
+python scripts/report/build_affordance_map_report.py
+python -m nbconvert --to notebook --execute --inplace report/2026-12-14_affordance_map_report.ipynb
+python scripts/report/export_weekly_html.py report/2026-12-14_affordance_map_report.ipynb /tmp/affordance_map_report.html
+```
+
+Outputs on the NAS: `$W/runs/affordance_map_report/{handle_demos_v1,rim_v1,rim_pilot_a,rim_pilot_b}/` (`rim_v1/attempts/*.json` one record per attempt, `moments/`, `frames/`, `config.json`); log `$W/logs/affo81_rim_v1.log`. Tracked in the repository: `report/media/affordance_map_report/inputs/{handle_demos,rim_sim}/`, `rim_frames/`, `template_mug_rim.json`, `registration_rim_example_000.json`. Test: `tests/report/test_affordance_map_report.py` (also reads both templates with the 30-line reader; recounts the simulator successes from the attempt records). Not measured: a real gripper or mug, why attempts slipped, any downstream learner.

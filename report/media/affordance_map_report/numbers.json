@@ -116,5 +116,159 @@
   0.8432787129481818,
   0.9552041328356298,
   1.3263660706207727
- ]
+ ],
+ "handle_demos": {
+  "demo_grasps": 103,
+  "handle_grasps": 75,
+  "body_grasps": 28,
+  "mugs": 12,
+  "lower_half_share": 0.8,
+  "lower_half_count": 60,
+  "t_median": 0.38615167889212104,
+  "t_quartiles": [
+   0.29919385357340333,
+   0.473716191542107
+  ],
+  "t_min": 0.11096586683827567,
+  "t_max": 0.7743484923267954,
+  "z_median": 0.43247014723009214,
+  "z_handle_mid": 0.513362497842646,
+  "hold_width_cm": [
+   3.0956413659852484,
+   2.420777160886592,
+   8.16217140651168
+  ],
+  "below_third": 0.36
+ },
+ "template_peak_z": 0.2609937787055969,
+ "rim_readout": {
+  "M_tall_thin": {
+   "frames": 60,
+   "with_fit": 59,
+   "height_cm_median_abs": 0.023726559746850562,
+   "height_cm_max_abs": 0.041079503159369146,
+   "height_cm_mean": -0.023477346073451248,
+   "radius_cm_median_abs": 0.06493964315725312,
+   "radius_cm_max_abs": 0.23058912497871292,
+   "radius_cm_mean": 0.03950263468667253,
+   "true_radius_cm": 2.863792863743304,
+   "true_height_cm": 11.869738318080158
+  },
+  "M_seen": {
+   "frames": 60,
+   "with_fit": 60,
+   "height_cm_median_abs": 0.020840433914914858,
+   "height_cm_max_abs": 0.05518088330591642,
+   "height_cm_mean": -0.02076825796621699,
+   "radius_cm_median_abs": 0.07558982023522821,
+   "radius_cm_max_abs": 0.3670899576884108,
+   "radius_cm_mean": 0.058866109322096,
+   "true_radius_cm": 3.6400827176722252,
+   "true_height_cm": 9.135306787074288
+  },
+  "example": {
+   "height_err_cm": -0.0407288221409674,
+   "radius_err_cm": -0.0034693121442563174,
+   "contact_err_cm": 0.2627631358814456
+  }
+ },
+ "rim_vs_frame": {
+  "mugs": 12,
+  "radius_gap_cm_median_abs": 0.08357220709345296,
+  "radius_gap_cm_min": -0.526001254550687,
+  "radius_gap_cm_max": 0.2997982571921562,
+  "height_gap_cm_max_abs": 0.008315547845950955
+ },
+ "rim_sim": {
+  "attempts": 240,
+  "successes": 131,
+  "per_shape": {
+   "seen": [
+    25,
+    48
+   ],
+   "tall_thin": [
+    33,
+    48
+   ],
+   "short_wide": [
+    23,
+    48
+   ],
+   "tall_wide": [
+    24,
+    48
+   ],
+   "short_thin": [
+    26,
+    48
+   ]
+  },
+  "reasons": {
+   "ok": 131,
+   "arrival": 53,
+   "knocked": 2,
+   "not_lifted": 3,
+   "slipped": 47,
+   "error": 4
+  },
+  "reasons_per_shape": {
+   "seen": {
+    "ok": 25,
+    "arrival": 12,
+    "knocked": 0,
+    "not_lifted": 0,
+    "slipped": 11,
+    "error": 0
+   },
+   "tall_thin": {
+    "ok": 33,
+    "arrival": 11,
+    "knocked": 0,
+    "not_lifted": 0,
+    "slipped": 4,
+    "error": 0
+   },
+   "short_wide": {
+    "ok": 23,
+    "arrival": 12,
+    "knocked": 1,
+    "not_lifted": 2,
+    "slipped": 8,
+    "error": 2
+   },
+   "tall_wide": {
+    "ok": 24,
+    "arrival": 8,
+    "knocked": 1,
+    "not_lifted": 0,
+    "slipped": 13,
+    "error": 2
+   },
+   "short_thin": {
+    "ok": 26,
+    "arrival": 10,
+    "knocked": 0,
+    "not_lifted": 1,
+    "slipped": 11,
+    "error": 0
+   }
+  },
+  "episodes": 24,
+  "episodes_all_arrival": [
+   26
+  ],
+  "attempts_reachable": 230,
+  "successes_reachable": 131,
+  "reached": 183,
+  "task_success": 2,
+  "picks": {
+   "seen": "ep0004_seen_s1",
+   "tall_thin": "ep0004_tall_thin_s0",
+   "short_wide": "ep0004_short_wide_s1",
+   "tall_wide": "ep0004_tall_wide_s0",
+   "short_thin": "ep0004_short_thin_s0",
+   "sequence": "ep0004_tall_thin_s0"
+  }
+ }
 }
