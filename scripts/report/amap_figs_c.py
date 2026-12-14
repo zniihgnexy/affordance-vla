@@ -16,7 +16,7 @@ import plotly.graph_objects as go
 
 PATH_FROM, PATH_TO = 18, 3  # steps drawn before / after the grasp step
 PALETTE = ["#4575b4", "#8e44ad", "#00a6a6", "#c2185b", "#7a5c00"]
-TILE_X, TILE_Y = 0.26, 0.36
+TILE_X, TILE_Y = 0.30, 0.42
 # tile -> (title, surface key, [(variant key, label)])
 TILES = [
     ("same mug, another grasp on its handle", "shift +1.5 cm",
@@ -68,9 +68,9 @@ def fig_downstream() -> go.Figure:
                                        legendgroup=f"{t}{key}", hoverinfo="name"))  # fmt: skip
             fig.add_trace(F.points(contact, name, color, 10, "diamond", {"color": "black", "width": 2}))
             fig.data[-1].showlegend, fig.data[-1].legendgroup = False, f"{t}{key}"
-        label = F.points([[(t % 2) * TILE_X, (t // 2) * TILE_Y - 0.09, 0.0]], "", "rgba(0,0,0,0)", 1, text=[f"<b>{title}</b>"], mode="text")
+        label = F.points([[(t % 2) * TILE_X, (t // 2) * TILE_Y - 0.12, 0.0]], "", "rgba(0,0,0,0)", 1, text=[f"<b>{title}</b>"], mode="text")
         label.showlegend = False
         fig.add_trace(label)
     return F.layout(fig, "Figure 5. What the map gives downstream training: new checked demonstrations",
                     "grey = the demonstration; coloured = retargeted ones that succeeded in the simulator; paths = gripper centre, 18 steps up to the contact",
-                    "m", {"x": 0.0, "y": -0.65, "z": 0.55}, 720, axes=False)  # fmt: skip
+                    "m", {"x": 0.0, "y": -0.65, "z": 0.55}, 1000, axes=False)  # fmt: skip

@@ -23,6 +23,8 @@ pytest.importorskip("plotly")
 import amap_data as D  # noqa: E402
 import amap_export as EX  # noqa: E402
 import amap_numbers as N  # noqa: E402
+import amap_numbers_b as NB  # noqa: E402
+import amap_rim as RIM  # noqa: E402
 import build_affordance_map_report as B  # noqa: E402
 
 needs_outputs = pytest.mark.skipif(not NOTEBOOK.exists(), reason="the report has not been built")
@@ -59,14 +61,15 @@ def test_the_reader_snippet_is_short_and_reads_both_files(tmp_path: Path) -> Non
     pytest.importorskip("matplotlib")
     lines = [ln for ln in EX.READER.splitlines() if ln.strip() and not ln.strip().startswith("#")]
     assert len(lines) <= 30
-    for name in (EX.TEMPLATE_FILE, EX.REGISTRATION_FILE):
+    for name in (EX.TEMPLATE_FILE, EX.REGISTRATION_FILE, RIM.TEMPLATE_FILE, RIM.REGISTRATION_FILE):
         shutil.copy(MEDIA / name, tmp_path / name)
     cmd = [sys.executable, "-I", "-c", EX.READER]
     run = subprocess.run(cmd, cwd=tmp_path, capture_output=True, text=True, check=True)
     out = run.stdout
-    assert "200 template points placed" in out and (tmp_path / "reader_check.png").stat().st_size > 5000
-    err_cm = float(re.search(r"error ([0-9.]+) cm", out).group(1))
-    assert err_cm < 2.0
+    assert out.count("200 template points placed") == 2 and (tmp_path / "reader_check.png").stat().st_size > 5000
+    kinds = re.findall(r"^(category:\w+) 200", out, re.M)
+    assert kinds == ["category:mug_handle", "category:mug_rim"]
+    assert all(float(e) < 2.0 for e in re.findall(r"error ([0-9.]+) cm", out))
 
 
 def test_exchange_files_hold_the_documented_fields() -> None:
@@ -85,7 +88,7 @@ def test_no_banned_word_anywhere() -> None:
     raw = NOTEBOOK.read_text()
     assert not B.BANNED.search(raw), B.BANNED.search(raw)
     files = [*(MEDIA / "figs").glob("*.json"), MEDIA / "numbers.json"]
-    files += [MEDIA / EX.TEMPLATE_FILE, MEDIA / EX.REGISTRATION_FILE]
+    files += [MEDIA / n for n in (EX.TEMPLATE_FILE, EX.REGISTRATION_FILE, RIM.TEMPLATE_FILE, RIM.REGISTRATION_FILE)]
     for path in files:
         assert not B.BANNED.search(path.read_text()), path.name
 
@@ -107,3 +110,41 @@ def test_source_files_stay_within_500_lines() -> None:
     for path in (ROOT / "scripts/report").glob("amap_*.py"):
         assert len(path.read_text().splitlines()) <= 500, path.name
     assert len((ROOT / "scripts/report/build_affordance_map_report.py").read_text().splitlines()) <= 500
+
+
+def test_the_rim_template_is_a_ring_that_avoids_the_handle() -> None:
+    tpl = json.loads((MEDIA / RIM.TEMPLATE_FILE).read_text())
+    assert tpl["schema"] == "affordance_map_template/v1" and tpl["kind"] == "category:mug_rim"
+    assert len(tpl["score"]) == 360 and max(tpl["score"]) == 1.0
+    assert all(abs(p[2] - 1.0) < 1e-9 and abs(p[0] ** 2 + p[1] ** 2 - 1.0) < 2e-3 for p in tpl["points"])
+    cos45 = 0.7071 + 1e-3  # points within 45 deg of the handle side have x above this
+    near_handle = [s for p, s in zip(tpl["points"], tpl["score"]) if p[0] > cos45]
+    assert near_handle and max(near_handle) == 0.0
+
+
+def test_the_rim_errors_are_recomputable_from_the_files() -> None:
+    reg = json.loads((MEDIA / RIM.REGISTRATION_FILE).read_text())
+    e = RIM.example_rim()
+    out, truth = reg["output"], reg["truth"]
+    assert out["rim_height_m"] == pytest.approx(e["fit"]["height_m"])
+    assert truth["rim_height_m"] == pytest.approx(e["truth"]["height_m"])
+    assert 100 * (out["rim_radius_m"] - truth["rim_radius_m"]) == pytest.approx(e["radius_err_cm"])
+    stats = RIM.rim_errors(D.load_readouts("M_tall_thin"))
+    assert stats["with_fit"] == 59 and stats["height_cm_max_abs"] < 0.1 and stats["radius_cm_max_abs"] < 0.3
+
+
+def test_the_handle_grasp_numbers_are_recounted_from_the_demonstrations() -> None:
+    h = NB.H.numbers()
+    assert (h["demo_grasps"], h["handle_grasps"], h["body_grasps"], h["mugs"]) == (103, 75, 28, 12)
+    assert h["lower_half_count"] == 60 and round(h["t_median"], 2) == 0.39
+
+
+@pytest.mark.skipif(not (RIM.RIM_SIM / "attempts.json").exists(), reason="the simulator attempts have not been pulled")
+def test_the_simulator_counts_are_recounted_from_the_attempt_records() -> None:
+    rows = RIM.attempts()
+    ps = RIM.per_shape(rows)  # asserts success <=> reason ok on every record
+    assert sum(p["attempts"] for p in ps.values()) == len(rows) == 240
+    assert sum(p["success"] for p in ps.values()) == sum(1 for r in rows if r["reason"] == "ok")
+    assert len({r["id"] for r in rows}) == len(rows)
+    cfg = json.loads((RIM.RIM_SIM / "config.json").read_text())
+    assert list(RIM.shapes()) == list(RIM.SHAPE_ORDER) and cfg  # the configuration was recorded with the run

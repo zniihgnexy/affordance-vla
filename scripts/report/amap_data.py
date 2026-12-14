@@ -9,12 +9,14 @@ point. All vectors are unit vectors; points of the real scenes are in metres in 
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))  # `affordance_vla` (the rim template of section 9) is imported by the added sections
 MEDIA = ROOT / "report/media/affordance_map_report"
 INPUTS = MEDIA / "inputs"
 HIT_CM, WRONG_CM = 3.0, 10.0  # the registered classes of EXPERIMENTS.md section 28: hit <= 3 cm, offset, wrong > 10 cm or no answer

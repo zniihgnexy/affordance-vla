@@ -116,7 +116,7 @@ def fig_template() -> go.Figure:
 
 # ------------------------------------------------------------------ figure 2: the template carried to other mugs
 
-COLS, SLOT_X, SLOT_Y = 3, 0.21, 0.36  # the six mugs sit on a 3 x 2 grid; each is turned so that its handle points to the camera (-y)
+COLS, SLOT_X, SLOT_Y = 3, 0.21, 0.42  # the six mugs sit on a 3 x 2 grid; each is turned so that its handle points to the camera (-y)
 MUGS = ("mug_4", "mug_5", "mug_7", "mug_8", "mug_9", "tall_thin")
 
 
@@ -155,11 +155,11 @@ def fig_across_objects() -> go.Figure:
             fig.add_trace(tr)
         fig.add_trace(points(ct, "label contact", TRUTH, 7, "diamond", {"color": "black", "width": 2}))
         fig.data[-1].showlegend = first
-        label = points([[shift[0], shift[1], 0.125]], "", "rgba(0,0,0,0)", 1, text=[mug_landing_text(name, nums)], mode="text")
+        label = points([[shift[0], shift[1], 0.15]], "", "rgba(0,0,0,0)", 1, text=[mug_landing_text(name, nums)], mode="text")
         label.showlegend = False
         fig.add_trace(label)
     layout(fig, "Figure 2. Across objects: the same template laid on six mugs it was not built from",
                   "five target mugs + one stretched mug, on a 3 x 2 grid; landing = share of held-out grasps whose contact lands on the map (pass line 0.8, axis 20 deg)",
-                  "m", {"x": 0.0, "y": -0.45, "z": 0.3}, 700, axes=False)  # fmt: skip
-    fig.update_scenes(xaxis_range=[-0.26, 0.26], yaxis_range=[-0.3, 0.3], zaxis_range=[-0.02, 0.2])
+                  "m", {"x": 0.0, "y": -0.7, "z": 0.47}, 1000, axes=False)  # fmt: skip
+    fig.update_scenes(xaxis_range=[-0.26, 0.26], yaxis_range=[-0.26, 0.26], zaxis_range=[-0.02, 0.2])
     return fig

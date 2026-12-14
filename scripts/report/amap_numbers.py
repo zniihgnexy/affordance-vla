@@ -50,7 +50,7 @@ def table_rows(v: dict) -> list[tuple[str, str, str, str]]:
     return [
         ("Template: source objects / demonstrated grasps", f"{v['template_sources']} mugs / {v['template_grasps']}", "section 26", "template file meta"),
         ("Mug template on the five held-out mugs: landing / closing-axis median", f"{v['mug_landing']:.3f} / {v['mug_axis']:.1f} deg ({v['mug_grasps']} grasps)", "section 26", "transfer check file"),
-        ("Mug template on the stretched mug (0.8 x 0.8 x 1.3): landing / axis", f"{v['tall_landing']:.3f} / {v['tall_axis']:.1f} deg (below the 0.8 line)", "section 26 (record table, notebook report/experiments/2026-12-10_s4_1_category_review.ipynb)", "shape-variant check file"),
+        ("Mug template on the stretched mug (0.8 x 0.8 x 1.3): landing / axis", f"{v['tall_landing']:.3f} / {v['tall_axis']:.1f} deg (below the 0.8 line)", "section 26 (record table)", "shape-variant check file"),
         ("Drawer template on held-out drawer handles: landing / axis", f"{v['drawer_landing']:.3f} / {v['drawer_axis']:.1f} deg (not passed)", "section 26", "transfer check file"),
         ("Depth-only read-out, stretched mug, 60 frames: hit <= 3 cm / offset / wrong", f"{c['M_tall_thin']['hit']} / {c['M_tall_thin']['offset']} / {c['M_tall_thin']['wrong']}", "section 28", "recounted from the 60 read-outs and truths; matches the scores file"),
         ("... closing axis / approach direction, median angle to truth", f"{a['M_tall_thin'][0]:.1f} / {a['M_tall_thin'][1]:.1f} deg", "section 28", "recomputed from the stored read-outs"),
