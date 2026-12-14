@@ -1254,3 +1254,16 @@ category label was carried by the instance pose onto mugs whose handle sits at a
 offline 41 / 17 / 2 and the 19 "record wrong" episodes here); the truth was not corrected and nothing was recomputed with it. Reading: route B gives the K-GT policy the same
 success as the true plan (`M_seen` 18 vs 18, `M_tall_thin` 9 vs 7) and +10.0 points [+1.7, +20.0] over the 2D head on `M_tall_thin`, so the map-prediction loss of S5-1 is
 gone; the retained-gain line cannot be judged because K-GT itself is not above C0; the episodes still fail after contact (31 of 60 followed but failed).
+
+## 31. Affordance-map report: a stand-alone notebook about the map across objects and locations (AFFO-79; Mac, CPU, no GPU, no new experiment)
+
+Branch `agent/vla-engineer/affo-79`. English notebook `report/2026-12-14_affordance_map_report.ipynb` (5 interactive 3D figures, each with a PNG of 1800 px; the words "policy", model names and internal stage numbers are not used on purpose, the report is meant to be taken out of the project). It only re-reads results of sections 26, 28 and 29 and adds no number of its own. Two exchange files for other projects: `report/media/affordance_map_report/template_mug_handle.json` and `registration_example_000.json` (schemas `affordance_map_template/v1`, `affordance_map_registration/v1`). Code: `scripts/report/amap_*.py`, `build_affordance_map_report.py`; test `tests/report/test_affordance_map_report.py` (banned words, quoted numbers, the 30-line reader of the two files).
+
+```bash
+python scripts/report/amap_pull.py                       # optional: re-read the small inputs from the NAS (read-only, about 2 MB after slimming)
+python scripts/report/build_affordance_map_report.py     # figures, PNGs, the two JSON files, numbers.json, the notebook (about 2 min)
+python -m nbconvert --to notebook --execute --inplace report/2026-12-14_affordance_map_report.ipynb
+python scripts/report/export_weekly_html.py report/2026-12-14_affordance_map_report.ipynb /tmp/affordance_map_report.html   # self-contained, not tracked
+```
+
+(All in the Mac environment of `envs/local/`.) Recomputed from the stored read-outs and truth files: depth-only read-out on `M_tall_thin` 41 / 17 / 2 (hit / offset / wrong), closing / approach median 9.6 / 10.1 deg; `M_seen` 44 / 15 / 1; both match section 28. The paste of the category map on the observed points of example #000 (frame rebuilt from the stored fit) gives the stored read-out point to 0.0 mm. Not measured: a downstream learner trained on the retargeted data; noise of a real depth sensor.

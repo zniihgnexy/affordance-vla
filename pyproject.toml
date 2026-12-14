@@ -37,6 +37,7 @@ select = ["E", "F", "W", "I"]
 "scripts/report/r0_review_text.py" = ["E501"]  # the R0 notebook text (AFFO-65)
 "scripts/report/r2_review_text.py" = ["E501"]  # the R2 notebook text (AFFO-66)
 "scripts/report/s5_4_review_text.py" = ["E501"]  # the S5-4 notebook text (AFFO-73)
+"scripts/report/amap_*.py" = ["E501"]  # the affordance-map report: figure titles and captions (AFFO-79)
 
 [tool.ruff.lint.isort]
 known-first-party = ["affordance_vla"]

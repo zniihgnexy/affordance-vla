@@ -1,0 +1,74 @@
+{
+ "shift +1.5 cm": {
+  "sample": "cf_CoffeeSetupMug_0002_shift_m_+0.015",
+  "family": "shift_m",
+  "value": 0.015,
+  "kept": true,
+  "success": true,
+  "success_step": 170,
+  "replay_success": true
+ },
+ "shift -1.5 cm": {
+  "sample": "cf_CoffeeSetupMug_0002_shift_m_-0.015",
+  "family": "shift_m",
+  "value": -0.015,
+  "kept": true,
+  "success": true,
+  "success_step": 176,
+  "replay_success": true
+ },
+ "shift -3 cm": {
+  "sample": "cf_CoffeeSetupMug_0002_shift_m_-0.030",
+  "family": "shift_m",
+  "value": -0.03,
+  "kept": true,
+  "success": true,
+  "success_step": 169,
+  "replay_success": true
+ },
+ "turn +30 deg": {
+  "sample": "cf_CoffeeSetupMug_0002_azimuth_deg_+30.000",
+  "family": "azimuth_deg",
+  "value": 30.0,
+  "kept": true,
+  "success": true,
+  "success_step": 171,
+  "replay_success": true
+ },
+ "other mug (as placed)": {
+  "sample": "cfa_CoffeeSetupMug_0002_mug_18_as_placed",
+  "family": "swap_mug",
+  "value": 0.0,
+  "kept": true,
+  "success": true,
+  "success_step": 168,
+  "replay_success": true
+ },
+ "other mug (handle aligned)": {
+  "sample": "cfa_CoffeeSetupMug_0002_mug_13_handle_aligned",
+  "family": "swap_mug",
+  "value": 0.0,
+  "kept": true,
+  "success": true,
+  "success_step": 168,
+  "replay_success": true
+ },
+ "drawer slid +3 cm": {
+  "sample": "cf_OpenDrawer_0000_slide_m_+0.030",
+  "family": "slide_m",
+  "value": 0.03,
+  "kept": true,
+  "success": true,
+  "success_step": 170,
+  "replay_success": true
+ },
+ "drawer slid -3 cm": {
+  "sample": "cf_OpenDrawer_0000_slide_m_-0.030",
+  "family": "slide_m",
+  "value": -0.03,
+  "kept": true,
+  "success": true,
+  "success_step": 169,
+  "replay_success": true
+ }
+}
