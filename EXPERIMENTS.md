@@ -1143,6 +1143,8 @@ labels, and the like-for-like 2D control (AFFO-66's category-label head) is adde
 The 32 B-geo offsets (3.1-5.8 cm; `offset_geom71.json`) differ by cell. On `M_seen` the reading is at the right azimuth (5 deg) but low: the truth is at 0.72 of the
 body height and B-geo reads at 0.27. On `M_tall_thin` it is about 50 deg around the body from the truth (3.3 cm sideways) and somewhat high (0.38 of the body height, truth 0.26). Whether those tall-thin truth points still lie
 on the handle has not been checked; this bears on the benchmark truth and is to be looked at in the AFFO-72 acceptance.
+Correction (VLA Lead, 2026-12-15): 15 of the 120 mug truth points (`M_tall_thin` 12, `M_seen` 3) lie on the cup body, not on the handle. Against the repaired truth
+`benchmark_truth_v2` B-geo is `M_tall_thin` 52 / 6 / 2 (86.7 %) and `M_seen` 47 / 12 / 1; see section 32. The numbers above are against the old truth and stay as they were.
 
 ## 29. Route A: affordance map head on the point cloud, scored on the S5 offline benchmark (AFFO-72, S5-3 of AFFO-49; server, CPU for frames and cache, GPU 1.72 h in 11 queue jobs, 2.1 h approved)
 
@@ -1254,6 +1256,8 @@ category label was carried by the instance pose onto mugs whose handle sits at a
 offline 41 / 17 / 2 and the 19 "record wrong" episodes here); the truth was not corrected and nothing was recomputed with it. Reading: route B gives the K-GT policy the same
 success as the true plan (`M_seen` 18 vs 18, `M_tall_thin` 9 vs 7) and +10.0 points [+1.7, +20.0] over the 2D head on `M_tall_thin`, so the map-prediction loss of S5-1 is
 gone; the retained-gain line cannot be judged because K-GT itself is not above C0; the episodes still fail after contact (31 of 60 followed but failed).
+Correction (VLA Lead, 2026-12-15): the truth inference above was checked and repaired in S6-1 (section 32). Against `benchmark_truth_v2` the K-Pred-Reg start-point pick
+on `M_tall_thin` is 52 / 6 / 0 / 2 (median 2.0 -> 1.4 cm); the closed-loop success counts above do not depend on the truth and were not rerun.
 
 ## 31. Affordance-map report: a stand-alone notebook about the map across objects and locations (AFFO-79; Mac, CPU, no GPU, no new experiment)
 
@@ -1268,6 +1272,39 @@ python scripts/report/export_weekly_html.py report/2026-12-14_affordance_map_rep
 
 (All in the Mac environment of `envs/local/`.) Recomputed from the stored read-outs and truth files: depth-only read-out on `M_tall_thin` 41 / 17 / 2 (hit / offset / wrong), closing / approach median 9.6 / 10.1 deg; `M_seen` 44 / 15 / 1; both match section 28. The paste of the category map on the observed points of example #000 (frame rebuilt from the stored fit) gives the stored read-out point to 0.0 mm. Not measured: a downstream learner trained on the retargeted data; noise of a real depth sensor.
 
+## 32. Benchmark truth repair for the tall-thin mug and offline re-scoring (AFFO-82, S6-1 of AFFO-49; server CPU only, GPU 0 h)
+
+> On `main` this section has the record, the four figures in `report/media/s6_1_truth_audit/`, this section, README entry 43 and the key `s6_1_truth_v2` in
+> the two `summary.json` files (VLA Lead, 2026-12-15, after acceptance). The code and tests named below stay on `agent/vla-engineer/affo-82` (`db91254`); run the
+> commands from a checkout of that branch. They go into the integration branch `agent/vla-engineer/affo-85` together with S6-2 (section 33).
+
+Record: `docs/vla/2026-12-14_VLA_branch_类别泛化_S6-1_瘦高杯基准真值修正.md` (no main conclusion). S5's benchmark truth point (peak of the category field `category:mug_handle`) lies on the cup body, 3.85-4.02 cm from the handle, in 15 of 120 mug frames (`M_tall_thin` 12/60, `M_seen` 3/60). Cause measured: not the frame azimuth (old frame x axis within 1-14 deg of the handle on these frames) but the field maximum sitting on the body wall when the handle faces away from the robot (field 1.00 on the wall, 0.43 / 0.60 best on the handle). Rule of the new truth `benchmark_truth_v2` (fixed before scoring): a frame whose old truth is > 1.0 cm from the handle gets the frame rotated to the measured handle azimuth AND the label read on handle points only; all other truth files are byte copies (0.5-1.0 cm frames are kept as exceptions, listed in the record). Old truth and old result folders are not touched (sha256 before/after in `old_sha256.json`, `old_files_check.json`). Handle geometry: own finder `affordance_vla/affordance/s6_handle.py` on mesh surface points dumped from the simulator (`affordance_vla/sim/s6_geom_dump.py`, CPU software rendering, benchmark seeds). Code: `affordance_vla/affordance/s6_{handle,audit,truth}.py`, `affordance_vla/viz/s6_figs.py`, `scripts/affordance/s6_1_*.py`, tests `tests/test_s6_{handle,truth}.py`. No existing code path changed; the two `summary.json` files only gained the key `s6_1_truth_v2` (`s6_1_pick_v2.py --apply`).
+
+```bash
+# repo root on the server; W=/mnt/nas/xinyizheng/affordance_vla; outputs in $W/runs/rc365_category/s6_1_v1/
+bash scripts/affordance/s6_1_run_all.sh            # audit, truth v2, re-score, affected counts, k_pred_pick, figures, old-file check (numpy, ~2 min)
+bash scripts/affordance/s6_1_run_all.sh --dump     # also the simulator geometry dump of the 120 frames first (CPU, ~40 min)
+python scripts/affordance/s6_1_pick_v2.py --run $W/runs/rc365_category/s6_1_v1 --apply   # writes the s6_1_truth_v2 key into the two summary.json
+```
+
+Result (60 frames per cell; hit <= 3 cm / offset 3-10 / wrong, old truth -> v2): old truth is 0.5 cm or less from the handle in 51 of 60 `M_seen` and 46 of 60 `M_tall_thin` frames, 0.5-1.0 cm in 6 and 2, more than 1.0 cm in 3 and 12 (the changed frames). All 15 new points 0.02-0.08 cm from the handle; points moved 4.5-5.3 cm. `M_tall_thin`: B-geo 41/17/2 -> **52/6/2** (hit 68.3 -> 86.7 %, wrong 3.3 %), B-oracle 44/15/1 -> 52/7/1, route A main 5/7/48 unchanged, no_vlm 9/11/40 unchanged, frames_654 14/21/25 -> 15/20/25, 2D head 4/23/33 unchanged, S3-2 0/25/35 -> 0/24/36. The offline line (`M_tall_thin` hit >= 50 %, wrong <= 10 %) is judged the same for every method before and after (B-geo and B-oracle pass; the others do not). `M_seen`: B-geo 44/15/1 -> 47/12/1, 2D head 4/23/33 -> 5/22/33, route A main 2/4/54 -> 3/3/54. Counted, not changed: K-GT closed-loop plans with the contact on the body `M_seen` 3/60, `M_tall_thin` 12/60 (K-GT success on them 2/3 and 1/12); S4-1 training labels more than 1 cm off the handle 16/102 (demonstrated contact off the handle 52/102). `k_pred_pick` recomputed per cell from the episodes: 4/23/33/0 in both cells (as published), 0 of 60 identical errors, 41/60 same class: a coincidence of different data, not a wiring error; against v2 truth K-Pred-Reg `M_tall_thin` 52/6/0/2 (median 2.0 -> 1.4 cm). Old truth files 180/180 hash-identical; no result folder of S5 changed. Not done: roundtrip reference rebuilt for v2, any closed-loop rerun, relabelling of S4-1 data.
+
+VLA Lead acceptance (2026-12-15, round 1 at `db91254`; outputs in `$W/runs/rc365_category/affo82_accept/`): passed. Mac (12-14): two own commits on `be2c8a2`, no
+baseline commit, largest new file 180 lines, pytest 1037 passed / 6 skipped, ruff clean, the two `summary.json` only gain `s6_1_truth_v2`, the four figures open and every
+panel has data. Server (12-15, after the SSH outage of 12-14 16:31 - 12-15 10:12 UTC): fresh worktree at `db91254`, pytest 1046 passed / 3 skipped, ruff clean; steps 2-8
+rerun into `affo82_accept/run/` (geometry linked from `s6_1_v1`, no `--apply`): 309 of 309 output files byte-identical to the engineer's, the four figures byte-identical to
+the committed PNGs; old result files unchanged (`s5_2_reg_v1/scores/scores.json` `ae3adc3e...`, S5-4 and S5-1 `eval/summary.json` `3db4e657...`, `2a88118c...`).
+Independent plain-numpy check `affo82_accept/acc_s61.json` (no repo code; my own handle finder: points sticking out of the fitted body circle, coarser than the
+engineer's): the old manifest sha256 equals the one in the S5-2 record and 180 of 180 old truth files match it; the 15 changed frames lie 3.40-3.67 cm from my handle
+under the old truth and 0.02-0.08 cm under v2; no unchanged frame is more than 0.5 cm away (largest v2 distance 0.37 cm); the offline scores of the 2D head, route A main,
+B-geo, B-oracle and S3-2 match the record in both cells under both truths; `k_pred_pick` per cell 4 / 23 / 33 / 0 in both, 0 of 60 identical errors, 41 same class.
+Spot check (old -> v2, cm from my handle): `M_tall_thin_002` 3.65 -> 0.05, `M_tall_thin_008` 3.40 -> 0.08, `M_seen_013` 3.67 -> 0.02; the kept exceptions `M_seen_008`
+0.37 and `M_tall_thin_052` 0.35 (0.53 and 0.83 by the engineer's finder; both at the root of the handle). Truth definition accepted: the label is `mug_handle`, so the
+truth belongs on the handle; that the rule was fixed before the scores were seen cannot be checked (code and documents were pushed together). Limitation: route B
+itself reads the handle peak of the category map placed at the observed handle azimuth, nearly the rule that defines v2, so B-geo's 86.7 % measures registration to
+the category definition, not independent evidence; the independent evidence stays the closed-loop success, which v2 does not change (no rerun). Route A and the 2D
+head hardly move under v2. The 15 changed frames come from 3 mugs (appendix figure 04). The roundtrip line drops under v2 (`M_tall_thin` 60/0/0 -> 48/12/0) only
+because its reference was not rebuilt for v2 (record section 10).
 
 ## 34. Integration branch: AFFO-20 and the stage 2-5 code in one testable branch (AFFO-85, S6-3 of AFFO-49; Mac and server, CPU only, no GPU, no new experiment)
 
