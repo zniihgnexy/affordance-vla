@@ -1184,3 +1184,32 @@ matches 82 of 82 values. `frame_match` mismatches 0. GPU 1.033 h of 2.5 h (trial
 route-B reads 3-10 cm off, 12 are 41-62 deg round the body from the true contact; there the true contact lies 0.1-0.5 cm outside the fitted body circle and 1.9-3.2 cm from the
 nearest handle point (not on the handle; route B's read is), in the 41 hits it lies 1.2 cm outside the circle (median) and 0.3 cm from a handle point. Not done: K-Pred-PC, route A,
 `D_seen`, a byte-level before/after comparison of the AFFO-66 pages.
+
+## 33. Direction ablation: does the closed-loop policy use the plan's direction? K-GT-Dwrong / K-GT-Dnone (AFFO-83, S6-2 of AFFO-49; server, GPU 1.849 h through the queue, one closed-loop job at a time)
+
+Record: `docs/vla/2026-12-16_VLA_branch_类别泛化_S6-2_方向消融.md`. Two new groups on AFFO-66's K-GT checkpoint (`s5_1_K_GT_merged_4000`, not retrained), same scenes, seeds, chunking and `clients=12` as K-GT; cells `M_seen`, `M_tall_thin`,
+60 episodes each. **K-GT-Dwrong:** the plan's `approach` and closing line turned 90 deg about the world vertical axis (`R_b^T Rz(90) R_b` in the base frame). **K-GT-Dnone:** both set to zeros (what the S3-1 `keep` switch does
+to a slice it does not keep). Only the vector sent to the policy changes (`PlanFeed._given` hook, default unchanged; `plan` and `plan_unedited` are both logged per query); the oracle's measurements keep the true label. K-GT is
+AFFO-66's `episodes.jsonl` (not rerun), paired by seed. Config `configs/rc365/s6_2/eval.yaml` (extends `../s5_1/eval.yaml`, adds the two groups). Code: `affordance_vla/analysis/{direction_edit,s6_2_stats}.py`,
+`affordance_vla/sim/rc365_plan_feed{,_cat}.py` (hook), `scripts/rc365/{s5_1_client.py (group names),run_s6_2_eval_gpu.sh,s6_2_report.py,s6_2_plot_example.py,s6_2_run_record.py}`. Pre-registration commit `0ab0f06`
+(2026-12-15 00:16:04 server local, before the first job at 00:17); only `7c60ce8` (figure and run-record scripts) after it. One old test changed: `test_s5_4_kpred_reg.py::test_client_groups_and_feeds` (group set, `edit=` in the mock).
+Outputs only in `$W/runs/rc365_category/s6_2_v1/` (`eval/summary.json`, `eval/table.md`, `figures/example.png`, `run_record.json`).
+
+```bash
+# repo root on the server; W=/mnt/nas/xinyizheng/affordance_vla. GPU: queue only, one closed-loop job at a time (look at queue/status.tsv first)
+bash scripts/server/submit_queue_job.sh 164 s6_2_eval_K-GT-Dwrong 24000 1 "cards=0 1 2 3 5 6 7" -- env GROUP=K-GT-Dwrong bash $PWD/scripts/rc365/run_s6_2_eval_gpu.sh
+bash scripts/server/submit_queue_job.sh 164 s6_2_eval_K-GT-Dnone  24000 1 "cards=0 1 2 3 5 6 7" -- env GROUP=K-GT-Dnone  bash $PWD/scripts/rc365/run_s6_2_eval_gpu.sh
+python scripts/rc365/s6_2_report.py                      # summary.json + table.md + plan-vector audit (CPU, standard library)
+python scripts/rc365/s6_2_plot_example.py --out $W/runs/rc365_category/s6_2_v1/figures/example.png
+python scripts/rc365/s6_2_run_record.py --commit <sha> --prereg-commit 0ab0f06
+```
+
+Result (60 paired episodes per cell; successes `M_seen` / `M_tall_thin`): K-GT 18 / 7, **K-GT-Dwrong 15 / 8**, **K-GT-Dnone 19 / 12**. Paired differences to K-GT (success points; direction errors are medians of
+per-episode differences in degrees, 95 % bootstrap intervals, 10000 resamples, seed 20261210): Dwrong `M_seen` success -5.0 [-20.0, +8.3], closing line +0.1 [-1.0, +1.7], approach +2.4 [-1.2, +10.6] (26 pairs);
+Dwrong `M_tall_thin` +1.7 [-10.0, +11.7], +0.1 [-0.9, +1.8], -1.5 [-10.7, +3.1]; Dnone `M_seen` +1.7 [-11.7, +15.0], -0.0 [-0.6, +0.5], +3.3 [-1.3, +6.9]; Dnone `M_tall_thin` +8.3 [-1.7, +18.3], -0.0 [-0.9, +1.0], -3.9 [-8.0, +1.9].
+Pre-registered verdicts: **D-wrong "weak"** on both cells (neither "used" clause met; the approach interval end +10.6 / -10.7 passes +-10 deg, so not "not used"); **D-none "not used"** on both cells. The gripper's closing line at the first event
+stays as close to the true line as K-GT's (median error 16.8 / 21.2 deg K-GT, 18.0 / 20.3 Dwrong, 15.5 / 19.3 Dnone) although D-wrong was given a line 90 deg off. First contact <= 5 cm: K-GT 58 / 56, Dwrong 58 / 53, Dnone 58 / 54.
+Plan-vector audit: 120 / 120 episodes per group pass (Dwrong 8280 queries, 3721 with a direction, max difference outside approach and closing 0; Dnone 8079 queries, 3121 with a direction, the two fields all zero);
+seed / scene mismatches against K-GT 0. The approach direction turned only a median 56 deg (3.6-90.0) because K-GT's approach is mostly vertical (closing line median 89.9 deg). Inference: the policy hardly reads the plan's
+direction in the closed loop (consistent with S3-1's 0-9 % action change). GPU 1.849 h of 2.0 h (trial 0.183 h + Dwrong 0.833 h + Dnone 0.833 h, cards 3 / 0 / 0). Not done: `D_seen`, other checkpoints, a retrained policy,
+turning the approach by a full 90 deg (another axis), a rebase onto the current `main` (this branch holds stage 2-5 code that `main` does not yet have).
