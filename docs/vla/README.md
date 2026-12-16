@@ -184,6 +184,8 @@
 
 - [Affordance map 报告补充（2026-12-14，AFFO-81）](../../report/2026-12-14_affordance_map_report.ipynb)：同一份 notebook 加了第 8–13 节：示范的 103 次抓取 75 次在把手上、60/75 在下半段；杯沿模板（没有示范抓杯沿）在五种高矮胖瘦上；只用两张深度图读杯沿，误差中位：高度约 0.02 cm、半径约 0.07 cm（`M_tall_thin` 59 帧、`M_seen` 60 帧）；杯沿抓取仿真 131/240（只用 CPU，配置先于正式运行登记）；图 2、5–10 放大，图 10b 是两指分在杯壁两侧的近景；第 2、3、5、9 节和附录第 13 节补进以前报告里只讲 map 的图，图注都写明来源报告。`EXPERIMENTS.md` 第 35 节。
 
+- [周报 · 第七周：2026-12-14 至 12-20（组会用英文版，AFFO-86，12-16 写成，周内未完）](../../report/2026-12-14_weekly_review.ipynb)：英文；阶段 1–5 结论一页、阶段 6 进度（S6-1 真值修正、S6-3 整合分支已验收，S6-2 pending）、两份 affordance map 报告、算力和服务器断线、结果表和两周计划的待决问题；只用 Mac CPU，不含新实验数字。由 `scripts/report/build_weekly_2026_12_14.py`（先跑 `build_weekly_2026_12_14_figures.py`）生成。
+
 - [周报 · 第六周：2026-12-07 至 12-13（组会用英文版，AFFO-76）](../../report/2026-12-07_weekly_review.ipynb)：英文；一个例子（`M_tall_thin` 第 0 个回合）讲透整条 pipeline，每节一张大图（S1-1 到 S5-4），3D 图可交互，结果表和待决事项；由 `scripts/report/build_weekly_2026_12_07.py` 生成（先跑 `build_ex000_figures.py`），`export_weekly_html.py` 导出自包含 HTML（不入 git）。
 
 - [项目会议汇报：2026-12-03](../../report/2026-12-03_proposal_briefing.ipynb)：英文，自顶向下讲 proposal：问题、面向动作的交互表示、它从哪来、模型、怎么训练动作去用它、怎么证明泛化、已有证据、下一步；视频都嵌在里面。由 `scripts/report/build_briefing_2026_12_03.py` 生成（在 `affordance-vla-sim` 里跑）。AFFO-20 的厨房视频和数字当时还在验收，notebook 里已标明。
