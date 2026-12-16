@@ -62,6 +62,9 @@ EXPERIMENTS.md       every experiment's command and settings
 One weekly review per London calendar week (Monday to Sunday), named after its Monday; within a week newer content
 replaces older content. Briefings for meetings sit beside them, named after the meeting day.
 
+- [Weekly review, 14-20 Dec](report/2026-12-14_weekly_review.ipynb) — in English, for the group meeting and the planning of the next two weeks (AFFO-86, written 16 Dec): stages 1-5 on one page,
+  stage 6 so far (S6-1 truth repair, S6-3 integration branch, S6-2 pending), the affordance-map reports, compute, results table and open questions. Built by
+  `scripts/report/build_weekly_2026_12_14.py` after `scripts/report/build_weekly_2026_12_14_figures.py`; `scripts/report/export_weekly_html.py` makes a self-contained HTML (not tracked).
 - [Weekly review, 7-13 Dec](report/2026-12-07_weekly_review.ipynb) — in English, for the group meeting (AFFO-76): one mug (`M_tall_thin` #0) told through the whole
   pipeline, one big figure per section (S1-1 ... S5-4), interactive 3D for the map and the closed-loop paths, a results table and the open decisions. Built by
   `scripts/report/build_weekly_2026_12_07.py` after `scripts/report/build_ex000_figures.py`; `scripts/report/export_weekly_html.py` makes a self-contained HTML (not tracked).

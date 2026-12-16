@@ -30,6 +30,15 @@ def layout(fig: go.Figure, title: str, sub: str, units: str = "m", eye: dict | N
     return fig
 
 
+def zoom(fig: go.Figure, eye: dict, x: list, y: list, z: list, height: int, width: int = 1100) -> go.Figure:
+    """Perspective camera on tight ranges. An orthographic 3D scene is fitted to the shorter side of its canvas, so objects stay small; a
+    perspective camera zooms. Used for rows of objects seen from the front (same depth, so the same size); the canvas is `width` x `height`
+    CSS pixels and the PNG is rendered from it at a higher pixel ratio (`ex000_style.export_png`)."""
+    fig.update_layout(width=width, height=height, margin={"l": 0, "r": 0, "t": 90, "b": 0})
+    fig.update_scenes(camera_projection_type="perspective", camera_eye=eye, xaxis_range=x, yaxis_range=y, zaxis_range=z)
+    return fig
+
+
 def points(p, name, color, size, symbol="circle", line=None, text=None, mode="markers") -> go.Scatter3d:
     p = np.atleast_2d(np.asarray(p, float))
     marker = {"size": size, "color": color, "symbol": symbol}
@@ -116,8 +125,8 @@ def fig_template() -> go.Figure:
 
 # ------------------------------------------------------------------ figure 2: the template carried to other mugs
 
-COLS, SLOT_X, SLOT_Y = 3, 0.21, 0.36  # the six mugs sit on a 3 x 2 grid; each is turned so that its handle points to the camera (-y)
-MUGS = ("mug_4", "mug_5", "mug_7", "mug_8", "mug_9", "tall_thin")
+COLS, GAP_X, ROW_Z = 3, 0.012, 0.135  # two rows of three, all at the same depth (the second row is above the first); each mug is turned so that its handle points to the camera (-y)
+MUGS = ("mug_4", "mug_5", "tall_thin", "mug_7", "mug_8", "mug_9")  # the stretched (tall) mug is in the top row, which has room above it
 
 
 def mug_landing_text(name: str, nums: dict) -> str:
@@ -132,12 +141,21 @@ def fig_across_objects() -> go.Figure:
     """Figure 2: one template, six mugs it was not built from, in one scene (each turned so that its contact faces the camera)."""
     carried, nums = D.load_carried(), D.load_numbers()
     fig = go.Figure()
-    for k, name in enumerate(MUGS):
+    frames = {}
+    for name in MUGS:
+        pts, contact = carried[name]["surface_base"].astype(float), np.asarray(carried[name]["contact"], float)
+        rot, c0 = D.upright(pts, contact, -90.0)
+        x = (pts - c0) @ rot.T
+        frames[name] = (rot, c0, x[:, 0].min(), x[:, 0].max())
+    for k, name in enumerate(MUGS):  # mugs of one row sit side by side, each as wide as it is, centred on the figure
+        row, col = divmod(k, COLS)
+        names = MUGS[row * COLS:(row + 1) * COLS]
+        wid = [frames[n][3] - frames[n][2] for n in names]
+        left = -(sum(wid) + GAP_X * (COLS - 1)) / 2 + sum(wid[:col]) + GAP_X * col
         d, first = carried[name], k == 0
         pts, contact = d["surface_base"].astype(float), np.asarray(d["contact"], float)
-        rot, c0 = D.upright(pts, contact, -90.0)
-        row, col = divmod(k, COLS)
-        shift = np.array([(col - (COLS - 1) / 2) * SLOT_X, (row - 0.5) * SLOT_Y, 0.0])
+        rot, c0, xmin, _ = frames[name]
+        shift = np.array([left - xmin, 0.0, (1 - row) * ROW_Z])
         floor = np.array([0, 0, pts[:, 2].min()])
         move = lambda p: (np.atleast_2d(p) - c0 - floor) @ rot.T + shift  # noqa: E731
         p, ct = move(pts), move(contact)[0]
@@ -149,17 +167,17 @@ def fig_across_objects() -> go.Figure:
         hot = hot[np.argsort(score[hot])]
         sc = score_cloud(p[hot], score[hot], "carried map score", 4.4)
         sc.marker.showscale, sc.showlegend = first, first
+        sc.marker.colorbar = {**SCORE_BAR, "orientation": "h", "len": 0.25, "x": 0.86, "y": 0.0, "yanchor": "bottom", "thickness": 10, "title": {"text": "map score", "side": "top"}}
         fig.add_trace(sc)
         fig.add_trace(closing_line(ct, rot @ np.asarray(d["closing"], float), 0.035, first))
         for tr in approach_arrow(ct, rot @ np.asarray(d["approach"], float), 0.06, first):
             fig.add_trace(tr)
         fig.add_trace(points(ct, "label contact", TRUTH, 7, "diamond", {"color": "black", "width": 2}))
         fig.data[-1].showlegend = first
-        label = points([[shift[0], shift[1], 0.125]], "", "rgba(0,0,0,0)", 1, text=[mug_landing_text(name, nums)], mode="text")
+        label = points([[shift[0] + (xmin + frames[name][3]) / 2, shift[1], shift[2] - (0.03 if row == 0 else 0.05)]], "", "rgba(0,0,0,0)", 1, text=[mug_landing_text(name, nums)], mode="text")
         label.showlegend = False
         fig.add_trace(label)
     layout(fig, "Figure 2. Across objects: the same template laid on six mugs it was not built from",
-                  "five target mugs + one stretched mug, on a 3 x 2 grid; landing = share of held-out grasps whose contact lands on the map (pass line 0.8, axis 20 deg)",
-                  "m", {"x": 0.0, "y": -0.45, "z": 0.3}, 700, axes=False)  # fmt: skip
-    fig.update_scenes(xaxis_range=[-0.26, 0.26], yaxis_range=[-0.3, 0.3], zaxis_range=[-0.02, 0.2])
-    return fig
+                  "five target mugs + one stretched mug, two rows of three; landing = share of held-out grasps whose contact lands on the map (pass line 0.8, axis 20 deg)",
+                  "m", None, 1330, axes=False)  # fmt: skip
+    return zoom(fig, {"x": 0.0, "y": -1.52, "z": 0.03}, [-0.19, 0.19], [-0.06, 0.06], [-0.075, 0.285], 1330)

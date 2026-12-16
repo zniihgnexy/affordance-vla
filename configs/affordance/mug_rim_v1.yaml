@@ -1,0 +1,37 @@
+# AFFO-81: rim grasps of mugs of five shapes in the simulator (server, CPU only, <= 12 processes, no GPU).
+# One attempt = (source demonstration, shape, yaw seed). The parameters below are fixed and committed BEFORE the registered run
+# (`runs/affordance_map_report/rim_v1`). Before that, 12 pilot attempts (folders rim_pilot_a / rim_pilot_b, demonstrations 0 and 9) found
+# one mistake in the script: the first outcome rule compared the mug's origin with the hand, which is wrong for tall mugs; it now
+# compares the grasped rim point (hold_gap_m). No other parameter was changed after seeing a result.
+name: mug_rim_v1
+out: runs/affordance_map_report/rim_v1
+extract: runs/rc365_labels/extract_v1
+data_root: data/robocasa365
+task: CoffeeSetupMug
+source_split: pretrain          # scenes, base motion and gripper timing of pretrain demonstrations only
+n_sources: 24                   # evenly spaced over the sorted demonstrations that have a lifted mug grasp
+shapes:                         # object_scale (x, y, z of the mug's own frame); the first three are the S4-0 cells
+  seen: [1.0, 1.0, 1.0]
+  tall_thin: [0.8, 0.8, 1.3]
+  short_wide: [1.25, 1.25, 0.75]
+  tall_wide: [1.2, 1.2, 1.3]
+  short_thin: [0.8, 0.8, 0.75]
+seeds: 2                        # seed 0: the mug stays as the demonstration placed it; seed k: turned by a yaw drawn from seed * 100000 + episode
+yaw_seed: 8101
+grasp:
+  depth_m: 0.015                # fingertips this far below the top of the wall
+  pre_height_m: 0.10            # the hand passes this far above the grasp before it goes down
+  blend_start: 70               # steps before the closing command at which the source path starts to bend to the pre-grasp pose
+  blend_len: 30
+  descend_len: 25               # steps of the straight descent onto the wall
+outcome:
+  lift_min_m: 0.05              # success: the mug rose this much and is in the hand at the step the demonstration opens the gripper
+  hold_gap_m: 0.03              # ... "in the hand": the grasped rim point is within this distance of the grasp centre
+  knock_m: 0.015                # failure `knocked`: the mug slid more than this, or tilted more than knock_deg, before the gripper closed
+  knock_deg: 10.0
+  slip_lift_m: 0.01             # failure `not_lifted`: the mug never rose this much after the closing command
+workers: 12
+render:
+  size: 384
+  cameras: [robot0_agentview_left, robot0_eye_in_hand]
+  steps_from_close: [-30, 0, 15, 45]   # key frames at these steps from the closing command (and the release step)

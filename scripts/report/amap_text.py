@@ -75,7 +75,7 @@ intrinsics and poses and the template file: **not** the object's name, pose, seg
 - Over 60 frames of the stretched mug: **{c['hit']}** within 3 cm, {c['offset']} between 3 and 10 cm, {c['wrong']} wrong target or no answer; closing axis / approach direction median **{a[0]:.1f} / {a[1]:.1f} deg**.
   For the unstretched mugs: {m['hit']} / {m['offset']} / {m['wrong']}.
   Part of the 3-10 cm offsets are truth points on the body, not on the handle (12 of the 17 offset frames; the truth lies 41-62 deg around the body from the read-out point, 1.9-3.2 cm from the nearest observed handle point).
-  This comes from a separate check and is not recomputed here. Inference: the truth is moved from the category annotation to the instance pose, and the handle azimuth of some mugs does not match the annotation.
+  This comes from a separate check and is not recomputed here; the frame numbers of those 12 frames are not stored with this report's inputs, so Figure 4 does not mark them. Inference: the truth is moved from the category annotation to the instance pose, and the handle azimuth of some mugs does not match the annotation.
 - For comparison, a head that learns the map from the image reaches {v['image_head_hits']} of 60 hits on the stretched mug, and a head that learns it from the point cloud {v['point_head_hits']} of 60.
   On objects of a new shape, the template plus registration is the more reliable route to the map.
 """
@@ -117,9 +117,10 @@ Only a format and an interface are described here; no AR code is written.
 - **Input:** the object's depth map(s) or point cloud, the camera pose(s) (and intrinsics for depth maps), and the template file. Units are metres; z is up.
 - **Output:** in the world frame, in metres, the contact point, the approach direction and the closing axis (a line: its sign has no meaning).
 - **Template file** `template_mug_handle.json` (schema `affordance_map_template/v1`): `points` in the object frame (category units), `score`, `closing`, `approach` per point, and the `peak`.
+- **Rim files** (added in section 12): `template_mug_rim.json` and `registration_rim_example_000.json`, same schemas; the cell below reads both templates.
 - **Registration file** `registration_example_000.json` (schema `affordance_map_registration/v1`): the fitted frame (`origin_m`, `rotation_rows`, `scale`) of example #000 and the output read from the template.
   `category point = ((p_world - origin_m) @ rotation_rows.T) * scale`.
-- The cell below reads both files with the standard library only, places the 200 highest-scoring template points in the world and draws them with the read-out contact.
+- The cell below reads the templates and registrations (handle and rim) with the standard library only, places the 200 highest-scoring template points of each in the world and draws them with the read-out contact.
 
 **Not tested:** the noise of a real depth sensor (for example a phone's). All inputs here are simulated depth maps, 224 x 224.
 """
@@ -146,8 +147,8 @@ python -m nbconvert --to notebook --execute --inplace report/2026-12-14_affordan
 
 CAPTIONS = {
     "fig1": "Look at: red points are where demonstrated grasps put the fingers (the handle zone at the front right, plus a ring of body grasps); at the highest-scoring point the orange line is the closing axis and the blue arrow the approach direction.",
-    "fig2": "Look at: the same red pattern lands at the handle of every mug, even on the tall thin one; each mug is turned so its handle faces the camera; pass line landing 0.8 / axis 20 deg.",
+    "fig2": "Look at: the same red pattern lands at the handle of every mug, even on the tall thin one; each mug is turned so its handle faces the camera and is cropped to its own size (two rows of three); pass line landing 0.8 / axis 20 deg.",
     "fig3": "Look at: the pasted score (orange to red) sits only on the handle; the red cross is the contact read from the map, 0.9 cm from the green diamond; toggle layers in the legend.",
     "fig4": "Look at: left, the true contacts (diamonds) scatter over the counter; right, once each is placed in its own mug's frame, they collapse to one spot at the handle.",
-    "fig5": "Look at: grey = the demonstration; every coloured path ends on a different place of the handle (or another mug / the drawer) and each one succeeded in the simulator.",
+    "fig5": "Look at: grey = the demonstration; every coloured path ends on a different place of the handle (or another mug / the drawer) and each one succeeded in the simulator; the path colours are named under each panel.",
 }

@@ -15,6 +15,7 @@ from pathlib import Path
 
 import amap_data as D
 import amap_figs_b as B
+import amap_rim as RIM
 import ex000_data as X
 import numpy as np
 
@@ -33,26 +34,28 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-tpl = json.load(open("template_mug_handle.json"))
-reg = json.load(open("registration_example_000.json"))
-o, rows, scale = reg["frame"]["origin_m"], reg["frame"]["rotation_rows"], reg["frame"]["scale"]
-
-def to_world(p):  # template point (category units) -> metres, robot base frame: o + R^T (p / scale)
+def to_world(reg, p):  # template point (category units) -> metres, robot base frame: o + R^T (p / scale)
+    o, rows, scale = reg["frame"]["origin_m"], reg["frame"]["rotation_rows"], reg["frame"]["scale"]
     q = [p[i] / scale[i] for i in range(3)]
     return [o[j] + sum(rows[i][j] * q[i] for i in range(3)) for j in range(3)]
 
-top = sorted(range(len(tpl["score"])), key=lambda i: -tpl["score"][i])[:200]  # the 200 highest-scoring template points
-world = [to_world(tpl["points"][i]) for i in top]
-read = reg["output"]["contact_m"]
-true = reg["truth"]["contact_m"]
-err_cm = 100 * math.dist(read, true)
-
-fig = plt.figure(figsize=(6, 5)); ax = fig.add_subplot(projection="3d")
-ax.scatter(*zip(*world), s=8, c="tab:red", label="template top-200, placed in the world")
-ax.scatter(*read, marker="x", s=80, c="k", label=f"contact read out ({err_cm:.1f} cm from true)")
-ax.scatter(*true, marker="D", s=40, c="tab:green", label="true contact")
-ax.legend(fontsize=7); fig.savefig("reader_check.png", dpi=120)
-print(len(world), "template points placed; contact", [round(v, 3) for v in read], "error", round(err_cm, 2), "cm")
+fig = plt.figure(figsize=(11, 5))
+pairs = (("template_mug_handle.json", "registration_example_000.json", "tab:red"),
+         ("template_mug_rim.json", "registration_rim_example_000.json", "tab:purple"))
+for k, (tpl_file, reg_file, color) in enumerate(pairs):
+    tpl, reg = json.load(open(tpl_file)), json.load(open(reg_file))
+    top = sorted(range(len(tpl["score"])), key=lambda i: -tpl["score"][i])[:200]  # the 200 highest-scoring template points
+    world = [to_world(reg, tpl["points"][i]) for i in top]
+    read, true = reg["output"]["contact_m"], reg["truth"]["contact_m"]
+    err_cm = 100 * math.dist(read, true)
+    ax = fig.add_subplot(1, 2, k + 1, projection="3d")
+    ax.scatter(*zip(*world), s=8, c=color, label=tpl["kind"] + ": top-200, placed in the world")
+    ax.scatter(*read, marker="x", s=80, c="k", label=f"contact read out ({err_cm:.1f} cm from true)")
+    ax.scatter(*true, marker="D", s=40, c="tab:green", label="true contact")
+    zl = ax.get_zlim(); ax.set_zlim(sum(zl) / 2 - 0.03, sum(zl) / 2 + 0.03); ax.set_aspect("equal")  # 6 cm of z, metres on all axes
+    ax.legend(fontsize=6)
+    print(tpl["kind"], len(world), "template points placed; contact", [round(v, 3) for v in read], "error", round(err_cm, 2), "cm")
+fig.savefig("reader_check.png", dpi=120)
 '''
 
 
@@ -93,7 +96,8 @@ def registration_json() -> dict:
 def write_all(out: Path) -> dict[str, Path]:
     out.mkdir(parents=True, exist_ok=True)
     paths = {}
-    for name, data in ((TEMPLATE_FILE, template_json()), (REGISTRATION_FILE, registration_json())):
+    for name, data in ((TEMPLATE_FILE, template_json()), (REGISTRATION_FILE, registration_json()), (RIM.TEMPLATE_FILE, RIM.rim_template_json()),
+                       (RIM.REGISTRATION_FILE, RIM.registration_rim_json())):
         paths[name] = out / name
-        paths[name].write_text(json.dumps(data, separators=(",", ":")) if name == TEMPLATE_FILE else json.dumps(data, indent=1))
+        paths[name].write_text(json.dumps(data, separators=(",", ":")) if name.startswith("template_") else json.dumps(data, indent=1))
     return paths

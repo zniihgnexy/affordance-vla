@@ -2,7 +2,8 @@
 
 Closed-loop numbers come from recompute73.json, a copy of the VLA Lead acceptance
 recompute of AFFO-73 ($W/runs/rc365_category/affo73_accept/). The offline map counts
-and the S3-1 edit numbers are typed in from EXPERIMENTS sections 28, 29 and 23b.
+and the S3-1 edit numbers are typed in from EXPERIMENTS sections 28, 29 and 23b; since
+2026-12-15 panel a is scored against the repaired benchmark truth v2 (section 32, S6-1).
 
 Run on the Mac: python scripts/report/build_affo49_synthesis.py
 """
@@ -47,10 +48,10 @@ def style(ax: plt.Axes, title: str) -> None:
 
 
 def panel_map(ax: plt.Axes) -> None:
-    rows = [  # hit <= 3 cm, 3-10 cm, > 10 cm or nothing decoded (60 tall-thin frames)
+    rows = [  # hit <= 3 cm, 3-10 cm, > 10 cm or nothing decoded (60 tall-thin frames, v2 truth of S6-1)
         ("2D head (S5-1 K-Pred)", 4, 23, 33),
         ("route A: point-cloud head (S5-3)", 5, 7, 48),
-        ("route B: 3D map registration (S5-2)", 41, 17, 2),
+        ("route B: 3D map registration (S5-2)", 52, 6, 2),  # old truth: 41 / 17 / 2
     ]
     for i, (name, hit, off, wrong) in enumerate(rows):
         y = len(rows) - 1 - i
@@ -62,6 +63,7 @@ def panel_map(ax: plt.Axes) -> None:
                 ax.text(left + val / 2, y, str(val), ha="center", va="center", color="white", fontsize=12, fontweight="bold")
     ax.axvline(30, color=INK, ls="--", lw=1.2)
     ax.text(30.5, 2.42, "pass line: hit >= 30 / 60", fontsize=10.5, color=INK, va="bottom")
+    ax.text(0.5, 2.42, "v2 truth (S6-1); old truth: B 41 / 17 / 2", fontsize=10.5, color=MUTED, va="bottom")
     ax.set_yticks(range(len(rows)))
     ax.set_yticklabels([r[0] for r in reversed(rows)], fontsize=11.5)
     ax.set_xlim(0, 60)
@@ -157,7 +159,7 @@ def main() -> int:
                  "but the policy does not use its direction, so success does not rise",
                  x=0.01, ha="left", fontsize=15.5, fontweight="bold", color=INK)
     fig.text(0.01, 0.004,
-             "Sources: a = offline benchmark of S5-2/S5-3 (EXPERIMENTS 28-29); b, c = closed loop S5-1 + S5-4, "
+             "Sources: a = offline benchmark of S5-2/S5-3 (EXPERIMENTS 28-29), scored against the v2 truth of S6-1 (EXPERIMENTS 32); b, c = closed loop S5-1 + S5-4, "
              "VLA Lead recompute (affo73_accept/recompute73.json); d = S3-1 (EXPERIMENTS 23b),\n"
              "FiLM L3 4k, one plan field edited, open loop. In d the three direction fields use the post-hoc size ratio; their random-axis controls are 0.06 / 0.00 / 0.02.",
              fontsize=9.5, color=MUTED)

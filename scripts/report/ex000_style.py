@@ -54,13 +54,15 @@ def save(fig, path: Path) -> Path:
     return path
 
 
-def export_png(fig, path: Path, width: int = 1800, height: int = 1000) -> Path:
-    """Static PNG of a plotly figure with headless Chrome (the same HTML the notebook shows)."""
+def export_png(fig, path: Path, width: int = 1800, height: int = 1000, scale: float = 1.0) -> Path:
+    """Static PNG of a plotly figure with headless Chrome (the same HTML the notebook shows). With `scale` > 1 the figure is laid out on a canvas
+    of width / scale by height / scale CSS pixels and rendered at `scale` device pixels per CSS pixel (the PNG is still width x height):
+    a 3D scene is fitted to the shorter side of its canvas, so a narrower canvas gives larger objects."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.update_layout(width=width, height=height, font={"size": 22}, margin={"l": 0, "r": 0, "t": 90, "b": 0})
+    fig.update_layout(width=round(width / scale), height=round(height / scale), font={"size": 22 / scale}, margin={"l": 0, "r": 0, "t": 90, "b": 0})
     fig.update_scenes(
-        **{f"{a}axis_tickfont_size": 14 for a in "xyz"},
-        **{f"{a}axis_title_font_size": 16 for a in "xyz"},
+        **{f"{a}axis_tickfont_size": 14 / scale for a in "xyz"},
+        **{f"{a}axis_title_font_size": 16 / scale for a in "xyz"},
         **{f"{a}axis_nticks": 5 for a in "xyz"},
     )
     with tempfile.TemporaryDirectory() as tmp:
@@ -68,7 +70,7 @@ def export_png(fig, path: Path, width: int = 1800, height: int = 1000) -> Path:
         fig.write_html(html, include_plotlyjs=True, config={"displayModeBar": False})
         subprocess.run(
             [CHROME, "--headless=new", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-             "--hide-scrollbars", f"--window-size={width},{height}", "--virtual-time-budget=15000",
+             "--hide-scrollbars", f"--force-device-scale-factor={scale}", f"--window-size={round(width / scale)},{round(height / scale)}", "--virtual-time-budget=15000",
              f"--screenshot={path}", html.as_uri()],
             check=True, capture_output=True, timeout=120,
         )  # fmt: skip
