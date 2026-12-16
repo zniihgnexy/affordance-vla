@@ -38,10 +38,11 @@ def test_client_groups_and_feeds(monkeypatch):
     sys.path.insert(0, str(ROOT / "scripts/rc365"))
     import s5_1_client as client
 
-    assert client.GROUPS == {"C0": "none", "I-GT": "F", "K-GT": "F", "K-Pred": "F", "K-Pred-Reg": "F"}
+    assert client.GROUPS == {"C0": "none", "I-GT": "F", "K-GT": "F", "K-Pred": "F", "K-Pred-Reg": "F",
+                             "K-GT-Dwrong": "F", "K-GT-Dnone": "F"}  # the last two: AFFO-83 (S6-2)
     made = []
     monkeypatch.setattr(client, "CategoryPredictedFeed", lambda *a: made.append(a) or "pred")
-    monkeypatch.setattr(client, "CategoryPlanFeed", lambda *a: "plan")
+    monkeypatch.setattr(client, "CategoryPlanFeed", lambda *a, **k: "plan")
     for group, want in (("K-Pred", "pred"), ("K-Pred-Reg", "pred"), ("K-GT", "plan"), ("C0", "plan")):
         assert client.make_feed(group, {}, "CoffeeSetupMug", "M_seen", Path("p")) == want
     with pytest.raises(SystemExit):

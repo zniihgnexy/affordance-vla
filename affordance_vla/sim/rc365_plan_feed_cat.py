@@ -20,7 +20,8 @@ from __future__ import annotations
 import numpy as np
 
 from affordance_vla.affordance import category as cat
-from affordance_vla.plan.rc365_plan import PlanEvent, canonical_line
+from affordance_vla.analysis import direction_edit as de
+from affordance_vla.plan.rc365_plan import PlanEvent, canonical_line, quat_to_mat
 from affordance_vla.sim import rc365_category_data as data
 from affordance_vla.sim.rc365_afford_labels import _body_pose
 from affordance_vla.sim.rc365_plan_feed import PlanFeed
@@ -91,9 +92,20 @@ class _CategoryFeed:
 
 
 class CategoryPlanFeed(_CategoryFeed, PlanFeed):
-    def __init__(self, models: dict[str, cat.CategoryModel], task: str, mode: str, record_pose: bool = True):
-        self.models = models
+    """`edit` (AFFO-83, S6-2; default None = the plan as before): "wrong" / "none", see `analysis/direction_edit.py`. Only the
+    vector sent to the policy changes; the oracle's measurements (the first event, `first_event_pose`) still use the true label."""
+
+    def __init__(self, models: dict[str, cat.CategoryModel], task: str, mode: str, record_pose: bool = True,
+                 edit: str | None = None):
+        if edit is not None and edit not in de.EDITS:
+            raise ValueError(f"edit must be None or one of {de.EDITS}, got {edit!r}")
+        self.models, self.edit = models, edit
         super().__init__({}, task, mode, "true", 0.0, record_pose)
+
+    def _given(self, plan: np.ndarray, obs: dict) -> np.ndarray:
+        if self.edit is None:
+            return plan
+        return de.edit_plan(plan, self.edit, quat_to_mat(obs["state.base_rotation"]))
 
 
 class CategoryPredictedFeed(_CategoryFeed, PredictedPlanFeed):

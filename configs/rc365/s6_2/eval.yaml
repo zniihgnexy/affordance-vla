@@ -1,0 +1,15 @@
+# AFFO-83 (S6-2): AFFO-66's evaluation (configs/rc365/s5_1/eval.yaml, its groups unchanged) plus two groups that are K-GT with the direction of its plan
+# edited: `K-GT-Dwrong` (approach and closing line turned 90 deg about the world vertical axis) and `K-GT-Dnone` (both zeroed). Same policy, scenes,
+# seeds, clients and chunking as K-GT; K-GT itself is AFFO-66's `episodes.jsonl`, not rerun. The edit is named by the group in
+# scripts/rc365/s5_1_client.py (EDITS) and applied to the vector sent to the policy; the oracle's measurements keep the true label.
+# Pre-registered with s6_2_stats.py before the first evaluation job; after that only additions.
+base: ../s5_1/eval.yaml
+groups:
+  K-GT-Dwrong:
+    ckpt: runs/rc365_category/s5_1_v1/merged/s5_1_K_GT_merged_4000/checkpoints/steps_4000_pytorch_model.pt
+    plan_aware: true
+    cells: [M_seen, M_tall_thin]
+  K-GT-Dnone:
+    ckpt: runs/rc365_category/s5_1_v1/merged/s5_1_K_GT_merged_4000/checkpoints/steps_4000_pytorch_model.pt
+    plan_aware: true
+    cells: [M_seen, M_tall_thin]
