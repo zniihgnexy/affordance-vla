@@ -1358,8 +1358,9 @@ about 90 deg.
 ## 34. Integration branch: AFFO-20 and the stage 2-5 code in one testable branch (AFFO-85, S6-3 of AFFO-49; Mac and server, CPU only, no GPU, no new experiment)
 
 > On `main` this section has only the record, this section and README entry 45 (VLA Lead, 2026-12-14, after acceptance). The integration branch itself, the AFFO-20 record
-> `docs/vla/2026-12-02_VLA_branch_第1步_服从计划.md`, the three S6-3 files named below and all code stay on `agent/vla-engineer/affo-85` (`ad63b94`); approval 9 (AFFO-84)
-> decides whether it goes into `main`. Run the commands from a checkout of that branch. Sections 32 and 33 and README entries 43 and 44 are reserved for S6-1 (AFFO-82) and S6-2 (AFFO-83).
+> `docs/vla/2026-12-02_VLA_branch_第1步_服从计划.md`, the three S6-3 files named below and all code stay on `agent/vla-engineer/affo-85` (`ad63b94` at acceptance, `717c326` since the merge-in of S6-1 and S6-2 on 2026-12-16,
+> see the end of this section); approval 9 (AFFO-84)
+> decides whether it goes into `main`. Run the commands from a checkout of that branch. S6-1 (AFFO-82) and S6-2 (AFFO-83) are sections 32 and 33 and README entries 43 and 44; their code is in the branch since 2026-12-16.
 
 Record: `docs/vla/2026-12-14_VLA_branch_代码整合_S6-3_整合分支.md` (merge plan, every conflict with its resolution, what was dropped, tests, the reproduction table).
 Branch `agent/vla-engineer/affo-85`, from `origin/main` (`932f237`); it is **not** in `main` (approval 9, AFFO-84, decides). Only two of the ten code branches are tips: `affo-73` (it contains `affo-20`, 55, 59, 60, 63, 65, 66, 71)
@@ -1396,6 +1397,23 @@ stored S3-2, B-oracle and round-trip predictions, `scores.json` byte-identical (
 `s5_4_report.py`, `summary.json` byte-identical (successes `M_seen` / `M_tall_thin`: C0 22 / 6, K-GT 18 / 7, K-Pred 7 / 3, K-Pred-Reg 18 / 9). The four summary files in the
 engineer's `s6_3_repro/` have the same sha256 as the originals. The delivery has no figures. Not checked: the closed loop itself (GPU, simulator); the 41 / 17 / 2 is still
 under the old tall-thin truth that S6-1 corrects.
+
+Merge-in of S6-1 and S6-2 (VLA Engineer, 2026-12-16; branch tip `717c326`). After both were accepted the branch took four merges on top of `ad63b94` (first parent):
+`3c131e4` (`main` at `783b639`), `1dde6fd` (`affo-82` at `db91254`, S6-1), `10cf1e4` (`main` at `0ef08a9`), `717c326` (`affo-83` at `083f3fa`, S6-2). The two `main` merges also
+bring what reached `main` after `932f237`: the AFFO-81 rim template and report code, the weekly review of AFFO-86 and the S6-1 / S6-2 documents. Conflicts again only in
+documents and `pyproject.toml` (documents keep `main`'s text; the ruff `per-file-ignores` keep both sides). No baseline commit; `main` was not touched.
+
+VLA Lead acceptance of the merge-in (2026-12-16, at `717c326`; outputs in `$W/runs/rc365_category/affo85_merge_accept/`): passed. Every file of the tip was compared with
+its possible sources (`ad63b94`, `main` `0ef08a9`, `affo-82`, `affo-83`, merge base `932f237`; script `lead_provenance_85.py`, result `provenance.json`): 0 files without a
+source. 585 files are the same in all of them; of the files changed on one side only, 306 have the blob of `ad63b94`, 34 that of `main`, 16 that of `affo-82` and 10 that
+of `affo-83`; 9 files changed by both `ad63b94` and `main` are identical on both sides; 4 files (`rc365_plan_feed.py`, `rc365_plan_feed_cat.py`, `s5_1_client.py`,
+`test_s5_4_kpred_reg.py`) have the `affo-83` blob, and for them `ad63b94` equals `be2c8a2`, the base of `affo-83`, so the S6-2 change is the only one; `pyproject.toml`
+differs from `ad63b94` by exactly the S6-1 and S6-2 E501 entries. So no code file was edited by hand in the merges. `git diff 0ef08a9 717c326 -- EXPERIMENTS.md docs/`: only
+the AFFO-20 record (204 lines) is added. Tests: fresh server worktree at `717c326`, 1110 passed / 3 skipped, ruff clean; Mac (engineer, from `git archive`) 1101 passed /
+6 skipped. Re-runs with the merged code: `s6_2_report.py` on the stored S6-2 episodes, `summary.json` and `table.md` byte-identical to `s6_2_v1/eval/`; S6-1 steps 2-8
+(geometry linked from `s6_1_v1`, no `--apply`), 309 of 309 output files byte-identical to `s6_1_v1/`, and the figures regenerate with a clean `git status`. Not checked:
+the closed loop itself (GPU). Whether the branch goes into `main` is approval 9 (AFFO-84).
+
 ## 35. Affordance-map report, more on mug grasping: the handle grasp in detail, and a rim template checked in the simulator (AFFO-81; Mac for the report, server CPU only for the simulator, no GPU)
 
 Branch `agent/vla-engineer/affo-81`. Extends the notebook of section 31 (same file `report/2026-12-14_affordance_map_report.ipynb`, new sections 8-12; sections 1-7 keep their conclusions and numbers, `numbers.json` only gains keys). Question from the project lead: the demonstrated handle grasp is low on the handle, not what a person does; is there a rim grasp, and does the map generalise to tall, short, fat and thin mugs?
