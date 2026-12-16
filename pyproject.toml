@@ -62,6 +62,12 @@ select = ["E", "F", "W", "I"]
 "tests/**/test_s5_4_*.py" = ["E501"]
 # AFFO-85 (S6-3): long docstring lines in the offline reproduction check
 "scripts/affordance/s6_3_*.py" = ["E501"]
+# AFFO-82 (S6-1): long docstrings and comments in the new modules
+"affordance_vla/affordance/s6_*.py" = ["E501"]
+"affordance_vla/sim/s6_*.py" = ["E501"]
+"affordance_vla/viz/s6_*.py" = ["E501"]
+"scripts/affordance/s6_1_*.py" = ["E501"]
+"tests/test_s6_*.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["affordance_vla"]
