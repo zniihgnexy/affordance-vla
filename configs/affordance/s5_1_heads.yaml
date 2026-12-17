@@ -1,0 +1,9 @@
+# AFFO-66 (S5-1): the residual-depth dense head of S3-2, trained on category-level labels for M (CoffeeSetupMug) and D (OpenDrawer)
+# (S4-1's labels of the 102 human demonstrations each) and on S2-1's frames for the other tasks. Everything else is S3-2's (same
+# model, loss, split rule, seeds, schedule). The label root is a tree of links built by scripts/affordance/s5_1_head_labels.py.
+base: s3_2_heads.yaml
+name: s5_1_heads_v1
+labels: runs/rc365_category/s5_1_v1/head/labels
+out: runs/rc365_category/s5_1_v1/head                       # cache, sensor depth, heads, predictions, tables
+cache: runs/rc365_category/s5_1_v1/head/cache
+reference: runs/affordance_module/s3_2_heads_v1             # S3-2's heads (read only), the comparison

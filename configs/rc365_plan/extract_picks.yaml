@@ -1,0 +1,11 @@
+# AFFO-20: the human pretrain demonstrations of the three pick-and-place tasks AFFO-15 did not scan (it kept mug / cup /
+# bowl only; the plan needs a grasp event of every picked object). Same extractor and output format as extract_v1.
+name: extract_picks_v1
+data_root: data/robocasa365
+splits: [pretrain]
+workers: 24
+tasks:
+  PickPlaceCounterToCabinet: {kind: object, names: [obj]}
+  PickPlaceCounterToStove: {kind: object, names: [obj]}
+  PickPlaceSinkToCounter: {kind: object, names: [obj]}
+out: runs/rc365_plan/extract_picks_v1

@@ -38,6 +38,41 @@ select = ["E", "F", "W", "I"]
 "scripts/report/r2_review_text.py" = ["E501"]  # the R2 notebook text (AFFO-66)
 "scripts/report/s5_4_review_text.py" = ["E501"]  # the S5-4 notebook text (AFFO-73)
 "scripts/report/amap_*.py" = ["E501"]  # the affordance-map report: figure titles and captions (AFFO-79)
+# AFFO-65 (R0 review package): long figure labels and Chinese notebook text
+"affordance_vla/viz/r0_*.py" = ["E501"]
+"affordance_vla/viz/r2_*.py" = ["E501"]  # the R2 review pack pages (AFFO-66)
+"scripts/report/r2_*.py" = ["E501"]
+"scripts/report/build_r2_review.py" = ["E501"]
+# AFFO-66 (S5-1): long docstrings and comments in the new modules
+"affordance_vla/training/category_plan_table.py" = ["E501"]
+"affordance_vla/**/s5_1_*.py" = ["E501"]
+"affordance_vla/sim/rc365_plan_feed_cat.py" = ["E501"]
+"configs/rc365/data_registry_s5_1/*.py" = ["E501"]
+"scripts/rc365/s5_1_*.py" = ["E501"]
+"scripts/affordance/s5_1_*.py" = ["E501"]
+"tests/**/test_s5_1_*.py" = ["E501"]
+"scripts/*/r0_*.py" = ["E501"]
+"tests/viz/test_r0_*.py" = ["E501"]
+# AFFO-73 (S5-4): long docstrings and comments in the new modules
+"affordance_vla/affordance/s5_4_*.py" = ["E501"]
+"affordance_vla/analysis/s5_4_*.py" = ["E501"]
+"scripts/*/s5_4_*.py" = ["E501"]
+"affordance_vla/viz/s5_4_*.py" = ["E501"]
+"scripts/report/*s5_4_*.py" = ["E501"]
+"tests/**/test_s5_4_*.py" = ["E501"]
+# AFFO-85 (S6-3): long docstring lines in the offline reproduction check
+"scripts/affordance/s6_3_*.py" = ["E501"]
+# AFFO-82 (S6-1): long docstrings and comments in the new modules
+"affordance_vla/affordance/s6_*.py" = ["E501"]
+"affordance_vla/sim/s6_*.py" = ["E501"]
+"affordance_vla/viz/s6_*.py" = ["E501"]
+"scripts/affordance/s6_1_*.py" = ["E501"]
+"tests/test_s6_*.py" = ["E501"]
+# AFFO-83 (S6-2): long docstrings and comments in the new modules
+"affordance_vla/analysis/s6_2_*.py" = ["E501"]
+"affordance_vla/analysis/direction_edit.py" = ["E501"]
+"scripts/*/s6_2_*.py" = ["E501"]
+"tests/**/test_s6_2_*.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["affordance_vla"]

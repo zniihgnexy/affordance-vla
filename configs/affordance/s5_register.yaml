@@ -1,0 +1,36 @@
+# AFFO-71 (S5-2), route B: the default parameters of the category registration (affordance_vla/affordance/category_register.py).
+# REGISTERED before the first scoring on M_tall_thin; tuned only on the development frames (frames_dev, indices 60-99
+# of M_seen and M_tall_thin, seeds other than the benchmark's). Later changes only as a new version file.
+version: 1
+register:
+  crop_x_m: [-0.1, 1.2]
+  crop_y_m: [-0.8, 0.8]
+  table_z_m: [0.55, 1.25]
+  table_bin_m: 0.005
+  plane_tol_m: 0.012
+  max_above_m: 0.30
+  cluster_gap_m: 0.011
+  min_cluster_points: 40
+  height_m: [0.05, 0.17]
+  radius_m: [0.025, 0.065]
+  wall_band_m: [0.02, 0.012]
+  circle_tol_m: 0.005
+  ransac_iters: 400
+  handle_margin_m: 0.012
+  handle_min_points: 6
+  handle_window_deg: 30.0
+  seed: 0
+frame:                                   # the observed body radius and height against the category frame's definitions
+  radius_ratio: 0.99                     # median over the development frames of (category radius / fitted wall radius)
+  height_ratio: 1.0                      # (category height / observed height); the same
+  origin_dz_m: -0.002                    # base centre minus the counter height, median
+read:                                    # which observed points compete for the peak (category units)
+  handle_x_min: 1.05
+  handle_y_abs: 0.6
+  min_points: 5
+choice:                                  # B-geo: which cluster is the mug
+  w_inliers: 1.0
+  w_rms: 1.0
+  w_handle: 1.0
+  max_extent_m: 0.22
+  min_inlier_share: 0.35

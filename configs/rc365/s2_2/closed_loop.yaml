@@ -1,0 +1,11 @@
+# AFFO-55 (S2-2) closed loop: AFFO-53's Q1 scoring (configs/s1_2/q1.yaml) on the 4000-step evaluations of the four interfaces.
+# Paths are relative to the work directory $W. The planned contacts are AFFO-53's (a function of the episode seed only).
+closed_loop:
+  eval_root: runs/affordance_module/s2_2_injection_v1/closed_loop
+  models: {R2: s2_2_R2_4000, R3: s2_2_R3_4000, F: s2_2_F_4000, M: s2_2_M_4000}
+  contacts: runs/affordance_module/s1_2_diag_v1/q1/contacts
+  radii_m: [0.03, 0.05]
+  shift_m: 0.10
+  n_boot: 4000
+  seed: 0
+  out: runs/affordance_module/s2_2_injection_v1/closed_loop

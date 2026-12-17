@@ -1,0 +1,21 @@
+# AFFO-53 S1-2, Q1: re-score the AFFO-20 plan-following evaluation with every episode in the denominator.
+# Paths are relative to the work directory $W (the NAS). Nothing here changes AFFO-20's own outputs.
+contacts:                       # scripts/rc365/s1_2_q1_contacts.py (CPU simulator, one reset per episode)
+  tasks: [CoffeeSetupMug, PickPlaceCounterToCabinet, PickPlaceCounterToStove, PickPlaceSinkToCounter,
+          OpenDrawer, OpenCabinet, TurnOffStove, TurnOnSinkFaucet]
+  conditions: [A, B]
+  episodes: 20
+  base_seed: 1234               # as AFFO-16/19/20
+  stats: runs/rc365_plan/plan_stats_v2.json
+  shift_m: 0.10
+  workers: 8
+  out: runs/affordance_module/s1_2_diag_v1/q1/contacts
+rescore:                        # scripts/rc365/s1_2_q1_rescore.py (numpy)
+  eval_root: runs/robocasa365_eval
+  models: {R0: affo20_R0, R1: affo20_R1, R2: affo20_R2, R3: affo20_R3}
+  contacts: runs/affordance_module/s1_2_diag_v1/q1/contacts
+  radii_m: [0.03, 0.05]         # "on the target": within this distance of the planned contact
+  shift_m: 0.10                 # f is the displacement along the shift direction in units of this
+  n_boot: 4000
+  seed: 0
+  out: runs/affordance_module/s1_2_diag_v1/q1

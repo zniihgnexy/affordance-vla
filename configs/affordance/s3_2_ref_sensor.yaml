@@ -1,0 +1,7 @@
+# AFFO-60 (S3-2): S2-1's own dense heads (their predictions, read only) decoded on the sensor's depth per cell instead of
+# the labels' per-cell depth: the like-for-like reference of the residual head, which can only use the sensor's.
+base: s3_2_heads.yaml
+name: s3_2_ref_sensor_v1
+out: runs/affordance_module/s3_2_heads_v1/ref_s2_1_sensor_decode
+preds: runs/affordance_module/s2_1_heads_v1/preds
+sensor_depth_file: runs/affordance_module/s3_2_heads_v1/sensor_depth_dense.npy

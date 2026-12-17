@@ -1,0 +1,5 @@
+# AFFO-20 evaluation (1) of R0 (no plan input): one run per episode, the plan only measured.
+base: plan_eval_A.yaml
+plan:
+  mode: none
+  given: ["true"]

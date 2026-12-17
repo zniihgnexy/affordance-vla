@@ -1,0 +1,11 @@
+# AFFO-73 (S5-4): AFFO-66's evaluation (configs/rc365/s5_1/eval.yaml, its groups unchanged) plus K-Pred-Reg: K-GT's policy, the plan from
+# route B's record (S5-2, B-geo, `pred:category_reg`) instead of the 2D head's. Scenes, seeds, clients and chunking are S5-1's.
+# Pre-registered with s5_4_stats.py before the first evaluation job; after that only additions.
+base: ../s5_1/eval.yaml
+groups:
+  K-Pred-Reg:       # `record_source: category_reg`; files from scripts/affordance/s5_4_predict_plans.py --record-source category_reg
+    ckpt: runs/rc365_category/s5_1_v1/merged/s5_1_K_GT_merged_4000/checkpoints/steps_4000_pytorch_model.pt
+    plan_aware: true
+    record_source: category_reg
+    preds: runs/rc365_category/s5_4_v1/kpred_reg/plans
+    cells: [M_seen, M_tall_thin]

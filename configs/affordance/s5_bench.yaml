@@ -1,0 +1,15 @@
+# AFFO-71 (S5-2): the offline benchmark shared by the category-registration route (AFFO-71) and the point-cloud head
+# (AFFO-72). The first frame of every S4-0 episode (the frame the K-Pred closed loop reads its map from), reset with the
+# S4-0 seed. Paths are relative to $W.
+conditions: configs/rc365/s4_0/conditions.yaml
+cells: [M_seen, M_tall_thin, D_seen]     # D_seen is auxiliary (drawer handle)
+main_cells: [M_seen, M_tall_thin]
+base_seed: 4000
+episodes: 60
+plan_stats: runs/rc365_plan/plan_stats_v2.json
+models:
+  mug_handle: runs/rc365_category/s4_1_v1/model/mug_handle.npz
+  drawer_handle: runs/rc365_category/s4_1_v1/model/drawer_handle.npz
+out: runs/rc365_category/s5_bench_v1
+# views: the two agent-view cameras of the map heads at 224 px (`rc365_map_frames.render_views`, the size the S3-2 head
+# was trained at and the size the closed loop renders); depth in metres, 0 = no geometry

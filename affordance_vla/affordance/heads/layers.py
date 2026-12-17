@@ -35,9 +35,10 @@ class CellHead(nn.Module):
         dropout: float = 0.1,
         query_dim: int = 64,
         text_dropout: float = 0.3,
+        residual: bool = False,
     ):
         super().__init__()
-        self.grid, self.dim = grid, dim
+        self.grid, self.dim, self.residual = grid, dim, residual  # residual: contact depth = sensor depth + output
         self.norm = nn.LayerNorm(in_dim)
         self.proj = nn.Linear(in_dim, dim)
         self.pos = nn.Parameter(torch.randn(n_views, grid * grid, dim) * 0.02)
@@ -52,9 +53,15 @@ class CellHead(nn.Module):
         self.key = nn.Linear(dim, query_dim, bias=False)
         self.sel_bias = nn.Parameter(torch.zeros(1))
 
-    def forward(self, feats: torch.Tensor, text: torch.Tensor) -> dict[str, torch.Tensor]:
+    def forward(
+        self, feats: torch.Tensor, text: torch.Tensor, depth: torch.Tensor | None = None
+    ) -> dict[str, torch.Tensor]:
+        """`depth` (B, V, g, g): the sensor's visible-surface depth per cell, read only by a `residual` head
+        (AFFO-60)."""
         b, v, n, _ = feats.shape
         g = self.grid
+        if self.residual and depth is None:
+            raise ValueError("a residual head needs the sensor depth per cell")
         x = self.drop(self.proj(self.norm(feats)) + self.pos)  # (B, V, N, D)
         x = x.reshape(b * v, g, g, self.dim).permute(0, 3, 1, 2)
         for conv in self.convs:
@@ -67,7 +74,8 @@ class CellHead(nn.Module):
             "score": o[:, :, 0],
             "dir": o[:, :, 1:7],
             "appr": o[:, :, 7:10],
-            "cdepth": 1.0 + o[:, :, 10],  # metres; the cameras look at things about a metre away
+            # metres; the cameras look at things about a metre away. Residual: the sensor's depth plus the output
+            "cdepth": (depth if self.residual else 1.0) + o[:, :, 10],
             "offset": torch.sigmoid(o[:, :, 11:13]),  # fraction of the cell, (x, y)
             "conf": o[:, :, 13],
             "sel": sel,
