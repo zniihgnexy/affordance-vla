@@ -1277,6 +1277,7 @@ python scripts/report/export_weekly_html.py report/2026-12-14_affordance_map_rep
 > On `main` this section has the record, the four figures in `report/media/s6_1_truth_audit/`, this section, README entry 43 and the key `s6_1_truth_v2` in
 > the two `summary.json` files (VLA Lead, 2026-12-15, after acceptance). The code and tests named below stay on `agent/vla-engineer/affo-82` (`db91254`); run the
 > commands from a checkout of that branch. They go into the integration branch `agent/vla-engineer/affo-85` together with S6-2 (section 33).
+> Since 2026-12-17 the code is in `main` as well: approval 9 (AFFO-84) chose 1A and the integration branch was merged (`19f2167`); the commands run from `main`.
 
 Record: `docs/vla/2026-12-14_VLA_branch_类别泛化_S6-1_瘦高杯基准真值修正.md` (no main conclusion). S5's benchmark truth point (peak of the category field `category:mug_handle`) lies on the cup body, 3.85-4.02 cm from the handle, in 15 of 120 mug frames (`M_tall_thin` 12/60, `M_seen` 3/60). Cause measured: not the frame azimuth (old frame x axis within 1-14 deg of the handle on these frames) but the field maximum sitting on the body wall when the handle faces away from the robot (field 1.00 on the wall, 0.43 / 0.60 best on the handle). Rule of the new truth `benchmark_truth_v2` (fixed before scoring): a frame whose old truth is > 1.0 cm from the handle gets the frame rotated to the measured handle azimuth AND the label read on handle points only; all other truth files are byte copies (0.5-1.0 cm frames are kept as exceptions, listed in the record). Old truth and old result folders are not touched (sha256 before/after in `old_sha256.json`, `old_files_check.json`). Handle geometry: own finder `affordance_vla/affordance/s6_handle.py` on mesh surface points dumped from the simulator (`affordance_vla/sim/s6_geom_dump.py`, CPU software rendering, benchmark seeds). Code: `affordance_vla/affordance/s6_{handle,audit,truth}.py`, `affordance_vla/viz/s6_figs.py`, `scripts/affordance/s6_1_*.py`, tests `tests/test_s6_{handle,truth}.py`. No existing code path changed; the two `summary.json` files only gained the key `s6_1_truth_v2` (`s6_1_pick_v2.py --apply`).
 
@@ -1306,11 +1307,14 @@ the category definition, not independent evidence; the independent evidence stay
 head hardly move under v2. The 15 changed frames come from 3 mugs (appendix figure 04). The roundtrip line drops under v2 (`M_tall_thin` 60/0/0 -> 48/12/0) only
 because its reference was not rebuilt for v2 (record section 10).
 
+Use of the new truth (approval 9, option 3A, 2026-12-17): `benchmark_truth_v2` is the default truth for all later offline scoring; the old truth is kept only to reproduce the stage 5 numbers. Route B on `M_tall_thin` is quoted as 52 / 6 / 2 under v2, with the note that route B's read-out rule is nearly the rule that defines v2, so the number is not independent evidence. Closed-loop results are not re-run.
+
 ## 33. Direction ablation: does the closed-loop policy use the plan's direction? K-GT-Dwrong / K-GT-Dnone (AFFO-83, S6-2 of AFFO-49; server, GPU 1.849 h through the queue, one closed-loop job at a time)
 
 > On `main` this section has the record, the example figure `report/media/s6_2/example.png`, this section and README entry 44 (VLA Lead,
 > 2026-12-16, after acceptance). The code and tests named below stay on `agent/vla-engineer/affo-83` (`083f3fa`); run the commands from a
 > checkout of that branch. They go into the integration branch `agent/vla-engineer/affo-85` together with S6-1 (section 32).
+> Since 2026-12-17 the code is in `main` as well: approval 9 (AFFO-84) chose 1A and the integration branch was merged (`19f2167`); the commands run from `main`.
 
 Record: `docs/vla/2026-12-16_VLA_branch_类别泛化_S6-2_方向消融.md`. Two new groups on AFFO-66's K-GT checkpoint (`s5_1_K_GT_merged_4000`, not retrained), same scenes, seeds, chunking and `clients=12` as K-GT; cells `M_seen`, `M_tall_thin`,
 60 episodes each. **K-GT-Dwrong:** the plan's `approach` and closing line turned 90 deg about the world vertical axis (`R_b^T Rz(90) R_b` in the base frame). **K-GT-Dnone:** both set to zeros (what the S3-1 `keep` switch does
@@ -1355,12 +1359,15 @@ queries with a direction (`M_seen` 82.4, `M_tall_thin` 43.0), not 56; so in `M_s
 (about half the episodes have an approach) passes +-10 deg; the closing-line clause is +0.1 deg [-1.0, +1.7] although the given line was turned
 about 90 deg.
 
+Conclusion (approval 9, option 2A, 2026-12-17): in the closed loop the K-GT policy does not use the direction the plan gives. The registered verdicts stand (D-wrong weak, D-none not used); D-wrong is "weak" only because the approach interval passes +-10 deg, while the closing-line clause is +0.1 deg [-1.0, +1.7] for a line turned about 90 deg. With the open-loop single-field edits of S3-1 (section 23b), both the open and the closed loop support "the policy uses the plan's position, not its direction".
+
 ## 34. Integration branch: AFFO-20 and the stage 2-5 code in one testable branch (AFFO-85, S6-3 of AFFO-49; Mac and server, CPU only, no GPU, no new experiment)
 
 > On `main` this section has only the record, this section and README entry 45 (VLA Lead, 2026-12-14, after acceptance). The integration branch itself, the AFFO-20 record
 > `docs/vla/2026-12-02_VLA_branch_第1步_服从计划.md`, the three S6-3 files named below and all code stay on `agent/vla-engineer/affo-85` (`ad63b94` at acceptance, `717c326` since the merge-in of S6-1 and S6-2 on 2026-12-16,
 > see the end of this section); approval 9 (AFFO-84)
 > decides whether it goes into `main`. Run the commands from a checkout of that branch. S6-1 (AFFO-82) and S6-2 (AFFO-83) are sections 32 and 33 and README entries 43 and 44; their code is in the branch since 2026-12-16.
+> Since 2026-12-17 all of it is in `main`: approval 9 (AFFO-84) chose 1A and VLA Lead merged the branch at `717c326` with `--no-ff` (`19f2167`); see the end of this section.
 
 Record: `docs/vla/2026-12-14_VLA_branch_代码整合_S6-3_整合分支.md` (merge plan, every conflict with its resolution, what was dropped, tests, the reproduction table).
 Branch `agent/vla-engineer/affo-85`, from `origin/main` (`932f237`); it is **not** in `main` (approval 9, AFFO-84, decides). Only two of the ten code branches are tips: `affo-73` (it contains `affo-20`, 55, 59, 60, 63, 65, 66, 71)
@@ -1413,6 +1420,8 @@ the AFFO-20 record (204 lines) is added. Tests: fresh server worktree at `717c32
 6 skipped. Re-runs with the merged code: `s6_2_report.py` on the stored S6-2 episodes, `summary.json` and `table.md` byte-identical to `s6_2_v1/eval/`; S6-1 steps 2-8
 (geometry linked from `s6_1_v1`, no `--apply`), 309 of 309 output files byte-identical to `s6_1_v1/`, and the figures regenerate with a clean `git status`. Not checked:
 the closed loop itself (GPU). Whether the branch goes into `main` is approval 9 (AFFO-84).
+
+Merged into `main` (2026-12-17, approval 9 option 1A): merge `19f2167` of `main` `6d7dcca` and the branch at `717c326`, `--no-ff`, no conflicts; it adds 322 files and changes 17 (code, tests, configs, `pyproject.toml` and the AFFO-20 record `docs/vla/2026-12-02_VLA_branch_第1步_服从计划.md`); AFFO-45 is not in it. Tests of the merged tree `318511f`: Mac (`affordance-vla-sim`) 1101 passed / 6 skipped, ruff clean; server (fresh worktree, the same tree, env `affordance-vla`) 1110 passed / 3 skipped, ruff clean (logs in `$W/runs/rc365_category/affo84_merge_main/`). The branch is kept. New task branches start from `main`.
 
 ## 35. Affordance-map report, more on mug grasping: the handle grasp in detail, and a rim template checked in the simulator (AFFO-81; Mac for the report, server CPU only for the simulator, no GPU)
 
