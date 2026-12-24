@@ -90,6 +90,10 @@ def main() -> None:
     scene = st.scene_summary(rows, d["pair_min_deg"], d["pair_tolerance_deg"])
     plan = st.plan_vs_execution(rows)
     verdicts = st.verdicts(scene, plan, d["pair_min_deg"], d["pair_tolerance_deg"])
+    sens = st.scene_summary(st.without_pushed(rows), d["pair_min_deg"], d["pair_tolerance_deg"])
+    sens["pushed_kept_episodes"] = sum(st.is_pushed(x) for x in rows)
+    (out / "report").mkdir(exist_ok=True)
+    (out / "report/sensitivity.json").write_text(json.dumps(sens, indent=1))
     result = {
         "attempts": len(rows),
         "by_variant": variants,

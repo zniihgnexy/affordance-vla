@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-from affordance_vla.affordance.direction_plan import COMMANDED_SOURCE, plan_from_commanded
+from affordance_vla.affordance.direction_plan import COMMANDED_SOURCE, check_commanded_plans, plan_from_commanded
 from affordance_vla.affordance.record import line_angle_deg
 
 YAW_90 = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])  # base turned 90 deg about z, base -> world
@@ -51,3 +53,35 @@ def test_a_label_without_the_event_direction_is_refused() -> None:
     del bad["demo_closing_base"]
     with pytest.raises(KeyError):
         plan_from_commanded(bad, np.eye(3), [1.0, 0.0, 0.0], [0.0, 0.0, -1.0])
+
+
+def write_label(root, name: str, **arrays) -> Path:
+    path = root / name / "labels_moved" / "category_event.npz"
+    path.parent.mkdir(parents=True)
+    np.savez_compressed(path, **arrays)
+    return path
+
+
+def test_labels_with_the_commanded_plan_pass_the_assembly_check(tmp_path) -> None:
+    good = write_label(tmp_path, "a", plan_source=COMMANDED_SOURCE)
+    check_commanded_plans([good])
+
+
+def test_labels_written_before_the_plan_fix_stop_the_assembly(tmp_path) -> None:
+    good = write_label(tmp_path, "a", plan_source=COMMANDED_SOURCE)
+    old = write_label(tmp_path, "b", plan_source="grasp_direction")
+    none = write_label(tmp_path, "c", closing=np.zeros(3))
+    with pytest.raises(RuntimeError, match="--replan"):
+        check_commanded_plans([good, old, none])
+    with pytest.raises(RuntimeError, match="2 labels"):
+        check_commanded_plans([good, old, none])
+
+
+def test_replanning_makes_a_stale_label_pass(tmp_path) -> None:
+    stale = dict(label(), plan_source="grasp_direction")
+    path = write_label(tmp_path, "a", **stale)
+    with pytest.raises(RuntimeError):
+        check_commanded_plans([path])
+    fixed = plan_from_commanded(stale, YAW_90, [0.8, -0.6, 0.0], [0.6, 0.0, -0.8])
+    np.savez_compressed(path, **fixed)
+    check_commanded_plans([path])

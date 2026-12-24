@@ -71,3 +71,19 @@ def test_verdicts_are_reached_or_not() -> None:
     assert v["3_execution_error_at_most_a_third_of_the_difference"]["reached"]
     bad = st.verdicts({**s, "share_with_a_qualifying_pair": 0.2}, st.plan_vs_execution(ROWS), 30.0)
     assert not bad["1_half_of_scenes_with_two_directions"]["reached"]
+
+
+def test_pushed_episodes_are_left_out_of_the_sensitivity_counts() -> None:
+    rows = [
+        dict(row(0, "yaw:0", True, line(0)), mug_moved_before_close_m=0.0, mug_tilt_before_close_deg=0.1),
+        dict(row(0, "roll:30", True, line(30)), mug_moved_before_close_m=0.02, mug_tilt_before_close_deg=0.1),
+        dict(row(1, "yaw:0", True, line(0)), mug_moved_before_close_m=0.0, mug_tilt_before_close_deg=0.0),
+        dict(row(1, "roll:30", True, line(30)), mug_moved_before_close_m=0.0, mug_tilt_before_close_deg=6.0),
+        dict(row(2, "yaw:0", True, line(0)), mug_moved_before_close_m=0.0, mug_tilt_before_close_deg=0.0),
+        dict(row(2, "roll:30", True, line(30)), mug_moved_before_close_m=0.0, mug_tilt_before_close_deg=0.0),
+    ]
+    assert [st.is_pushed(r) for r in rows] == [False, True, False, True, False, False]
+    assert st.scene_summary(rows, 30.0, 0.01)["scenes_with_a_qualifying_pair"] == 3
+    clean = st.scene_summary(st.without_pushed(rows), 30.0, 0.01)
+    assert clean["scenes"] == 3 and clean["scenes_with_a_qualifying_pair"] == 1
+    assert rows[1]["kept"]  # the input is not changed

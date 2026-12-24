@@ -86,6 +86,25 @@ def scene_summary(rows: list[dict], min_deg: float, tol_deg: float) -> dict:
     }
 
 
+# Sensitivity (added after the batch, at the first review): an episode counts as "pushed" when the mug was moved
+# more than 1 cm or tilted more than 5 deg before the fingers closed, i.e. the contact point is no longer the same
+# point in the world.
+PUSHED_MOVE_M = 0.01
+PUSHED_TILT_DEG = 5.0
+
+
+def is_pushed(row: dict) -> bool:
+    return bool(
+        row.get("kept")
+        and (row["mug_moved_before_close_m"] > PUSHED_MOVE_M or row["mug_tilt_before_close_deg"] > PUSHED_TILT_DEG)
+    )
+
+
+def without_pushed(rows: list[dict]) -> list[dict]:
+    """The attempts with the kept-but-pushed ones marked as not kept (new dicts, the scenes stay the same)."""
+    return [dict(r, kept=False) if is_pushed(r) else r for r in rows]
+
+
 def variant_pair_counts(rows: list[dict]) -> dict[str, int]:
     """How many scenes had both variants of a pair kept (key `a|b`, variants sorted)."""
     return dict(Counter(f"{a}|{b}" for ps in scene_pairs(rows).values() for a, b, _ in ps))

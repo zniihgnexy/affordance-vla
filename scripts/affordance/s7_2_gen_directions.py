@@ -35,7 +35,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from s4_1_gen_counterfactual import keep_sample, load_sample  # noqa: E402  (same folder)
 
 from affordance_vla.affordance import category as cat  # noqa: E402
-from affordance_vla.affordance.direction_plan import COMMANDED_SOURCE, plan_from_commanded  # noqa: E402
+from affordance_vla.affordance.direction_plan import (  # noqa: E402
+    COMMANDED_SOURCE,
+    check_commanded_plans,
+    plan_from_commanded,
+)
 from affordance_vla.config import load_config, resolved  # noqa: E402
 from affordance_vla.sim import rc365_cf as sim  # noqa: E402
 from affordance_vla.sim import rc365_cf_data as cfdata  # noqa: E402
@@ -174,6 +178,7 @@ def assemble(cfg: dict, work: Path, out: Path) -> dict:
     missing = [d.name for d in dirs if not (d / "record.json").exists()]
     if missing:
         raise RuntimeError(f"kept samples without a record: {missing[:5]}")
+    check_commanded_plans(d / "labels_moved/category_event.npz" for d in dirs)
     samples = [load_sample(base, d) for d in dirs]
     return {task: cfdata.write_bundle(out / "counterfactual" / BUNDLE / task / "lerobot", task, samples, base)}
 

@@ -14,7 +14,8 @@ label as `event_closing` / `event_approach`.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
+from pathlib import Path
 
 import numpy as np
 
@@ -45,3 +46,16 @@ def plan_from_commanded(
     out["closing"], out["approach"] = np.asarray(canonical_line(closing)), approach
     out["plan_source"] = COMMANDED_SOURCE
     return out
+
+
+def check_commanded_plans(label_files: Iterable[Path]) -> None:
+    """Refuse to go on when a label file's plan is not the commanded direction (`plan_source`). A bundle written
+    from such labels would carry the event-hand direction; `s7_2_gen_directions.py --replan` has to run first."""
+    bad = []
+    for path in label_files:
+        with np.load(path, allow_pickle=True) as z:
+            source = str(z["plan_source"]) if "plan_source" in z.files else "(none)"
+        if source != COMMANDED_SOURCE:
+            bad.append(f"{path.parent.parent.name}: {source}")
+    if bad:
+        raise RuntimeError(f"{len(bad)} labels without the commanded plan (run --replan first): {bad[:3]}")
