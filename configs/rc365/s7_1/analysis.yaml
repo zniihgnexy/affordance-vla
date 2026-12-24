@@ -1,0 +1,37 @@
+# AFFO-89 (S7-1): is the plan's direction redundant, and does a precise direction matter? Paths relative to $W (the NAS work dir).
+# Every number that decides a reading is here, committed before any outcome (episodes.jsonl `success`) was read.
+name: s7_1_v1
+out: runs/rc365_category/s7_1_v1
+s4_1: runs/rc365_category/s4_1_v1
+extract: runs/rc365_labels/extract_v1
+bundle: lerobot_ab
+exclude: [cfa_CoffeeSetupMug_0020_mug_3_as_placed]     # the sample K-GT's training data leaves out (S5-1)
+
+# ---- (1) redundancy: geometric default direction (definition in docs/vla/*S7-1*, section "预注册")
+geometry:
+  neighbour_radius_m: 0.015
+  min_neighbours: 20          # fewer points inside the radius -> the 20 nearest
+  bar_elongation: 2.0         # sqrt(lambda1 / lambda2) of the local points >= this -> bar-like (a handle), else wall-like
+same_contact:
+  radius_m: 0.01              # two samples of one instance whose contacts are this close share a contact point
+  differ_deg: 30.0            # ... and have different directions when the closing line (or the approach) differs by this
+reading:                      # descriptive reading of (1); not a pass line
+  close_median_deg: 15.0
+  close_share_deg: 30.0
+  close_share_min: 0.80
+  far_median_deg: 30.0
+  conflict_share_info: 0.30   # share of samples with a neighbour that have a differing neighbour: >= this -> direction adds information
+  conflict_share_redundant: 0.10
+
+# ---- (2) usefulness: error tertiles against success
+eval_runs:                    # (folder under $W/runs/rc365_category, groups read from it)
+  - {dir: s5_1_v1/eval, groups: [C0, I-GT, K-GT, K-Pred]}
+  - {dir: s5_4_v1/eval, groups: [K-Pred-Reg]}
+  - {dir: s6_2_v1/eval, groups: [K-GT-Dwrong, K-GT-Dnone]}
+mug_cells: [M_seen, M_tall_thin]
+bootstrap: {count: 10000, seed: 20261210}
+min_stratum: 9                # a stratum with fewer episodes has no tertiles and is dropped (and counted)
+verdict: {useful_points: 10.0, none_points: 5.0}
+position:
+  followed_m: 0.05            # control A: only episodes whose first event is within 5 cm of the true point (S5-1's FOLLOW_M)
+  bins_m: [0.03, 0.05, 0.10]  # control B: strata by position error <=3, 3-5, 5-10, >10 cm (S5-1's RECORD_M, FOLLOW_M, TARGET_M)
