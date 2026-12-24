@@ -1,0 +1,36 @@
+# AFFO-90 (S7-2): the same contact point taken from different directions. Paths relative to $W (the NAS). CPU only, <= 12 processes.
+# Extends S4-1's config (labels, cameras, templates, extraction run); the category models are read from S4-1's folder.
+base: s4_1_category.yaml
+name: s7_2_directions_v1
+out: runs/rc365_category/s7_2_v1
+models_from: runs/rc365_category/s4_1_v1
+directions:
+  task: CoffeeSetupMug
+  source_split: pretrain        # every human demonstration with a lifted mug grasp = the scenes of K-GT's M training data
+  # Direction variants, fixed here BEFORE the registered run (runs/rc365_category/s7_2_v1). `yaw:0` is the demonstrated direction run
+  # by the script; `roll:d` turns the closing line by d degrees about the hand's approach axis, the contact point unchanged.
+  # Chosen on two pilots of 12 scenes (episodes 0-11; folders s7_2_pilot_a, s7_2_pilot_b, disclosed in the record): turning the hand
+  # about the vertical (`yaw:+-30 .. +-90`) failed on arrival in 36 of 48 attempts at |d| >= 45 (the open fingers meet the mug and
+  # the handle); `roll` reaches the grasp. roll:-60 reached the grasp in 6 of 11 and held in 0, so it is left out. No parameter
+  # of the script was changed between pilot and run.
+  variants: ["yaw:0", "roll:-45", "roll:-30", "roll:30", "roll:45", "roll:60"]
+  workers: 12
+  grasp:                        # the scripted arrival; same values as the rim run (mug_rim_v1.yaml), pre-grasp point along the approach axis
+    standoff: approach
+    pre_height_m: 0.10
+    blend_start: 70
+    blend_len: 30
+    descend_len: 25
+  outcome:                      # same rule as the rim run: the mug rose and is in the hand at the release step
+    lift_min_m: 0.05
+    hold_gap_m: 0.03
+    knock_m: 0.015
+    knock_deg: 10.0
+    slip_lift_m: 0.01
+  pair_min_deg: 30.0            # two directions of one scene count as different when their closing lines differ by this much
+  pair_tolerance_deg: 0.01      # (a roll of exactly 30 deg from the demonstrated line is 30.00 +- numerical noise)
+  # Registered targets (reported as reached or not reached, not tuned to):
+  #  1. at least half of the 102 scenes have two directions, closing lines >= pair_min_deg apart, that both succeeded;
+  #  2. median closing-line difference between the two successful directions of a scene >= 30 deg;
+  #  3. the median angle between the executed closing line and the plan's is clearly below that difference
+  #     (clearly: at most a third of it).
