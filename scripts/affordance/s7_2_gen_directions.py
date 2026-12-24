@@ -5,7 +5,7 @@ about the mug's vertical axis, `yaw:30`, or about the hand's approach axis, `rol
 contact point is unchanged) the arm goes to the grasp on a
 scripted path and the demonstration's carry is replayed object-centrically (`rc365_dir.run_direction`). A success of the
 environment's own task check is kept: replayed again from the written actions, rendered, labelled at category level with
-the plan direction of the grasp itself (`direction_plan`) and written under
+the plan direction of the commanded grasp (`direction_plan`) and written under
 `<out>/counterfactual/samples/CoffeeSetupMug/<sample>/` (the layout of S4-1, so its replay and bundle tools read it).
 Every attempt is logged in `<out>/counterfactual/attempts/episode_XXXXXX.json`; failed ones also keep their actions.
 
@@ -14,6 +14,7 @@ Every attempt is logged in `<out>/counterfactual/attempts/episode_XXXXXX.json`; 
   ... --set out=runs/rc365_category/s7_2_pilot_a --only 14 18     # a pilot: another folder, a few demonstrations
   ... --summary                                                    # counts from the attempt files
   ... --assemble                                                   # the kept samples as one LeRobot bundle
+  ... --replan                                                     # plan = the commanded direction (finished samples)
 """
 
 from __future__ import annotations
@@ -34,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from s4_1_gen_counterfactual import keep_sample, load_sample  # noqa: E402  (same folder)
 
 from affordance_vla.affordance import category as cat  # noqa: E402
-from affordance_vla.affordance.direction_plan import plan_with_grasp_direction  # noqa: E402
+from affordance_vla.affordance.direction_plan import COMMANDED_SOURCE, plan_from_commanded  # noqa: E402
 from affordance_vla.config import load_config, resolved  # noqa: E402
 from affordance_vla.sim import rc365_cf as sim  # noqa: E402
 from affordance_vla.sim import rc365_cf_data as cfdata  # noqa: E402
@@ -42,6 +43,7 @@ from affordance_vla.sim import rc365_cf_sample as cs  # noqa: E402
 from affordance_vla.sim import rc365_dir as rdir  # noqa: E402
 from affordance_vla.sim import robocasa365 as rc  # noqa: E402
 from affordance_vla.sim.rc365_afford_templates import load_templates  # noqa: E402
+from affordance_vla.sim.rc365_category_data import quat_to_mat  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_WORK_DIR = "/mnt/nas/xinyizheng/affordance_vla"
@@ -65,13 +67,31 @@ def collect_jobs(cfg: dict, work: Path) -> list[dict]:
 
 
 def finish_sample(sdir: Path, row: dict) -> None:
-    """The plan of a kept sample carries the grasp's own direction; the record gets the plan-label check."""
+    """The plan of a kept sample carries the commanded grasp's direction; the record gets the plan-label check."""
     path = sdir / "labels_moved" / "category_event.npz"
-    with np.load(path) as z:
+    with np.load(path) as z, np.load(sdir / "sample.npz") as s:
         label = {k: z[k] for k in z.files}
-    np.savez_compressed(path, **plan_with_grasp_direction(label))
+        base_rot = quat_to_mat(s["state"][int(z["event_step"]), 3:7])
+    plan = plan_from_commanded(label, base_rot, row["plan_world"]["closing"], row["plan_world"]["approach"])
+    np.savez_compressed(path, **plan)
     row["plan_label"] = {k: np.asarray(label[k]).tolist() for k in ("demo_closing_base", "demo_approach_base")}
+    row["plan_source"] = COMMANDED_SOURCE
     (sdir / "record.json").write_text(json.dumps(row, indent=1, default=float))
+
+
+def replan(out: Path) -> dict:
+    """Rewrite the plan of every kept sample from its commanded direction (the first batch took the event-hand one)."""
+    done = 0
+    for r in all_rows(out):
+        if not r.get("kept"):
+            continue
+        sdir = out / "counterfactual/samples" / r["task"] / r["sample"]
+        rec = json.loads((sdir / "record.json").read_text())
+        if rec.get("plan_source") == COMMANDED_SOURCE:
+            continue
+        finish_sample(sdir, rec)
+        done += 1
+    return {"replanned": done}
 
 
 def process(job: dict, cfg: dict, work: Path, out: Path, models: dict, templates: dict, envs: dict) -> list[dict]:
@@ -148,7 +168,12 @@ def summary(out: Path) -> dict:
 def assemble(cfg: dict, work: Path, out: Path) -> dict:
     task = cfg["directions"]["task"]
     base = rc.dataset_dir(work / cfg["data_root"], task, cfg["directions"]["source_split"])
-    dirs = sorted((out / "counterfactual/samples" / task).glob("cf*"))
+    root = out / "counterfactual/samples" / task
+    # Only the kept attempts: a worker that failed midway (reason `error`) can leave a half-written folder behind.
+    dirs = sorted(root / r["sample"] for r in all_rows(out) if r.get("kept"))
+    missing = [d.name for d in dirs if not (d / "record.json").exists()]
+    if missing:
+        raise RuntimeError(f"kept samples without a record: {missing[:5]}")
     samples = [load_sample(base, d) for d in dirs]
     return {task: cfdata.write_bundle(out / "counterfactual" / BUNDLE / task / "lerobot", task, samples, base)}
 
@@ -160,10 +185,14 @@ def main() -> None:
     ap.add_argument("--only", nargs="*", type=int, default=None, help="source episodes, e.g. 14 18")
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--assemble", action="store_true")
+    ap.add_argument("--replan", action="store_true", help="plan = the commanded direction, for finished samples")
     args = ap.parse_args()
     cfg = load_config(REPO / args.config, args.set)
     work = Path(os.environ.get("W", DEFAULT_WORK_DIR))
     out = work / cfg["out"]
+    if args.replan:
+        print(json.dumps(replan(out)))
+        return
     if args.summary or args.assemble:
         res = assemble(cfg, work, out) if args.assemble else summary(out)
         name = "assembled.json" if args.assemble else "summary.json"
