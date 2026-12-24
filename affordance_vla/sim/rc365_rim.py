@@ -94,7 +94,10 @@ def rim_targets(src, scene: Scene, grasp: np.ndarray, p: dict) -> np.ndarray:
     obj_new = sw.moving_object(src.obj, src.close, scene.pose)
     out = cf.retarget(src.eef, obj_new, src.close, grasp_obj, release=src.release)
     above = grasp.copy()
-    above[2, 3] += p["pre_height_m"]
+    # the pre-grasp point: straight above the grasp (the rim, approach down), or with `standoff: approach` straight back
+    # along the hand's own approach axis (a handle grasp from the side; AFFO-90, S7-2)
+    back = -grasp[:3, 2] if p.get("standoff", "up") == "approach" else np.array([0.0, 0.0, 1.0])
+    above[:3, 3] += p["pre_height_m"] * back
     t_a = max(src.close - int(p["blend_start"]), 0)
     t_b, t_c = t_a + int(p["blend_len"]), src.close - int(p["descend_len"])
     for t in range(t_a, src.close + 1):
