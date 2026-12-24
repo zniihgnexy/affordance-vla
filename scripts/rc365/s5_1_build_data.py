@@ -60,6 +60,7 @@ def build_tables(cfg: dict) -> dict:
         report[task] = {"demos": len(demos), "cf": len(cf), "cf_excluded": sorted(skip)}
     for src in sorted((W / cfg["plans_v2"]).iterdir()):
         link = out / "plans_kgt" / src.name
+        link.parent.mkdir(parents=True, exist_ok=True)  # S7-2: a run without human demonstrations has no plans_kgt yet
         if src.is_dir() and not link.exists():
             link.symlink_to(src.resolve())
     return report
@@ -168,9 +169,10 @@ def check(cfg: dict) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", required=True)
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")  # S7-2: a trial folder instead of the config's
     ap.add_argument("--stage", nargs="+", choices=["tables", "bundles", "check"], required=True)
     args = ap.parse_args()
-    cfg = load_config(REPO / args.config)
+    cfg = load_config(REPO / args.config, args.set)
     for stage in args.stage:
         result = {"tables": build_tables, "bundles": build_bundles, "check": check}[stage](cfg)
         if stage != "check":

@@ -1,0 +1,13 @@
+# S7-2 (AFFO-90): the format check of the new direction data with S5-1's data builder (nothing is trained).
+# `python scripts/rc365/s5_1_build_data.py --config configs/rc365/s7_2/data.yaml --stage tables bundles check`
+# builds the plan tables of the new episodes, a data root that links the new LeRobot bundle, and prints the composition and the
+# contact-to-gripper gap; the checks of that script (excluded samples absent, event step inside the episode, a known kind) run on them.
+base: ../s5_1/data.yaml
+name: s7_2_format_check_v1
+out: runs/rc365_category/s7_2_v1/format_check
+s4_1: runs/rc365_category/s7_2_v1         # the folder with `counterfactual/<bundle>/<task>/lerobot` (the layout of S4-1's)
+bundle: lerobot_dir
+tasks: [CoffeeSetupMug]
+exclude: []
+registry: configs/rc365/data_registry_s7_2/data_config.py
+mixture: s7_2_dir_check
